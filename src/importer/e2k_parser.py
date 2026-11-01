@@ -86,6 +86,8 @@ class MaterialDef:
     fc_pa: float = 21.0e6
     fy_pa: float = 420.0e6
     fu_pa: float = 630.0e6
+    eps_c0: Optional[float] = None
+    eps_cu: Optional[float] = None
 
 
 @dataclass
@@ -99,14 +101,21 @@ class SectionDef:
     long_rebar_mat: str = "A615Gr60"
     confine_rebar_mat: str = "A615Gr60"
     cover_m: float = 0.04
+    cover_top_m: Optional[float] = None
+    cover_bot_m: Optional[float] = None
     num_bars: int = 8
+    bars_along_d: Optional[int] = None
+    bars_along_b: Optional[int] = None
     rebar_size: str = "#6"
     bar_area_m2: float = 0.000284
+    corner_bar_area_m2: Optional[float] = None
     bar_dia_m: float = 0.01905
     confine_bar_size: str = "#4"
     confine_bar_area_m2: float = 0.000129
     confine_bar_dia_m: float = 0.0127
     confine_spacing_m: float = 0.10
+    num_confine_bars_3: int = 2
+    num_confine_bars_2: int = 2
     top_area_m2: float = 0.0
     bot_area_m2: float = 0.0
 
@@ -330,6 +339,14 @@ class E2KParser:
                     mat.fy_pa = abs(float(kv["FY"])) * stress_scale
                 if "FU" in kv:
                     mat.fu_pa = abs(float(kv["FU"])) * stress_scale
+                if "STRAINATFC" in kv:
+                    val_ec0 = abs(float(kv["STRAINATFC"]))
+                    if val_ec0 > 0.0:
+                        mat.eps_c0 = val_ec0
+                if "STRAINATULTIMATE" in kv:
+                    val_ecu = abs(float(kv["STRAINATULTIMATE"]))
+                    if val_ecu > 0.0:
+                        mat.eps_cu = val_ecu
 
             elif current_section.startswith("REBAR DEFINITIONS") and cmd == "REBARDEFINITION":
                 r_name = tokens[1].upper()
@@ -385,6 +402,8 @@ class E2KParser:
                     cb = float(
                         kv.get("COVERBOTTOM", kv.get("COVERBOT", kv["COVERTOP"]))
                     ) * self.l_scale
+                    sec.cover_top_m = ct
+                    sec.cover_bot_m = cb
                     sec.cover_m = 0.5 * (ct + cb)
 
                 if "NUMBERBARS" in kv:
@@ -393,9 +412,11 @@ class E2KParser:
                     pat_parts = kv["PATTERN"].upper().strip().split("-")
                     if len(pat_parts) == 3 and pat_parts[0] == "R":
                         try:
-                            n3 = int(pat_parts[1])
-                            n2 = int(pat_parts[2])
-                            sec.num_bars = max(4, 2 * n3 + 2 * max(0, n2 - 2))
+                            n_d = max(2, int(pat_parts[1]))
+                            n_b = max(2, int(pat_parts[2]))
+                            sec.bars_along_d = n_d
+                            sec.bars_along_b = n_b
+                            sec.num_bars = max(4, 2 * n_d + 2 * max(0, n_b - 2))
                         except ValueError:
                             pass
 
@@ -414,6 +435,15 @@ class E2KParser:
                     elif bar_key.upper() in rebar_defs:
                         sec.bar_area_m2, sec.bar_dia_m = rebar_defs[bar_key.upper()]
 
+                if "CORNERBARAREA" in kv:
+                    sec.corner_bar_area_m2 = float(kv["CORNERBARAREA"]) * area_scale
+                elif "CORNERBAR" in kv:
+                    cb_key = kv["CORNERBAR"]
+                    if cb_key in rebar_defs:
+                        sec.corner_bar_area_m2 = rebar_defs[cb_key][0]
+                    elif cb_key.upper() in rebar_defs:
+                        sec.corner_bar_area_m2 = rebar_defs[cb_key.upper()][0]
+
                 if "CONFINEBARAREA" in kv:
                     c_area_m2 = float(kv["CONFINEBARAREA"]) * area_scale
                     sec.confine_bar_area_m2 = c_area_m2
@@ -429,6 +459,10 @@ class E2KParser:
                 if "CONFINEBARSPACING" in kv or "CONFINESPACING" in kv:
                     sp_raw = kv.get("CONFINEBARSPACING", kv.get("CONFINESPACING", "0.10"))
                     sec.confine_spacing_m = float(sp_raw) * self.l_scale
+                if "NUMCONFINEBARS3" in kv:
+                    sec.num_confine_bars_3 = max(2, int(float(kv["NUMCONFINEBARS3"])))
+                if "NUMCONFINEBARS2" in kv:
+                    sec.num_confine_bars_2 = max(2, int(float(kv["NUMCONFINEBARS2"])))
 
                 if "ATI" in kv or "ATJ" in kv:
                     ati = float(kv.get("ATI", kv.get("ATJ", "0.0"))) * area_scale

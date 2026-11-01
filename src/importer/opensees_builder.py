@@ -229,17 +229,23 @@ class OpenSeesModelBuilder:
             c_mat = self.model.materials[sec.material_name]
             s_tag = steel_tag_map.get(sec.long_rebar_mat, default_steel_tag)
 
-            # Concreto no confinado (recubrimiento)
+            # Concreto no confinado (recubrimiento): epsc0 calibrado a -2*fc/E para reproducir E exacto en Concrete01
             cov_tag = mat_tag_counter
             mat_tag_counter += 1
             fc = c_mat.fc_pa
-            ops.uniaxialMaterial("Concrete01", cov_tag, -fc, -0.002, -0.05 * fc, -0.0045)
+            epsc0_cov = -2.0 * fc / max(c_mat.E_pa, 1.0e9)
+            epsu_cov = -max(abs(c_mat.eps_cu or 0.0045), 1.6 * abs(epsc0_cov))
+            ops.uniaxialMaterial("Concrete01", cov_tag, -fc, epsc0_cov, -0.05 * fc, epsu_cov)
 
-            # Concreto confinado en el núcleo (modelo de Mander con deformación última dependiente del estribado)
+            # Concreto confinado en el núcleo (Mander con ramas reales NUMCONFINEBARS3/2 del .e2k)
             core_b = max(0.08, sec.width_m - 2.0 * sec.cover_m)
             core_d = max(0.08, sec.depth_m - 2.0 * sec.cover_m)
-            ash_x = 2.0 * sec.confine_bar_area_m2
-            rho_s = ash_x * (core_b + core_d) / max(1e-6, core_b * core_d * sec.confine_spacing_m)
+            legs_3 = max(2, sec.num_confine_bars_3)
+            legs_2 = max(2, sec.num_confine_bars_2)
+            sp = max(0.04, sec.confine_spacing_m)
+            rho_x_b = (legs_3 * sec.confine_bar_area_m2) / max(1.0e-6, core_d * sp)
+            rho_y_d = (legs_2 * sec.confine_bar_area_m2) / max(1.0e-6, core_b * sp)
+            rho_s = rho_x_b + rho_y_d
             fy_conf = self.model.materials.get(
                 sec.confine_rebar_mat, MaterialDef(name="tmp", fy_pa=420.0e6)
             ).fy_pa
@@ -249,8 +255,14 @@ class OpenSeesModelBuilder:
             core_tag = mat_tag_counter
             mat_tag_counter += 1
             fc_core = k_mander * fc
-            eps0_core = -0.002 * (1.0 + 5.0 * (k_mander - 1.0))
-            eps_cu_core = -min(0.025, max(0.008, 0.004 + 1.4 * rho_s * fy_conf * 0.09 / max(fc_core, 1.0e6)))
+            eps0_core = epsc0_cov * (1.0 + 5.0 * (k_mander - 1.0))
+            eps_cu_core = -min(
+                0.025,
+                max(
+                    abs(epsu_cov) * 1.6,
+                    0.004 + 1.4 * rho_s * fy_conf * 0.09 / max(fc_core, 1.0e6),
+                ),
+            )
             ops.uniaxialMaterial(
                 "Concrete01", core_tag, -fc_core, eps0_core, -0.20 * fc_core, eps_cu_core
             )
@@ -351,64 +363,89 @@ class OpenSeesModelBuilder:
         ops.patch("rect", cover_mat_tag, 10, 2, -y_core, z_core, y_core, half_b)
 
         if sec.sec_role == "Beam":
-            # Acero superior (+y_core) e inferior (-y_core)
+            # Acero superior (+y_top) e inferior (-y_bot) respetando COVERTOP / COVERBOTTOM
+            cov_t = min(
+                sec.cover_top_m if sec.cover_top_m is not None else cov,
+                0.35 * sec.depth_m,
+            )
+            cov_b = min(
+                sec.cover_bot_m if sec.cover_bot_m is not None else cov,
+                0.35 * sec.depth_m,
+            )
+            y_top = half_d - cov_t
+            y_bot = -(half_d - cov_b)
             n_top = 3
             n_bot = 3
-            ops.layer(
-                "straight",
-                steel_mat_tag,
-                n_top,
-                sec.top_area_m2 / n_top,
-                y_core,
-                -z_core,
-                y_core,
-                z_core,
-            )
-            ops.layer(
-                "straight",
-                steel_mat_tag,
-                n_bot,
-                sec.bot_area_m2 / n_bot,
-                -y_core,
-                -z_core,
-                -y_core,
-                z_core,
-            )
+            if sec.top_area_m2 > 0.0:
+                ops.layer(
+                    "straight",
+                    steel_mat_tag,
+                    n_top,
+                    sec.top_area_m2 / n_top,
+                    y_top,
+                    -z_core,
+                    y_top,
+                    z_core,
+                )
+            if sec.bot_area_m2 > 0.0:
+                ops.layer(
+                    "straight",
+                    steel_mat_tag,
+                    n_bot,
+                    sec.bot_area_m2 / n_bot,
+                    y_bot,
+                    -z_core,
+                    y_bot,
+                    z_core,
+                )
         else:
-            # Columna: distribución perimetral simétrica de sec.num_bars barras
-            n_total = max(4, sec.num_bars)
-            a_bar = sec.bar_area_m2
-            # Caras superior (+y_core) e inferior (-y_core) toman al menos 2 barras de esquina cada una
-            n_face_tb = max(2, (n_total + 2) // 4)
-            rem = max(0, n_total - 2 * n_face_tb)
-            n_side_each = rem // 2
-            # Ajustar a_bar ligeramente si el redondeo entero difiere de n_total
-            actual_bars = 2 * n_face_tb + 2 * n_side_each
-            a_bar_eff = a_bar * (n_total / actual_bars)
+            # Columna: preservar el patrón por cara (PATTERN R-n_d-n_b y CORNERBARAREA)
+            a_edge = sec.bar_area_m2
+            a_corner = (
+                sec.corner_bar_area_m2
+                if sec.corner_bar_area_m2 is not None
+                else a_edge
+            )
 
-            ops.layer(
-                "straight",
-                steel_mat_tag,
-                n_face_tb,
-                a_bar_eff,
-                y_core,
-                -z_core,
-                y_core,
-                z_core,
-            )
-            ops.layer(
-                "straight",
-                steel_mat_tag,
-                n_face_tb,
-                a_bar_eff,
-                -y_core,
-                -z_core,
-                -y_core,
-                z_core,
-            )
-            if n_side_each > 0:
-                dy_step = (2.0 * y_core) / (n_side_each + 1)
-                for k in range(1, n_side_each + 1):
+            if sec.bars_along_d is not None and sec.bars_along_b is not None:
+                n_d = max(2, int(sec.bars_along_d))
+                n_b = max(2, int(sec.bars_along_b))
+            else:
+                n_total = max(4, int(sec.num_bars))
+                if (n_total - 4) % 4 == 0 and abs(sec.depth_m - sec.width_m) <= 1.0e-6:
+                    n_side_bars = (n_total + 4) // 4
+                    n_d, n_b = n_side_bars, n_side_bars
+                else:
+                    rem_total = max(0, (n_total - 4) // 2)
+                    share_d = sec.depth_m / max(1.0e-6, sec.depth_m + sec.width_m)
+                    int_d = int(round(rem_total * share_d))
+                    int_b = max(0, rem_total - int_d)
+                    n_d = 2 + int_d
+                    n_b = 2 + int_b
+                    actual_bars = 4 + 2 * int_d + 2 * int_b
+                    scale_a = n_total / max(4, actual_bars)
+                    a_edge *= scale_a
+                    a_corner *= scale_a
+
+            # 4 barras de esquina exactas
+            for sy in (-1.0, 1.0):
+                for sz in (-1.0, 1.0):
+                    ops.fiber(sy * y_core, sz * z_core, a_corner, steel_mat_tag)
+
+            # Barras intermedias en caras superior (+y_core) e inferior (-y_core), a lo largo de B (z)
+            n_int_b = max(0, n_b - 2)
+            if n_int_b > 0:
+                dz_step = (2.0 * z_core) / (n_b - 1)
+                for m in range(1, n_int_b + 1):
+                    zm = -z_core + m * dz_step
+                    ops.fiber(y_core, zm, a_edge, steel_mat_tag)
+                    ops.fiber(-y_core, zm, a_edge, steel_mat_tag)
+
+            # Barras intermedias en caras laterales (-z_core y +z_core), a lo largo de D (y)
+            n_int_d = max(0, n_d - 2)
+            if n_int_d > 0:
+                dy_step = (2.0 * y_core) / (n_d - 1)
+                for k in range(1, n_int_d + 1):
                     yk = -y_core + k * dy_step
-                    ops.fiber(yk, -z_core, a_bar_eff, steel_mat_tag)
-                    ops.fiber(yk, z_core, a_bar_eff, steel_mat_tag)
+                    ops.fiber(yk, -z_core, a_edge, steel_mat_tag)
+                    ops.fiber(yk, z_core, a_edge, steel_mat_tag)

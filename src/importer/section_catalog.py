@@ -13,6 +13,7 @@ o independiente elemento por elemento ("frame").
 from __future__ import annotations
 
 from dataclasses import dataclass
+import itertools
 from typing import Dict, List, Sequence, Tuple
 import numpy as np
 
@@ -243,6 +244,17 @@ class SectionCatalog:
             if key not in exclude:
                 exclude.add(key)
                 samples.append(cand)
+
+        if len(samples) < n_samples and self.universe_size <= 50_000:
+            ranges = [range(int(low[i]), int(high[i]) + 1) for i in range(self.dimension)]
+            rem = [pt for pt in itertools.product(*ranges) if pt not in exclude]
+            if rem:
+                perm = rng.permutation(len(rem))
+                need = n_samples - len(samples)
+                for idx_p in perm[:need]:
+                    pt = rem[int(idx_p)]
+                    exclude.add(pt)
+                    samples.append(np.array(pt, dtype=int))
 
         if len(samples) < n_samples:
             raise RuntimeError(

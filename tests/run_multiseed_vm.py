@@ -1,9 +1,11 @@
-"""Script para ejecutar lotes multirréplica en Máquina Virtual con guardado incremental.
+"""Script para ejecutar lotes multirréplica en Máquina Virtual con guardado incremental verificado.
 
 Permite correr automáticamente las N semillas óptimas preseleccionadas en los archivos
 `config/exp_4x4_2pisos.json`, `config/exp_4x4_3pisos.json` y `config/exp_4x4_4pisos.json`.
-Si la VM se apaga o interrumpe, al volver a ejecutar con `--resume` salta las semillas
-ya completadas y continúa desde la siguiente sin perder resultados.
+Si la VM se apaga o interrumpe, al volver a ejecutar con `--resume` verifica la marca atómica
+`RUN_COMPLETE.json` y la huella SHA-256 (`problem_fingerprint_sha256`) del modelo, código y
+parámetros antes de aceptar una semilla previa; rechaza mezclar configuraciones distintas (H06)
+y reconstruye los indicadores multirréplica en una referencia global común (H12).
 
 Ejemplo de uso en la Máquina Virtual:
     python tests/run_multiseed_vm.py --config config/exp_4x4_2pisos.json --num-seeds 5 --resume
@@ -16,19 +18,78 @@ import copy
 import json
 from pathlib import Path
 import sys
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from src.experiments import BenchmarkRunner
+from src.experiments import (
+    BenchmarkRunner,
+    compute_multiseed_common_reference_stats,
+    compute_problem_fingerprint,
+)
+
+
+def validate_completed_seed_dir(
+    seed_dir: Path,
+    expected_seed: int,
+    expected_problem_fp: str,
+) -> Tuple[bool, str]:
+    """Verifica completitud atómica y compatibilidad criptográfica de una semilla previa (H06)."""
+    complete_file = seed_dir / "RUN_COMPLETE.json"
+    summary_file = seed_dir / "experiment_summary.json"
+
+    if not summary_file.exists() and not complete_file.exists():
+        return False, "not_found"
+    if not complete_file.exists():
+        return False, "incomplete_missing_marker"
+
+    try:
+        marker = json.loads(complete_file.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return False, "corrupted_marker"
+
+    if not marker.get("completed", False):
+        return False, "marker_not_completed"
+
+    for req_art in marker.get("artifacts", ["experiment_summary.json"]):
+        if not (seed_dir / req_art).exists():
+            return False, f"missing_artifact:{req_art}"
+
+    saved_seed = marker.get("seed")
+    if saved_seed is not None and int(saved_seed) != int(expected_seed):
+        return (
+            False,
+            f"seed_mismatch(saved={saved_seed}, expected={expected_seed})",
+        )
+
+    saved_fp = marker.get("problem_fingerprint_sha256")
+    if saved_fp != expected_problem_fp:
+        return (
+            False,
+            f"fingerprint_mismatch(saved={saved_fp}, expected={expected_problem_fp})",
+        )
+
+    return True, "ok"
+
+
+def _extract_fixed_bounds(cfg: Dict[str, Any]) -> Optional[Tuple[np.ndarray, np.ndarray]]:
+    ref_cfg = cfg.get("reference_bounds")
+    if not isinstance(ref_cfg, dict):
+        return None
+    req = ("f1_min", "f1_max", "f2_min", "f2_max")
+    if not all(k in ref_cfg for k in req):
+        return None
+    a = np.array([float(ref_cfg["f1_min"]), float(ref_cfg["f2_min"])], dtype=float)
+    b = np.array([float(ref_cfg["f1_max"]), float(ref_cfg["f2_max"])], dtype=float)
+    return a, b
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Ejecuta réplicas emparejadas con semillas óptimas y guardado incremental."
+        description="Ejecuta réplicas emparejadas con semillas óptimas, verificación SHA-256 y referencia común."
     )
     parser.add_argument(
         "--config",
@@ -68,9 +129,33 @@ def main() -> None:
         help="Sobrescribir amplificador normativo en Y (amplifier_y).",
     )
     parser.add_argument(
+        "--periodic-random",
+        type=int,
+        default=None,
+        help="Sobrescribir intervalo de punto aleatorio periódico (0 desactiva).",
+    )
+    parser.add_argument(
+        "--policy",
+        type=str,
+        default=None,
+        choices=["conditional_geometry", "knee_only", "convex_gap_only"],
+        help="Política geométrica de adquisición (ablaciones H11).",
+    )
+    parser.add_argument(
+        "--output-tag",
+        type=str,
+        default=None,
+        help="Sufijo opcional para aislar la carpeta del lote multirréplica.",
+    )
+    parser.add_argument(
         "--resume",
         action="store_true",
-        help="Omitir semillas que ya cuenten con experiment_summary.json terminado.",
+        help="Reanudar omitiendo semillas con RUN_COMPLETE.json válido y huella SHA-256 idéntica.",
+    )
+    parser.add_argument(
+        "--force-overwrite",
+        action="store_true",
+        help="Permitir sobrescribir corridas previas existentes o con huella incompatible.",
     )
 
     args = parser.parse_args()
@@ -85,8 +170,17 @@ def main() -> None:
         base_cfg["pushover"]["direction"] = args.direction
     if args.amp_x is not None:
         base_cfg["pushover"]["amplifier_x"] = args.amp_x
+        base_cfg["pushover"].setdefault("demand_reference", "weight")
     if args.amp_y is not None:
         base_cfg["pushover"]["amplifier_y"] = args.amp_y
+        base_cfg["pushover"].setdefault("demand_reference", "weight")
+    if args.periodic_random is not None:
+        base_cfg["budget"]["periodic_random_interval"] = args.periodic_random
+    if args.policy is not None:
+        base_cfg.setdefault("geometry", {})["policy"] = args.policy
+
+    fingerprints = compute_problem_fingerprint(base_cfg, ROOT_DIR)
+    expected_fp = fingerprints["problem_fingerprint_sha256"]
 
     opt_seeds: List[int] = base_cfg.get(
         "recommended_optimal_seeds_10", [base_cfg.get("random_seed", 10074)]
@@ -94,91 +188,98 @@ def main() -> None:
     selected_seeds = opt_seeds[: max(1, min(len(opt_seeds), args.num_seeds))]
 
     exp_base = base_cfg["experiment_name"]
-    batch_dir = ROOT_DIR / "data" / "results" / f"{exp_base}_multiseed"
+    batch_folder_name = (
+        f"{exp_base}_multiseed_{args.output_tag}"
+        if args.output_tag
+        else f"{exp_base}_multiseed"
+    )
+    batch_dir = ROOT_DIR / "data" / "results" / batch_folder_name
     batch_dir.mkdir(parents=True, exist_ok=True)
     progress_file = batch_dir / "multiseed_aggregate.json"
 
-    completed_summaries: List[Dict[str, Any]] = []
+    fixed_bounds = _extract_fixed_bounds(base_cfg)
+    completed_raw_summaries: List[Dict[str, Any]] = []
 
     for idx_s, seed_val in enumerate(selected_seeds, start=1):
-        sub_name = f"{exp_base}_multiseed/seed_{idx_s:02d}_{seed_val}"
-        summary_json = ROOT_DIR / "data" / "results" / sub_name / "experiment_summary.json"
+        sub_name = f"{batch_folder_name}/seed_{idx_s:02d}_{seed_val}"
+        seed_dir = ROOT_DIR / "data" / "results" / sub_name
+        summary_json = seed_dir / "experiment_summary.json"
 
-        if args.resume and summary_json.exists():
-            print(f"[Resume] Semilla {idx_s}/{len(selected_seeds)} ({seed_val}) ya completada. Cargando...")
-            data = json.loads(summary_json.read_text(encoding="utf-8"))
-        else:
-            print(f"\n>>> Ejecutando Semilla Óptima {idx_s}/{len(selected_seeds)}: seed={seed_val} <<<")
+        should_execute = True
+        allow_overwrite_seed = args.force_overwrite
+
+        if args.resume:
+            is_ok, reason = validate_completed_seed_dir(
+                seed_dir, expected_seed=int(seed_val), expected_problem_fp=expected_fp
+            )
+            if is_ok:
+                print(
+                    f"[Resume OK] Semilla {idx_s}/{len(selected_seeds)} ({seed_val}) verificada "
+                    f"(SHA-256={expected_fp[:12]}...). Cargando..."
+                )
+                should_execute = False
+            elif reason == "not_found":
+                should_execute = True
+            elif reason.startswith("incomplete_") or reason.startswith("missing_artifact") or reason == "corrupted_marker" or reason == "marker_not_completed":
+                print(
+                    f"[Resume] Semilla {idx_s}/{len(selected_seeds)} ({seed_val}) inconclusa ({reason}). "
+                    "Re-ejecutando limpiamente desde cero..."
+                )
+                should_execute = True
+                allow_overwrite_seed = True
+            else:
+                if not args.force_overwrite:
+                    raise ValueError(
+                        f"Incompatibilidad detectada al reanudar '{seed_dir}': {reason}. "
+                        "No se mezclan experimentos con distinto presupuesto, parámetros, modelo .e2k o código. "
+                        "Usa `--output-tag <nuevo>` para aislar la campaña o `--force-overwrite` para reemplazar."
+                    )
+                print(
+                    f"[Overwrite] Reemplazando semilla {seed_val} ({reason}) por solicitud explícita..."
+                )
+                should_execute = True
+                allow_overwrite_seed = True
+
+        if should_execute:
+            print(f"\n>>> Ejecutando Semilla {idx_s}/{len(selected_seeds)}: seed={seed_val} <<<")
             run_cfg = copy.deepcopy(base_cfg)
             run_cfg["random_seed"] = int(seed_val)
             run_cfg["experiment_name"] = f"{exp_base}_s{seed_val}"
             runner = BenchmarkRunner(run_cfg, base_dir=ROOT_DIR)
-            runner.run(output_subdir=sub_name)
-            data = json.loads(summary_json.read_text(encoding="utf-8"))
+            runner.run(output_subdir=sub_name, allow_overwrite=allow_overwrite_seed)
 
-        m_stats = {}
-        for m_key, m_val in data["methods"].items():
-            m_stats[m_key] = {
-                "hv_final_norm": m_val["hv_final_norm"],
-                "auc_hv_norm": m_val["auc_hv_norm"],
-                "igd_plus_norm": m_val["igd_plus_norm"],
-                "total_opensees_sec": m_val["total_opensees_sec"],
-                "total_wall_sec": m_val["total_wall_sec"],
-                "pareto_size": len(m_val["pareto_Y_raw"]),
-            }
-        completed_summaries.append({"seed": int(seed_val), "methods": m_stats})
+        data = json.loads(summary_json.read_text(encoding="utf-8"))
+        completed_raw_summaries.append(data)
 
-        # Guardar consolidado parcial tras cada semilla terminada
-        agg_report = _build_aggregate_stats(exp_base, completed_summaries)
-        progress_file.write_text(
+        agg_report = _build_aggregate_report(
+            exp_base=exp_base,
+            fingerprints=fingerprints,
+            completed_raw_summaries=completed_raw_summaries,
+            fixed_bounds=fixed_bounds,
+        )
+        tmp_prog = progress_file.with_suffix(".json.tmp")
+        tmp_prog.write_text(
             json.dumps(agg_report, indent=2, ensure_ascii=False), encoding="utf-8"
         )
+        tmp_prog.replace(progress_file)
 
-    print(f"\nConsolidado multirréplica guardado en: {progress_file}")
+    print(f"\nConsolidado multirréplica verificado guardado en: {progress_file}")
 
 
-def _build_aggregate_stats(
-    exp_base: str, runs: List[Dict[str, Any]]
+def _build_aggregate_report(
+    exp_base: str,
+    fingerprints: Dict[str, str],
+    completed_raw_summaries: List[Dict[str, Any]],
+    fixed_bounds: Optional[Tuple[np.ndarray, np.ndarray]] = None,
 ) -> Dict[str, Any]:
-    methods = ["Active_Pareto_Geometry", "Pure_Random_Search", "Direct_NSGA2"]
-    summary_by_method: Dict[str, Any] = {}
-
-    for m in methods:
-        hvs = [r["methods"][m]["hv_final_norm"] for r in runs]
-        igds = [r["methods"][m]["igd_plus_norm"] for r in runs]
-        times = [r["methods"][m]["total_wall_sec"] for r in runs]
-        summary_by_method[m] = {
-            "n_runs": len(runs),
-            "hv_mean": float(np.mean(hvs)),
-            "hv_std": float(np.std(hvs)),
-            "hv_median": float(np.median(hvs)),
-            "igd_plus_mean": float(np.mean(igds)),
-            "wall_sec_mean": float(np.mean(times)),
-        }
-
-    # Diferencias pareadas Delta HV = HV_geom - HV_control
-    delta_vs_rand = [
-        r["methods"]["Active_Pareto_Geometry"]["hv_final_norm"]
-        - r["methods"]["Pure_Random_Search"]["hv_final_norm"]
-        for r in runs
-    ]
-    delta_vs_nsga = [
-        r["methods"]["Active_Pareto_Geometry"]["hv_final_norm"]
-        - r["methods"]["Direct_NSGA2"]["hv_final_norm"]
-        for r in runs
-    ]
-
+    common_stats = compute_multiseed_common_reference_stats(
+        completed_raw_summaries, fixed_bounds=fixed_bounds
+    )
     return {
         "experiment_family": exp_base,
-        "completed_seeds": [r["seed"] for r in runs],
-        "aggregate_by_method": summary_by_method,
-        "paired_differences_hv": {
-            "geom_minus_random": delta_vs_rand,
-            "geom_minus_random_wins": int(sum(1 for d in delta_vs_rand if d > 0)),
-            "geom_minus_nsga2": delta_vs_nsga,
-            "geom_minus_nsga2_wins": int(sum(1 for d in delta_vs_nsga if d > 0)),
-        },
-        "per_seed_runs": runs,
+        "provenance": fingerprints,
+        "completed_seeds": [r["seed"] for r in common_stats["per_seed_runs"]],
+        **common_stats,
     }
 
 

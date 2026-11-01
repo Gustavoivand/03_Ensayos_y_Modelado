@@ -95,7 +95,7 @@ Antes de lanzar corridas largas en la VM, verifica en ~1–2 segundos que `OpenS
 python -m unittest discover -s tests -v
 ```
 
-Deben aprobarse los **8 tests** (`OK`).
+Deben aprobarse los **16 tests** (`OK`), cubriendo importación `.e2k`, simetría direccional de armaduras `PATTERN R-nd-nb`, calibración inicial de `Concrete01`, rechazo de curvas elásticas o truncadas, recuperación gravitacional exacta, Random Forest 70/30, dominancia restringida de Deb (2002), geometría de Pareto, huella SHA-256 de reanudación y referencia común multirréplica.
 
 ---
 
@@ -133,18 +133,18 @@ python tests/pre_evaluate.py --config config/exp_4x4_3pisos.json --v-norma-x 53.
 
 ---
 
-### 5.1 Replicar el ensayo piloto (comparación directa con corrida local)
+### 5.1 Ejecutar un ensayo individual (1 semilla, sin sobrescribir corridas históricas)
 
-Ejecuta la configuración base (`config/default_experiment.json`, semilla `20261031`, $N_{\text{init}}=10$, presupuesto $B=30$):
+Ejecuta la configuración base (`config/default_experiment.json`, semilla `20261031`, $N_{\text{init}}=10$, presupuesto $B=30$) guardando la salida en una subcarpeta propia para preservar intacta cualquier corrida previa:
 
 ```bash
-python tests/run_first_trial.py
+python tests/run_first_trial.py --output-subdir ensayo_02_verificado
 ```
 
-También puedes ejecutar cualquier configuración individual o sobrescribir hiperparámetros por consola:
+También puedes ejecutar cualquier configuración 3D individual, ablaciones geométricas o sobrescribir hiperparámetros por consola:
 
 ```bash
-python tests/run_first_trial.py --config config/exp_4x4_2pisos.json --seed 10074 --budget 40
+python tests/run_first_trial.py --config config/exp_4x4_2pisos.json --seed 10074 --budget 40 --output-subdir prueba_2p_s10074
 ```
 
 **Parámetros opcionales de `tests/run_first_trial.py`:**
@@ -155,30 +155,33 @@ python tests/run_first_trial.py --config config/exp_4x4_2pisos.json --seed 10074
 - `--direction`: Dirección Pushover (`X`, `Y` o `BOTH`).
 - `--amp-x` / `--amp-y`: Amplificadores normativos independientes para `X` e `Y`.
 - `--amplifier`: Amplificador normativo único (modo unidireccional legacy).
-- `--periodic-random`: Cada cuántas iteraciones activas insertar un punto exploratorio aleatorio.
+- `--periodic-random`: Cada cuántas iteraciones activas insertar un punto exploratorio aleatorio (`0` desactiva la exploración periódica).
+- `--policy`: Política de adquisición geométrica (`conditional_geometry` por defecto, o ablaciones `knee_only` y `convex_gap_only`).
 - `--grouping`: Agrupación de variables de decisión (`section`, `story_section` o `frame`).
 - `--seed`: Semilla pseudoaleatoria entera.
+- `--output-subdir`: Subcarpeta dentro de `data/results/` donde guardar los artefactos (protege contra sobrescritura accidental).
+- `--overwrite`: Permite explícitamente reemplazar una subcarpeta de resultados ya existente.
 
 ---
 
 ### 5.2 Corridas Multirréplica en Máquina Virtual (Pórticos 3D de 2, 3 y 4 pisos)
 
-El script `tests/run_multiseed_vm.py` ejecuta secuencialmente las semillas óptimas (*Maximin space-filling*) precalculadas en cada archivo `config/exp_4x4_*pisos.json` y guarda resultados incrementales tras cada semilla completada.
+El script `tests/run_multiseed_vm.py` ejecuta secuencialmente las semillas preseleccionadas (*Maximin space-filling*) de cada archivo `config/exp_4x4_*pisos.json` y guarda resultados atómicos tras cada semilla completada.
 
-Si pausas el estado de la VM o detienes el proceso, al relanzar el comando con `--resume` el programa detecta automáticamente las semillas ya terminadas y continúa exactamente desde la siguiente:
+Si pausas el estado de la VM o detienes el proceso, al relanzar el comando con `--resume` el programa verifica tanto la marca final `RUN_COMPLETE.json` como la huella criptográfica `problem_fingerprint_sha256` (archivo `.e2k`, código fuente `src/` e hiperparámetros del experimento). Si una semilla quedó inconclusa la re-ejecuta limpiamente; si detecta que cambiaste el presupuesto o la configuración respecto a corridas previas, bloquea la mezcla accidental salvo que indiques `--output-tag <nuevo>` o `--force-overwrite`:
 
 ```bash
-# Pórtico 3D de 4x4 ejes — 2 pisos (5 semillas óptimas, B = 40 c/u)
+# Pórtico 3D de 4x4 ejes — 2 pisos (5 semillas, B = 40 c/u)
 python tests/run_multiseed_vm.py --config config/exp_4x4_2pisos.json --num-seeds 5 --resume
 
-# Pórtico 3D de 4x4 ejes — 3 pisos (5 semillas óptimas, B = 50 c/u)
+# Pórtico 3D de 4x4 ejes — 3 pisos (5 semillas, B = 50 c/u)
 python tests/run_multiseed_vm.py --config config/exp_4x4_3pisos.json --num-seeds 5 --resume
 
-# Pórtico 3D de 4x4 ejes — 4 pisos (5 semillas óptimas, B = 60 c/u)
+# Pórtico 3D de 4x4 ejes — 4 pisos (5 semillas, B = 60 c/u)
 python tests/run_multiseed_vm.py --config config/exp_4x4_4pisos.json --num-seeds 5 --resume
 ```
 
-- Puedes ajustar `--num-seeds` entre `1` y `10` (hay 10 semillas óptimas disponibles por edificio) y modificar el presupuesto con `--budget <N>` si deseas pruebas preliminares más cortas.
+- Puedes ajustar `--num-seeds` entre `1` y `10`, aislar campañas o ablaciones con `--output-tag <etiqueta>` (junto con `--policy` o `--periodic-random`), y modificar el presupuesto con `--budget <N>`.
 
 ---
 
@@ -211,8 +214,10 @@ Si exportas nuevos modelos desde ETABS hacia `data/e2k/`, el importador clasific
 
 Al finalizar cada corrida, encontrarás en `data/results/<nombre_experimento>/`:
 
-- `experiment_summary.json`: Métricas completas verificadas en OpenSeesPy (`HV_norm`, `AUC_HV`, `IGD+`, tiempos de cómputo y frentes de Pareto reales) para los 3 métodos comparados (`Active_Pareto_Geometry`, `Pure_Random_Search`, `Direct_NSGA2`).
-- `evaluations_log.csv`: Historial detallado evaluación por evaluación (vectores de entrada, masa sísmica en toneladas, cortante basal, desplazamiento último, ductilidad $\mu = \Delta_u/\Delta_y$, error de validación del sustituto y estrategia de adquisición).
+- `experiment_summary.json`: Métricas completas verificadas en OpenSeesPy (`HV_norm`, promedio de trayectoria `AUC_HV`, `IGD+` empírico relativo al frente combinado —o `null` si un método no alcanza soluciones factibles—, tiempos instrumentados, diagnósticos geométricos con cuerda/rodilla/objetivo, error prospectivo del sustituto y metadatos de procedencia SHA-256 + versiones del entorno).
+- `capacity_curves.npz`: Archivo binario comprimido con todas las curvas Pushover $(\Delta, V_b)$ por evaluación y dirección (`X`, `Y` y gobernante), junto con su estado y causa exacta de terminación (`strength_drop_20pct`, `target_drift_cap`, `premature_numerical_failure`, etc.).
+- `evaluations_log.csv`: Historial detallado evaluación por evaluación (vectores de entrada, masa sísmica nodal en toneladas, cortantes y demandas por dirección, violación de restricción `cv`, residuo de bilinealización y causa de parada).
 - `pareto_and_hv_comparison.png`: Comparación visual de los frentes de Pareto reales y evolución del hipervolumen acumulado.
-- `timing_and_surrogate_diagnostics.png`: Desglose de tiempos computacionales y evolución del error del modelo sustituto.
-- `multiseed_aggregate.json` *(en corridas con `run_multiseed_vm.py`)*: Estadísticos consolidados (media, desviación estándar, mediana y victorias pareadas $\Delta\text{HV}$) sobre todas las semillas completadas.
+- `timing_and_surrogate_diagnostics.png`: Desglose de tiempos instrumentados por método y evolución del error RMSE del modelo sustituto sobre ductilidad física.
+- `RUN_COMPLETE.json`: Marca final atómica de completitud con hashes SHA-256 (`problem_fingerprint_sha256`, `e2k_sha256`, `code_sha256`) usada por `--resume`.
+- `multiseed_aggregate.json` *(en corridas con `run_multiseed_vm.py`)*: Estadísticos consolidados (media, desviación estándar, mediana, IQR y diferencias pareadas $\Delta\text{HV}$) reconstruidos sobre una **escala y referencia global común entre semillas** (`global_common_reference_by_method`), además del resumen relativo interno por semilla (`within_seed_relative_by_method`).
