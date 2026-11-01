@@ -1,0 +1,84 @@
+"""Script ejecutable para correr la Primera Prueba Experimental de la Tesis.
+
+Uso por defecto (lee config/default_experiment.json):
+    python tests/run_first_trial.py
+
+Uso personalizando parámetros desde línea de comandos:
+    python tests/run_first_trial.py --n-initial 10 --budget 30 --amplifier 1.25 --periodic-random 5
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+ROOT_DIR = Path(__file__).resolve().parents[1]
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from src.experiments import BenchmarkRunner
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Ejecuta la comparación de los 3 métodos de optimización biobjetivo en OpenSeesPy."
+    )
+    parser.add_argument(
+        "--config",
+        type=str,
+        default=str(ROOT_DIR / "config" / "default_experiment.json"),
+        help="Ruta al archivo JSON de configuración del experimento.",
+    )
+    parser.add_argument("--e2k", type=str, default=None, help="Ruta opcional a otro archivo .e2k.")
+    parser.add_argument("--n-initial", type=int, default=None, help="Muestra inicial común (>= 10).")
+    parser.add_argument("--budget", type=int, default=None, help="Presupuesto total de evaluaciones B.")
+    parser.add_argument("--amplifier", type=float, default=None, help="Amplificador normativo de carga lateral.")
+    parser.add_argument("--periodic-random", type=int, default=None, help="Intervalo de punto aleatorio periódico.")
+    parser.add_argument("--grouping", type=str, default=None, choices=["section", "story_section", "frame"])
+    parser.add_argument("--seed", type=int, default=None, help="Semilla pseudoaleatoria.")
+
+    args = parser.parse_args()
+    cfg = json.loads(Path(args.config).read_text(encoding="utf-8"))
+
+    if args.e2k is not None:
+        cfg["e2k_path"] = args.e2k
+    if args.n_initial is not None:
+        cfg["budget"]["n_initial"] = args.n_initial
+    if args.budget is not None:
+        cfg["budget"]["max_evaluations"] = args.budget
+    if args.amplifier is not None:
+        cfg["pushover"]["normative_amplifier"] = args.amplifier
+    if args.periodic_random is not None:
+        cfg["budget"]["periodic_random_interval"] = args.periodic_random
+    if args.grouping is not None:
+        cfg["grouping_mode"] = args.grouping
+    if args.seed is not None:
+        cfg["random_seed"] = args.seed
+
+    runner = BenchmarkRunner(cfg, base_dir=ROOT_DIR)
+    summary = runner.run()
+
+    print("\n" + "=" * 78)
+    print("RESUMEN COMPARATIVO FINAL (SOLUCIONES REALMENTE VERIFICADAS EN OPENSEESPY)")
+    print("=" * 78)
+    header = (
+        f"{'Método':<26} | {'Válidas':>7} | {' |PF|':>5} | {'HV_norm':>8} | "
+        f"{'AUC_HV':>8} | {'IGD+':>8} | {'T_OpenSees':>10} | {'T_Total':>9}"
+    )
+    print(header)
+    print("-" * len(header))
+    for m_name, m_data in summary.methods.items():
+        print(
+            f"{m_name:<26} | {m_data.n_valid_evals:>7d} | {len(m_data.pareto_Y_raw):>5d} | "
+            f"{m_data.hv_final_norm:>8.4f} | {m_data.auc_hv_norm:>8.4f} | "
+            f"{m_data.igd_plus_norm:>8.4f} | {m_data.total_opensees_sec:>9.2f}s | "
+            f"{m_data.total_wall_sec:>8.2f}s"
+        )
+    print("=" * 78)
+    print(f"Resultados y gráficas guardados en: {summary.output_dir}")
+
+
+if __name__ == "__main__":
+    main()

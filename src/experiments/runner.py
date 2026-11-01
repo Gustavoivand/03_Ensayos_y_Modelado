@@ -1,0 +1,904 @@
+"""Orquestador experimental de los 3 métodos bajo presupuesto limitado.
+
+Compara en igualdad estricta de condiciones (misma muestra inicial n_0 >= 10,
+mismo dominio de secciones VAR, mismo evaluador OpenSeesPy y mismo presupuesto B):
+1. `Active_Pareto_Geometry` (Método Propuesto): Surrogate Random Forest (70% train /
+   30% val) + NSGA-II sobre surrogate + adquisición geométrica (Knee Point si es
+   convexo; punto más alejado a la cuerda Knee-ConvexGap e inversión en R^n si no es
+   convexo) + inyección aleatoria periódica opcional.
+2. `Pure_Random_Search` (Control Aleatorio): Agregación 100% aleatoria uniforme fuera
+   de las n_0 pruebas iniciales compartidas.
+3. `Direct_NSGA2` (Metaheurística Directa): NSGA-II operando directamente contra
+   OpenSeesPy con la misma población inicial n_0 y el mismo presupuesto B.
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+import csv
+import json
+from pathlib import Path
+import time
+from typing import Any, Dict, List, Optional, Tuple
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+from ..evaluator.capacity_curve import BilinearCapacityResult
+from ..evaluator.mass_evaluator import MassEvaluator
+from ..evaluator.pushover_runner import PushoverConfig, PushoverResult, PushoverRunner
+from ..importer.e2k_parser import parse_e2k_file
+from ..importer.opensees_builder import OpenSeesModelBuilder
+from ..importer.section_catalog import SectionCatalog
+from ..ml.random_forest import RandomForestRegressorScratch
+from ..optimization.geometry import analyze_pareto_geometry_and_select
+from ..optimization.metrics import hypervolume_2d, igd, igd_plus
+from ..optimization.nsga2 import NSGA2Config, NSGA2Optimizer
+from ..optimization.pareto import non_dominated_filter, normalize_objectives
+
+
+@dataclass
+class EvaluationRecord:
+    eval_index: int
+    method_name: str
+    source_tag: str
+    x_vector: List[int]
+    decoded_sections: Dict[str, str]
+    is_valid: bool
+    status: str
+    mass_ton: float
+    ductility_mu: float
+    f1_mass_ton: float
+    f2_neg_ductility: float
+    v_max_kn: float
+    delta_y_m: float
+    delta_u_m: float
+    converged_steps: int
+    opensees_time_sec: float
+    overhead_time_sec: float
+
+
+@dataclass
+class ActiveStepDiagnostic:
+    eval_index: int
+    acquisition_mode: str
+    is_convex: Optional[bool]
+    branch_selected: str
+    delta_nonconvexity: float
+    surrogate_n_train: int
+    surrogate_n_val: int
+    surrogate_train_rmse: float
+    surrogate_val_rmse: float
+    surrogate_val_r2: float
+    predicted_f1_mass: float
+    predicted_f2_neg_mu: float
+    true_f1_mass: float
+    true_f2_neg_mu: float
+    inverse_dist_norm: float
+    rf_time_sec: float
+    nsga2_time_sec: float
+    geometry_time_sec: float
+
+
+@dataclass
+class MethodRunData:
+    method_name: str
+    records: List[EvaluationRecord]
+    active_diagnostics: List[ActiveStepDiagnostic] = field(default_factory=list)
+    total_opensees_sec: float = 0.0
+    total_surrogate_sec: float = 0.0
+    total_search_sec: float = 0.0
+    total_geometry_sec: float = 0.0
+    total_wall_sec: float = 0.0
+    pareto_X: List[List[int]] = field(default_factory=list)
+    pareto_Y_raw: List[List[float]] = field(default_factory=list)
+    hv_history_norm: List[float] = field(default_factory=list)
+    hv_final_norm: float = 0.0
+    hv_final_raw: float = 0.0
+    igd_norm: float = 0.0
+    igd_plus_norm: float = 0.0
+    auc_hv_norm: float = 0.0
+    n_valid_evals: int = 0
+    n_failed_evals: int = 0
+
+
+@dataclass
+class ExperimentSummary:
+    experiment_name: str
+    config: Dict[str, Any]
+    dimension_n: int
+    universe_size: int
+    var_c_catalog: List[str]
+    var_v_catalog: List[str]
+    variable_groups: List[Dict[str, Any]]
+    common_norm_a: List[float]
+    common_norm_b: List[float]
+    ref_point_norm: List[float]
+    ref_point_raw: List[float]
+    methods: Dict[str, MethodRunData]
+    output_dir: str
+
+
+class BenchmarkRunner:
+    """Ejecuta el ensayo comparativo completo entre los 3 métodos."""
+
+    def __init__(self, config: Dict[str, Any], base_dir: str | Path) -> None:
+        self.config = config
+        self.base_dir = Path(base_dir).resolve()
+
+        e2k_rel = config["e2k_path"]
+        e2k_path = Path(e2k_rel) if Path(e2k_rel).is_absolute() else (self.base_dir / e2k_rel)
+        self.model = parse_e2k_file(e2k_path)
+        self.catalog = SectionCatalog(
+            self.model, grouping_mode=config.get("grouping_mode", "section")
+        )
+
+        budget_cfg = config["budget"]
+        self.n_initial = int(budget_cfg["n_initial"])
+        self.max_evals = int(budget_cfg["max_evaluations"])
+        self.periodic_random_interval = int(budget_cfg.get("periodic_random_interval", 5))
+
+        if self.n_initial < 10:
+            raise ValueError(
+                f"El número de pruebas iniciales debe ser mínimo 10 (recibido: {self.n_initial})."
+            )
+        if self.max_evals <= self.n_initial:
+            raise ValueError(
+                f"El presupuesto total ({self.max_evals}) debe ser mayor que n_initial ({self.n_initial})."
+            )
+
+        push_cfg_raw = config.get("pushover", {})
+        self.push_config = PushoverConfig(
+            direction=push_cfg_raw.get("direction", "X"),
+            normative_amplifier=float(push_cfg_raw.get("normative_amplifier", 1.25)),
+            height_exponent_k=float(push_cfg_raw.get("height_exponent_k", 0.0)),
+            target_drift_ratio=float(push_cfg_raw.get("target_drift_ratio", 0.065)),
+            num_steps_m=int(push_cfg_raw.get("num_steps_m", 80)),
+            pdelta=bool(push_cfg_raw.get("pdelta", True)),
+        )
+
+        self.push_runner = PushoverRunner(self.model, self.catalog, self.push_config)
+        self.mass_evaluator = MassEvaluator(
+            self.model, self.catalog, self.push_runner.builder
+        )
+
+    def _make_record(
+        self,
+        eval_idx: int,
+        method_name: str,
+        source_tag: str,
+        x_vec: np.ndarray,
+        res: PushoverResult,
+        overhead_sec: float = 0.0,
+    ) -> EvaluationRecord:
+        x_clean = self.catalog.sanitize_vector(x_vec)
+        sec_by_var = {
+            var.group_id: var.catalog_names[int(x_clean[var.index])]
+            for var in self.catalog.variables
+        }
+        return EvaluationRecord(
+            eval_index=eval_idx,
+            method_name=method_name,
+            source_tag=source_tag,
+            x_vector=[int(v) for v in x_clean],
+            decoded_sections=sec_by_var,
+            is_valid=res.is_valid,
+            status=res.status,
+            mass_ton=res.mass_ton,
+            ductility_mu=res.ductility_mu,
+            f1_mass_ton=res.f1_mass_ton,
+            f2_neg_ductility=res.f2_neg_ductility,
+            v_max_kn=res.bilinear.v_max_kn,
+            delta_y_m=res.bilinear.delta_y_m,
+            delta_u_m=res.bilinear.delta_u_m,
+            converged_steps=res.converged_steps,
+            opensees_time_sec=res.elapsed_sec,
+            overhead_time_sec=overhead_sec,
+        )
+
+    def run(self, output_subdir: Optional[str] = None) -> ExperimentSummary:
+        seed = int(self.config.get("random_seed", 20261031))
+        master_rng = np.random.default_rng(seed)
+
+        exp_name = self.config.get("experiment_name", "ensayo_tesis")
+        out_dir = (
+            self.base_dir / "data" / "results" / (output_subdir or exp_name)
+        )
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+        print(f"=== Iniciando Experimento: {exp_name} ===")
+        print(
+            f"Dimensión R^n: n={self.catalog.dimension} | Universo VAR: {self.catalog.universe_size:,} combinaciones"
+        )
+        print(
+            f"Muestra inicial común n_0={self.n_initial} | Presupuesto total B={self.max_evals}"
+        )
+
+        # 1. Generar y evaluar la muestra inicial común S_0 (exactamente igual para los 3 métodos)
+        X_init = self.catalog.sample_random(self.n_initial, master_rng)
+        init_results: List[PushoverResult] = []
+        for idx in range(self.n_initial):
+            r = self.push_runner.evaluate(X_init[idx], eval_id=f"init_{idx+1}")
+            init_results.append(r)
+            print(
+                f"  [Init {idx+1:02d}/{self.n_initial:02d}] x={list(X_init[idx])} -> "
+                f"M={r.mass_ton:.2f}t, mu={r.ductility_mu:.3f} ({r.status}, {r.elapsed_sec:.2f}s)"
+            )
+
+        # Semillas independientes emparejadas para las decisiones internas de cada método
+        rng_m1 = np.random.default_rng(seed + 101)
+        rng_m2 = np.random.default_rng(seed + 202)
+        rng_m3 = np.random.default_rng(seed + 303)
+
+        # 2. Ejecutar Método 1: Aprendizaje Activo por Geometría de Pareto + RF (70%)
+        m1_data = self._run_active_geometry_method(X_init, init_results, rng_m1)
+
+        # 3. Ejecutar Método 2: Agregación 100% Aleatoria
+        m2_data = self._run_pure_random_method(X_init, init_results, rng_m2)
+
+        # 4. Ejecutar Método 3: NSGA-II Directo sobre OpenSeesPy
+        m3_data = self._run_direct_nsga2_method(X_init, init_results, rng_m3)
+
+        methods_map = {
+            "Active_Pareto_Geometry": m1_data,
+            "Pure_Random_Search": m2_data,
+            "Direct_NSGA2": m3_data,
+        }
+
+        # 5. Calcular métricas comparativas sobre transformación común y archivo verificado
+        common_a, common_b, ref_norm, ref_raw = self._compute_comparative_metrics(
+            methods_map
+        )
+
+        summary = ExperimentSummary(
+            experiment_name=exp_name,
+            config=self.config,
+            dimension_n=self.catalog.dimension,
+            universe_size=self.catalog.universe_size,
+            var_c_catalog=self.catalog.var_c_names,
+            var_v_catalog=self.catalog.var_v_names,
+            variable_groups=[
+                {
+                    "index": v.index,
+                    "group_id": v.group_id,
+                    "role": v.role,
+                    "n_frames": len(v.frame_tags),
+                    "n_options": v.n_options,
+                    "initial_section": v.initial_section,
+                }
+                for v in self.catalog.variables
+            ],
+            common_norm_a=common_a.tolist(),
+            common_norm_b=common_b.tolist(),
+            ref_point_norm=ref_norm.tolist(),
+            ref_point_raw=ref_raw.tolist(),
+            methods=methods_map,
+            output_dir=str(out_dir),
+        )
+
+        self._export_artifacts_and_plots(summary, out_dir)
+        return summary
+
+    def _run_active_geometry_method(
+        self,
+        X_init: np.ndarray,
+        init_results: List[PushoverResult],
+        rng: np.random.Generator,
+    ) -> MethodRunData:
+        method_name = "Active_Pareto_Geometry"
+        print(f"\n--- Ejecutando Método 1: {method_name} ---")
+        records: List[EvaluationRecord] = []
+        diagnostics: List[ActiveStepDiagnostic] = []
+        evaluated_keys = set()
+
+        t_ops_total = 0.0
+        t_rf_total = 0.0
+        t_nsga_total = 0.0
+        t_geom_total = 0.0
+
+        for idx in range(self.n_initial):
+            rec = self._make_record(
+                idx + 1, method_name, "initial_random", X_init[idx], init_results[idx]
+            )
+            records.append(rec)
+            evaluated_keys.add(self.catalog.vector_key(X_init[idx]))
+            t_ops_total += init_results[idx].elapsed_sec
+
+        surr_cfg = self.config.get("surrogate", {})
+        nsga_cfg_raw = self.config.get("nsga2_surrogate", {})
+        geom_cfg = self.config.get("geometry", {})
+
+        low_b, high_b = self.catalog.bounds_int
+        nsga_opt = NSGA2Optimizer(
+            low_b,
+            high_b,
+            NSGA2Config(
+                pop_size=int(nsga_cfg_raw.get("pop_size", 60)),
+                n_generations=int(nsga_cfg_raw.get("n_generations", 35)),
+                crossover_prob=float(nsga_cfg_raw.get("crossover_prob", 0.90)),
+                mutation_prob=float(nsga_cfg_raw.get("mutation_prob", 0.20)),
+            ),
+        )
+
+        n_additional = self.max_evals - self.n_initial
+
+        for step in range(1, n_additional + 1):
+            eval_idx = self.n_initial + step
+            is_periodic_rand = (
+                self.periodic_random_interval > 0
+                and (step % self.periodic_random_interval == 0)
+            )
+
+            valid_recs = [r for r in records if r.is_valid]
+
+            if is_periodic_rand or len(valid_recs) < 4:
+                t_g0 = time.perf_counter()
+                x_next = self.catalog.sample_random(1, rng, exclude_keys=evaluated_keys)[0]
+                t_geom_step = time.perf_counter() - t_g0
+                t_geom_total += t_geom_step
+
+                res = self.push_runner.evaluate(x_next, eval_id=f"m1_{eval_idx}")
+                t_ops_total += res.elapsed_sec
+                evaluated_keys.add(self.catalog.vector_key(x_next))
+
+                src_tag = "periodic_random_exploration"
+                records.append(
+                    self._make_record(eval_idx, method_name, src_tag, x_next, res, t_geom_step)
+                )
+                diagnostics.append(
+                    ActiveStepDiagnostic(
+                        eval_index=eval_idx,
+                        acquisition_mode=src_tag,
+                        is_convex=None,
+                        branch_selected="periodic_random",
+                        delta_nonconvexity=0.0,
+                        surrogate_n_train=0,
+                        surrogate_n_val=0,
+                        surrogate_train_rmse=0.0,
+                        surrogate_val_rmse=0.0,
+                        surrogate_val_r2=0.0,
+                        predicted_f1_mass=self.mass_evaluator.evaluate_fast_ton(x_next),
+                        predicted_f2_neg_mu=0.0,
+                        true_f1_mass=res.f1_mass_ton,
+                        true_f2_neg_mu=res.f2_neg_ductility,
+                        inverse_dist_norm=0.0,
+                        rf_time_sec=0.0,
+                        nsga2_time_sec=0.0,
+                        geometry_time_sec=t_geom_step,
+                    )
+                )
+                print(
+                    f"  [M1 {eval_idx:02d}/{self.max_evals:02d} | {src_tag}] "
+                    f"x={list(x_next)} -> M={res.mass_ton:.2f}t, mu={res.ductility_mu:.3f}"
+                )
+                continue
+
+            # a) Entrenar Random Forest con el 70% de las pruebas ejecutadas válidas
+            t_rf0 = time.perf_counter()
+            X_valid = np.array([r.x_vector for r in valid_recs], dtype=float)
+            y_valid = np.array([r.f2_neg_ductility for r in valid_recs], dtype=float)
+
+            rf = RandomForestRegressorScratch(
+                n_estimators=int(surr_cfg.get("n_estimators", 60)),
+                max_depth=int(surr_cfg.get("max_depth", 10)),
+                min_samples_split=int(surr_cfg.get("min_samples_split", 2)),
+                min_samples_leaf=int(surr_cfg.get("min_samples_leaf", 1)),
+                train_fraction=float(surr_cfg.get("train_fraction", 0.70)),
+            )
+            fit_metrics = rf.fit_with_validation_split(X_valid, y_valid, rng)
+            t_rf_step = time.perf_counter() - t_rf0
+            t_rf_total += t_rf_step
+
+            # Función objetivo aproximada (Función sencilla exacta + Surrogate RF)
+            def eval_surrogate_biobj(X_cand: np.ndarray) -> np.ndarray:
+                f1_mass = self.mass_evaluator.evaluate_batch_ton(X_cand)
+                f2_hat = rf.predict(X_cand)
+                return np.column_stack([f1_mass, f2_hat])
+
+            # b) Optimización biobjetivo NSGA-II sobre el surrogate
+            t_ns0 = time.perf_counter()
+            nsga_res = nsga_opt.optimize_batch_function(
+                eval_surrogate_biobj, rng, initial_X=X_valid.astype(int)
+            )
+            t_ns_step = time.perf_counter() - t_ns0
+            t_nsga_total += t_ns_step
+
+            # c) Análisis geométrico del frente de Pareto (Knee Point vs Convex Gap) + Inversión R^n
+            t_gm0 = time.perf_counter()
+            geom_res = analyze_pareto_geometry_and_select(
+                X_front=nsga_res.X_front,
+                Y_front=nsga_res.Y_front,
+                X_archive=nsga_res.X_archive,
+                Y_archive=nsga_res.Y_archive,
+                evaluated_keys=evaluated_keys,
+                catalog=self.catalog,
+                eval_surrogate_batch_fn=eval_surrogate_biobj,
+                rng=rng,
+                convexity_tol=float(geom_cfg.get("convexity_tol", 1.0e-3)),
+                extra_inverse_samples=int(geom_cfg.get("inverse_candidates_extra", 300)),
+            )
+            t_gm_step = time.perf_counter() - t_gm0
+            t_geom_total += t_gm_step
+
+            x_next = geom_res.selected_x
+            overhead = t_rf_step + t_ns_step + t_gm_step
+
+            # d) Evaluar en OpenSeesPy para corregir al surrogate en la siguiente iteración
+            res = self.push_runner.evaluate(x_next, eval_id=f"m1_{eval_idx}")
+            t_ops_total += res.elapsed_sec
+            evaluated_keys.add(self.catalog.vector_key(x_next))
+
+            records.append(
+                self._make_record(
+                    eval_idx,
+                    method_name,
+                    geom_res.branch_selected,
+                    x_next,
+                    res,
+                    overhead,
+                )
+            )
+            diagnostics.append(
+                ActiveStepDiagnostic(
+                    eval_index=eval_idx,
+                    acquisition_mode="active_geometry",
+                    is_convex=geom_res.is_convex,
+                    branch_selected=geom_res.branch_selected,
+                    delta_nonconvexity=geom_res.delta_nonconvexity,
+                    surrogate_n_train=fit_metrics.n_train,
+                    surrogate_n_val=fit_metrics.n_val,
+                    surrogate_train_rmse=fit_metrics.train_rmse,
+                    surrogate_val_rmse=fit_metrics.val_rmse,
+                    surrogate_val_r2=fit_metrics.val_r2,
+                    predicted_f1_mass=float(geom_res.selected_pred_y_raw[0]),
+                    predicted_f2_neg_mu=float(geom_res.selected_pred_y_raw[1]),
+                    true_f1_mass=res.f1_mass_ton,
+                    true_f2_neg_mu=res.f2_neg_ductility,
+                    inverse_dist_norm=geom_res.inverse_distance_norm,
+                    rf_time_sec=t_rf_step,
+                    nsga2_time_sec=t_ns_step,
+                    geometry_time_sec=t_gm_step,
+                )
+            )
+            print(
+                f"  [M1 {eval_idx:02d}/{self.max_evals:02d} | {geom_res.branch_selected} | "
+                f"d_nc={geom_res.delta_nonconvexity:.4f} | RMSE_val={fit_metrics.val_rmse:.3f}] "
+                f"x={list(x_next)} -> pred_mu={-geom_res.selected_pred_y_raw[1]:.3f}, "
+                f"real_mu={res.ductility_mu:.3f}, M={res.mass_ton:.2f}t"
+            )
+
+        return MethodRunData(
+            method_name=method_name,
+            records=records,
+            active_diagnostics=diagnostics,
+            total_opensees_sec=t_ops_total,
+            total_surrogate_sec=t_rf_total,
+            total_search_sec=t_nsga_total,
+            total_geometry_sec=t_geom_total,
+            total_wall_sec=t_ops_total + t_rf_total + t_nsga_total + t_geom_total,
+        )
+
+    def _run_pure_random_method(
+        self,
+        X_init: np.ndarray,
+        init_results: List[PushoverResult],
+        rng: np.random.Generator,
+    ) -> MethodRunData:
+        method_name = "Pure_Random_Search"
+        print(f"\n--- Ejecutando Método 2: {method_name} ---")
+        records: List[EvaluationRecord] = []
+        evaluated_keys = set()
+        t_ops_total = 0.0
+        t_search_total = 0.0
+
+        for idx in range(self.n_initial):
+            records.append(
+                self._make_record(
+                    idx + 1, method_name, "initial_random", X_init[idx], init_results[idx]
+                )
+            )
+            evaluated_keys.add(self.catalog.vector_key(X_init[idx]))
+            t_ops_total += init_results[idx].elapsed_sec
+
+        n_additional = self.max_evals - self.n_initial
+        for step in range(1, n_additional + 1):
+            eval_idx = self.n_initial + step
+            t_s0 = time.perf_counter()
+            x_next = self.catalog.sample_random(1, rng, exclude_keys=evaluated_keys)[0]
+            dt_s = time.perf_counter() - t_s0
+            t_search_total += dt_s
+
+            res = self.push_runner.evaluate(x_next, eval_id=f"m2_{eval_idx}")
+            t_ops_total += res.elapsed_sec
+            evaluated_keys.add(self.catalog.vector_key(x_next))
+
+            records.append(
+                self._make_record(eval_idx, method_name, "uniform_random", x_next, res, dt_s)
+            )
+            print(
+                f"  [M2 {eval_idx:02d}/{self.max_evals:02d} | uniform_random] "
+                f"x={list(x_next)} -> M={res.mass_ton:.2f}t, mu={res.ductility_mu:.3f}"
+            )
+
+        return MethodRunData(
+            method_name=method_name,
+            records=records,
+            total_opensees_sec=t_ops_total,
+            total_search_sec=t_search_total,
+            total_wall_sec=t_ops_total + t_search_total,
+        )
+
+    def _run_direct_nsga2_method(
+        self,
+        X_init: np.ndarray,
+        init_results: List[PushoverResult],
+        rng: np.random.Generator,
+    ) -> MethodRunData:
+        method_name = "Direct_NSGA2"
+        print(f"\n--- Ejecutando Método 3: {method_name} ---")
+        records: List[EvaluationRecord] = []
+        evaluated_keys = set()
+        t_ops_total = 0.0
+        t_search_total = 0.0
+
+        pop_size = self.n_initial
+        X_pop = X_init.astype(int).copy()
+        Y_pop = np.zeros((pop_size, 2), dtype=float)
+
+        for idx in range(self.n_initial):
+            r = init_results[idx]
+            records.append(
+                self._make_record(idx + 1, method_name, "initial_pop", X_init[idx], r)
+            )
+            evaluated_keys.add(self.catalog.vector_key(X_init[idx]))
+            t_ops_total += r.elapsed_sec
+            # Penalizar diseños no convergentes solo para selección evolutiva interna
+            Y_pop[idx, 0] = r.f1_mass_ton
+            Y_pop[idx, 1] = r.f2_neg_ductility if r.is_valid else 10.0
+
+        low_b, high_b = self.catalog.bounds_int
+        nsga_cfg_raw = self.config.get("nsga2_surrogate", {})
+        nsga_direct = NSGA2Optimizer(
+            low_b,
+            high_b,
+            NSGA2Config(
+                pop_size=pop_size,
+                n_generations=1,
+                crossover_prob=float(nsga_cfg_raw.get("crossover_prob", 0.90)),
+                mutation_prob=float(nsga_cfg_raw.get("mutation_prob", 0.20)),
+            ),
+        )
+
+        budget_used = self.n_initial
+        gen_num = 1
+
+        while budget_used < self.max_evals:
+            rem_budget = self.max_evals - budget_used
+            n_children = min(pop_size, rem_budget)
+
+            t_s0 = time.perf_counter()
+            X_off = nsga_direct.generate_offspring(
+                X_pop, Y_pop, n_children, rng, exclude_keys=evaluated_keys
+            )
+            dt_gen = time.perf_counter() - t_s0
+            t_search_total += dt_gen
+
+            Y_off = np.zeros((n_children, 2), dtype=float)
+            for c_i in range(n_children):
+                budget_used += 1
+                x_child = X_off[c_i]
+                evaluated_keys.add(self.catalog.vector_key(x_child))
+                res = self.push_runner.evaluate(x_child, eval_id=f"m3_{budget_used}")
+                t_ops_total += res.elapsed_sec
+
+                Y_off[c_i, 0] = res.f1_mass_ton
+                Y_off[c_i, 1] = res.f2_neg_ductility if res.is_valid else 10.0
+
+                records.append(
+                    self._make_record(
+                        budget_used,
+                        method_name,
+                        f"nsga2_gen_{gen_num}",
+                        x_child,
+                        res,
+                        dt_gen / n_children,
+                    )
+                )
+                print(
+                    f"  [M3 {budget_used:02d}/{self.max_evals:02d} | nsga2_gen_{gen_num}] "
+                    f"x={list(x_child)} -> M={res.mass_ton:.2f}t, mu={res.ductility_mu:.3f}"
+                )
+
+            t_sel0 = time.perf_counter()
+            X_comb = np.vstack([X_pop, X_off])
+            Y_comb = np.vstack([Y_pop, Y_off])
+            X_pop, Y_pop = nsga_direct.environmental_selection(X_comb, Y_comb, pop_size)
+            t_search_total += time.perf_counter() - t_sel0
+            gen_num += 1
+
+        return MethodRunData(
+            method_name=method_name,
+            records=records,
+            total_opensees_sec=t_ops_total,
+            total_search_sec=t_search_total,
+            total_wall_sec=t_ops_total + t_search_total,
+        )
+
+    def _compute_comparative_metrics(
+        self, methods_map: Dict[str, MethodRunData]
+    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        all_valid_Y: List[List[float]] = []
+        all_valid_X: List[List[int]] = []
+
+        for m_data in methods_map.values():
+            for rec in m_data.records:
+                if rec.is_valid:
+                    all_valid_Y.append([rec.f1_mass_ton, rec.f2_neg_ductility])
+                    all_valid_X.append(rec.x_vector)
+
+        if not all_valid_Y:
+            raise RuntimeError("Ninguno de los 3 métodos produjo evaluaciones válidas.")
+
+        Y_global = np.asarray(all_valid_Y, dtype=float)
+        X_global = np.asarray(all_valid_X, dtype=int)
+
+        a_common = np.min(Y_global, axis=0)
+        b_common = np.max(Y_global, axis=0)
+        span = np.maximum(1.0e-6, b_common - a_common)
+        ref_raw = b_common + 0.10 * span
+        ref_norm = np.array([1.10, 1.10], dtype=float)
+
+        # Frente empírico combinado de referencia R_emp (en escala normalizada común)
+        _, Y_emp_ref_raw, _ = non_dominated_filter(X_global, Y_global)
+        Y_emp_ref_norm, _, _ = normalize_objectives(
+            Y_emp_ref_raw, bounds=(a_common, b_common)
+        )
+
+        for m_data in methods_map.values():
+            m_data.n_valid_evals = sum(1 for r in m_data.records if r.is_valid)
+            m_data.n_failed_evals = len(m_data.records) - m_data.n_valid_evals
+
+            hv_hist: List[float] = []
+            running_Y: List[List[float]] = []
+            running_X: List[List[int]] = []
+
+            for rec in m_data.records:
+                if rec.is_valid:
+                    running_Y.append([rec.f1_mass_ton, rec.f2_neg_ductility])
+                    running_X.append(rec.x_vector)
+                if running_Y:
+                    Y_cur = np.asarray(running_Y, dtype=float)
+                    Y_cur_norm, _, _ = normalize_objectives(
+                        Y_cur, bounds=(a_common, b_common)
+                    )
+                    hv_hist.append(hypervolume_2d(Y_cur_norm, ref_norm))
+                else:
+                    hv_hist.append(0.0)
+
+            m_data.hv_history_norm = hv_hist
+            m_data.hv_final_norm = hv_hist[-1] if hv_hist else 0.0
+            m_data.auc_hv_norm = float(np.mean(hv_hist)) if hv_hist else 0.0
+
+            if running_Y:
+                Y_all_m = np.asarray(running_Y, dtype=float)
+                X_all_m = np.asarray(running_X, dtype=int)
+                X_nd, Y_nd, _ = non_dominated_filter(X_all_m, Y_all_m)
+                m_data.pareto_X = X_nd.tolist()
+                m_data.pareto_Y_raw = Y_nd.tolist()
+                m_data.hv_final_raw = hypervolume_2d(Y_nd, ref_raw)
+
+                Y_nd_norm, _, _ = normalize_objectives(
+                    Y_nd, bounds=(a_common, b_common)
+                )
+                m_data.igd_norm = igd(Y_nd_norm, Y_emp_ref_norm)
+                m_data.igd_plus_norm = igd_plus(Y_nd_norm, Y_emp_ref_norm)
+
+        return a_common, b_common, ref_norm, ref_raw
+
+    def _export_artifacts_and_plots(
+        self, summary: ExperimentSummary, out_dir: Path
+    ) -> None:
+        # 1. Guardar resumen completo en JSON
+        json_path = out_dir / "experiment_summary.json"
+        json_path.write_text(
+            json.dumps(asdict(summary), indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+
+        # 2. Guardar tabla consolidada CSV de todas las evaluaciones
+        csv_path = out_dir / "evaluations_log.csv"
+        with csv_path.open("w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(
+                [
+                    "method",
+                    "eval_index",
+                    "source_tag",
+                    "is_valid",
+                    "status",
+                    "mass_ton",
+                    "ductility_mu",
+                    "f1_mass_ton",
+                    "f2_neg_ductility",
+                    "v_max_kn",
+                    "delta_y_m",
+                    "delta_u_m",
+                    "opensees_time_sec",
+                    "overhead_time_sec",
+                    "x_vector",
+                ]
+            )
+            for m_name, m_data in summary.methods.items():
+                for rec in m_data.records:
+                    writer.writerow(
+                        [
+                            m_name,
+                            rec.eval_index,
+                            rec.source_tag,
+                            rec.is_valid,
+                            rec.status,
+                            f"{rec.mass_ton:.4f}",
+                            f"{rec.ductility_mu:.4f}",
+                            f"{rec.f1_mass_ton:.4f}",
+                            f"{rec.f2_neg_ductility:.4f}",
+                            f"{rec.v_max_kn:.2f}",
+                            f"{rec.delta_y_m:.5f}",
+                            f"{rec.delta_u_m:.5f}",
+                            f"{rec.opensees_time_sec:.4f}",
+                            f"{rec.overhead_time_sec:.4f}",
+                            json.dumps(rec.x_vector),
+                        ]
+                    )
+
+        # 3. Gráfica comparativa de Frentes de Pareto Reales Verificados y Convergencia de HV
+        fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.5), dpi=160)
+
+        palette = {
+            "Active_Pareto_Geometry": ("#0B6E4F", "o", "Propuesto (Geometría Pareto + RF 70%)"),
+            "Pure_Random_Search": ("#D95D39", "s", "Control 100% Aleatorio"),
+            "Direct_NSGA2": ("#2B59C3", "^", "NSGA-II Directo (sin Surrogate)"),
+        }
+
+        # Panel A: Frentes de Pareto verificados (Masa [ton] vs Ductilidad [-mu] y [mu])
+        ax0 = axes[0]
+        for m_name, m_data in summary.methods.items():
+            color, marker, label = palette[m_name]
+            valid_pts = np.array(
+                [[r.mass_ton, r.ductility_mu] for r in m_data.records if r.is_valid]
+            )
+            if valid_pts.size > 0:
+                ax0.scatter(
+                    valid_pts[:, 0],
+                    valid_pts[:, 1],
+                    color=color,
+                    alpha=0.22,
+                    s=26,
+                )
+            pf = np.array(m_data.pareto_Y_raw)
+            if pf.size > 0:
+                # Mostrar Masa (minimizar) en X y Ductilidad mu = -f2 (maximizar) en Y
+                ax0.plot(
+                    pf[:, 0],
+                    -pf[:, 1],
+                    color=color,
+                    marker=marker,
+                    linewidth=2.0,
+                    markersize=6.5,
+                    label=f"{label} (HV={m_data.hv_final_norm:.3f})",
+                )
+
+        ax0.set_title("Frentes de Pareto Reales Verificados en OpenSeesPy")
+        ax0.set_xlabel("Masa Sísmica del Modelo $M(x)$ [ton] (Minimizar $\\leftarrow$)")
+        ax0.set_ylabel("Ductilidad Global $\\mu(x) = \\Delta_u / \\Delta_y$ (Maximizar $\\uparrow$)")
+        ax0.grid(True, linestyle="--", alpha=0.35)
+        ax0.legend(loc="best", fontsize=8.5)
+
+        # Panel B: Evolución del Hipervolumen frente al presupuesto consumido
+        ax1 = axes[1]
+        for m_name, m_data in summary.methods.items():
+            color, marker, label = palette[m_name]
+            eval_axis = np.arange(1, len(m_data.hv_history_norm) + 1)
+            ax1.plot(
+                eval_axis,
+                m_data.hv_history_norm,
+                color=color,
+                linewidth=2.1,
+                label=label,
+            )
+        ax1.axvline(
+            self.n_initial,
+            color="#555555",
+            linestyle=":",
+            linewidth=1.3,
+            label=f"Fin muestra inicial común ($n_0={self.n_initial}$)",
+        )
+        ax1.set_title("Convergencia del Hipervolumen Normalizado")
+        ax1.set_xlabel("Presupuesto de Evaluaciones Costosas Ejecutadas")
+        ax1.set_ylabel("Hipervolumen Normalizado $\\mathrm{HV}(A_t; r)$")
+        ax1.grid(True, linestyle="--", alpha=0.35)
+        ax1.legend(loc="lower right", fontsize=8.5)
+
+        fig.tight_layout()
+        fig.savefig(out_dir / "pareto_and_hv_comparison.png")
+        plt.close(fig)
+
+        # 4. Gráfica de desglose de tiempos computacionales y validación del Surrogate RF
+        fig2, axes2 = plt.subplots(1, 2, figsize=(13.0, 5.0), dpi=160)
+
+        ax_t = axes2[0]
+        names_short = ["Propuesto\n(Geometría + RF)", "Control\n100% Aleatorio", "NSGA-II\nDirecto"]
+        keys_order = ["Active_Pareto_Geometry", "Pure_Random_Search", "Direct_NSGA2"]
+        ops_times = [summary.methods[k].total_opensees_sec for k in keys_order]
+        ovh_times = [
+            summary.methods[k].total_wall_sec - summary.methods[k].total_opensees_sec
+            for k in keys_order
+        ]
+
+        x_pos = np.arange(len(keys_order))
+        ax_t.bar(x_pos, ops_times, width=0.5, label="Simulación OpenSeesPy (Pushover)", color="#3B7A57")
+        ax_t.bar(
+            x_pos,
+            ovh_times,
+            width=0.5,
+            bottom=ops_times,
+            label="Overhead Algorítmico (RF + NSGA-II + Geometría)",
+            color="#F4A261",
+        )
+        max_tot_bar = max(summary.methods[k].total_wall_sec for k in keys_order)
+        ax_t.set_ylim(0.0, max_tot_bar * 1.18)
+        for idx_bar, k_name in enumerate(keys_order):
+            tot_v = summary.methods[k_name].total_wall_sec
+            ovh_v = tot_v - summary.methods[k_name].total_opensees_sec
+            ax_t.text(
+                idx_bar,
+                tot_v + 0.02 * max_tot_bar,
+                f"{tot_v:.2f} s\n(alg: {ovh_v:.2f} s)",
+                ha="center",
+                va="bottom",
+                fontsize=8.5,
+                fontweight="bold",
+            )
+        ax_t.set_xticks(x_pos)
+        ax_t.set_xticklabels(names_short)
+        ax_t.set_ylabel("Tiempo Computacional Acumulado [s]")
+        ax_t.set_title("Comparación de Tiempos de Cómputo por Método")
+        ax_t.grid(True, axis="y", linestyle="--", alpha=0.35)
+        ax_t.legend(loc="best", fontsize=8.5)
+
+        ax_s = axes2[1]
+        active_diags = [
+            d
+            for d in summary.methods["Active_Pareto_Geometry"].active_diagnostics
+            if d.acquisition_mode == "active_geometry"
+        ]
+        if active_diags:
+            ev_ids = [d.eval_index for d in active_diags]
+            val_rmses = [d.surrogate_val_rmse for d in active_diags]
+            tr_rmses = [d.surrogate_train_rmse for d in active_diags]
+            ax_s.plot(
+                ev_ids,
+                val_rmses,
+                marker="o",
+                color="#C1121F",
+                linewidth=1.8,
+                label="RMSE Validación (30% holdout)",
+            )
+            ax_s.plot(
+                ev_ids,
+                tr_rmses,
+                marker="s",
+                linestyle="--",
+                color="#003049",
+                linewidth=1.5,
+                label="RMSE Entrenamiento (70% train)",
+            )
+        ax_s.set_title(" Desempeño del Surrogate Random Forest (Partición 70/30)")
+        ax_s.set_xlabel("Evaluación Activa $t$")
+        ax_s.set_ylabel("Error RMSE en Ductilidad ($\\mu$)")
+        ax_s.grid(True, linestyle="--", alpha=0.35)
+        ax_s.legend(loc="best", fontsize=8.5)
+
+        fig2.tight_layout()
+        fig2.savefig(out_dir / "timing_and_surrogate_diagnostics.png")
+        plt.close(fig2)

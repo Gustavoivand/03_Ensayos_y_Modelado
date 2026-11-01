@@ -1,0 +1,48 @@
+{
+  "experiment_name": "ensayo_4x4_4pisos",
+  "e2k_path": "data/e2k/portico_3d_4x4_4pisos.e2k",
+  "grouping_mode": "section",
+  "pushover": {
+    "direction": "X",
+    "normative_amplifier": 1.25,
+    "height_exponent_k": 0.0,
+    "target_drift_ratio": 0.06,
+    "num_steps_m": 80,
+    "pdelta": true
+  },
+  "budget": {
+    "n_initial": 16,
+    "max_evaluations": 60,
+    "periodic_random_interval": 5
+  },
+  "surrogate": {
+    "train_fraction": 0.7,
+    "n_estimators": 80,
+    "max_depth": 12,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1
+  },
+  "nsga2_surrogate": {
+    "pop_size": 80,
+    "n_generations": 40,
+    "crossover_prob": 0.9,
+    "mutation_prob": 0.18
+  },
+  "geometry": {
+    "convexity_tol": 0.001,
+    "inverse_candidates_extra": 400
+  },
+  "random_seed": 10813,
+  "recommended_optimal_seeds_10": [
+    10813,
+    10181,
+    11611,
+    11268,
+    11201,
+    11397,
+    10241,
+    11629,
+    10079,
+    11275
+  ]
+}

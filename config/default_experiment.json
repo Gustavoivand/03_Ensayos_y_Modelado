@@ -1,0 +1,36 @@
+{
+  "experiment_name": "ensayo_01_portico_3pisos_var",
+  "e2k_path": "data/e2k/portico_prueba_var.e2k",
+  "grouping_mode": "section",
+  "pushover": {
+    "direction": "X",
+    "normative_amplifier": 1.25,
+    "height_exponent_k": 0.0,
+    "target_drift_ratio": 0.065,
+    "num_steps_m": 80,
+    "pdelta": true
+  },
+  "budget": {
+    "n_initial": 10,
+    "max_evaluations": 30,
+    "periodic_random_interval": 5
+  },
+  "surrogate": {
+    "train_fraction": 0.70,
+    "n_estimators": 60,
+    "max_depth": 10,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1
+  },
+  "nsga2_surrogate": {
+    "pop_size": 60,
+    "n_generations": 35,
+    "crossover_prob": 0.90,
+    "mutation_prob": 0.20
+  },
+  "geometry": {
+    "convexity_tol": 1e-3,
+    "inverse_candidates_extra": 300
+  },
+  "random_seed": 20261031
+}

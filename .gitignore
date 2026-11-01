@@ -1,0 +1,30 @@
+# Entornos virtuales de Python
+.venv/
+venv/
+env/
+ENV/
+
+# Caché y binarios de Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Resultados de pruebas y corridas experimentales (excluidos para replicar en VM)
+data/results/*
+!data/results/.gitkeep
+
+# Archivos temporales de OpenSeesPy y registros
+ops_rec_*/
+*.log
+*.tmp
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

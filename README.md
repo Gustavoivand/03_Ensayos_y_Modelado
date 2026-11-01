@@ -1,0 +1,183 @@
+# Ambiente de Ensayos y Modelado — Optimización Estructural Biobjetivo (ETABS → OpenSeesPy)
+
+Framework experimental en Python para optimización biobjetivo de pórticos tridimensionales de concreto armado bajo presupuesto estricto de evaluaciones no lineales, integrando importación directa desde archivos `.e2k` de ETABS hacia `OpenSeesPy`, aprendizaje activo mediante modelos sustitutos (*Random Forest Regressor* implementado desde cero) y adquisición guiada por la geometría del frente de Pareto (*Knee Point* y *Convex Gap*) junto a `NSGA-II` propio.
+
+> **Nota sobre resultados:** La carpeta `data/results/` está excluida deliberadamente del control de versiones (`.gitignore`) para permitir ejecutar corridas limpias dentro de una Máquina Virtual (VM) y contrastar su reproducibilidad frente a las corridas locales.
+
+---
+
+## 1. Estructura del Repositorio
+
+```text
+03_Ensayos_y_Modelado/
+├── config/
+│   ├── default_experiment.json       # Ensayo piloto (pórtico 3 pisos de validación)
+│   ├── exp_4x4_2pisos.json           # Pórtico 3D 4x4 ejes - 2 pisos + 10 semillas óptimas
+│   ├── exp_4x4_3pisos.json           # Pórtico 3D 4x4 ejes - 3 pisos + 10 semillas óptimas
+│   └── exp_4x4_4pisos.json           # Pórtico 3D 4x4 ejes - 4 pisos + 10 semillas óptimas
+├── data/
+│   ├── e2k/                          # Modelos estructurales ETABS (.e2k) listos para correr
+│   └── results/                      # Salidas CSV, JSON y gráficas PNG (ignorado por Git)
+├── src/
+│   ├── importer/                     # Parser .e2k, catálogo VAR-C/VAR-V y constructor OpenSeesPy 3D
+│   ├── evaluator/                    # Masa sísmica directa + Pushover FiberSection y ductilidad bilineal
+│   ├── ml/                           # RandomForestRegressor implementado desde cero (split 70/30)
+│   ├── optimization/                 # NSGA-II desde cero, geometría Pareto (Knee / Convex Gap) y HV/IGD+
+│   └── experiments/                  # Orquestador comparativo de los 3 métodos bajo presupuesto fijo
+├── tests/
+│   ├── test_e2k_and_opensees.py      # Pruebas unitarias de importación .e2k y Pushover 3D
+│   ├── test_geometry_and_rf.py       # Pruebas unitarias de Random Forest, NSGA-II y geometría Pareto
+│   ├── run_first_trial.py            # Ejecutor individual de un experimento (1 semilla)
+│   └── run_multiseed_vm.py           # Ejecutor por lotes multirréplica para VM con guardado incremental
+└── requirements.txt
+```
+
+---
+
+## 2. Requisitos Previos Importantes
+
+- **Python 3.12 (Recomendado: `3.12.x` de 64 bits):**
+  En Windows, el binario oficial de `openseespy >= 3.8.0.0` (`openseespywin`) está compilado específicamente contra `python312.dll`. **No utilices Python 3.13 ni 3.14 en Windows**, ya que fallará la carga del módulo nativo (`DLL load failed while importing opensees`).
+- **En Linux (Ubuntu/Debian VM):**
+  Si usas una máquina virtual Linux, asegúrate de contar con Python 3.12 (o la versión soportada por `openseespylinux`) y las librerías numéricas base del sistema:
+  ```bash
+  sudo apt-get update && sudo apt-get install -y python3.12 python3.12-venv libgomp1 libgfortran5
+  ```
+
+---
+
+## 3. Instalación del Entorno Virtual
+
+Clona este repositorio en la Máquina Virtual y entra al directorio raíz del proyecto:
+
+```bash
+git clone <URL_DE_TU_REPO_PRIVADO> ensayos-tesis
+cd ensayos-tesis
+```
+
+### Opción A — En Windows (PowerShell)
+
+Si tienes Python 3.12 instalado en el sistema:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+*(Alternativa automática con `uv` si la VM aún no tiene Python 3.12 instalado)*:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+uv venv .venv --python 3.12
+.\.venv\Scripts\Activate.ps1
+uv pip install -r requirements.txt
+```
+
+### Opción B — En Linux (Bash / Ubuntu / Debian)
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+---
+
+## 4. Verificación Rápida del Entorno
+
+Antes de lanzar corridas largas en la VM, verifica en ~1–2 segundos que `OpenSeesPy`, el importador `.e2k`, el regresor `RandomForest` y la geometría de Pareto funcionen correctamente:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Deben aprobarse los **7 tests** (`OK`).
+
+---
+
+## 5. Cómo Ejecutar los Ensayos
+
+Todos los comandos se ejecutan desde la raíz del repositorio con el entorno virtual activado.
+
+### 5.1 Replicar el ensayo piloto (comparación directa con corrida local)
+
+Ejecuta la configuración base (`config/default_experiment.json`, semilla `20261031`, $N_{\text{init}}=10$, presupuesto $B=30$):
+
+```bash
+python tests/run_first_trial.py
+```
+
+También puedes ejecutar cualquier configuración individual o sobrescribir hiperparámetros por consola:
+
+```bash
+python tests/run_first_trial.py --config config/exp_4x4_2pisos.json --seed 10074 --budget 40
+```
+
+**Parámetros opcionales de `tests/run_first_trial.py`:**
+- `--config`: Ruta al JSON de configuración (por defecto `config/default_experiment.json`).
+- `--e2k`: Ruta alternativa a otro archivo `.e2k`.
+- `--n-initial`: Tamaño de la muestra aleatoria inicial común ($\ge 10$).
+- `--budget`: Presupuesto total máximo de evaluaciones en OpenSeesPy ($B$).
+- `--amplifier`: Amplificador normativo del patrón lateral de cargas Pushover.
+- `--periodic-random`: Cada cuántas iteraciones activas insertar un punto exploratorio aleatorio.
+- `--grouping`: Agrupación de variables de decisión (`section`, `story_section` o `frame`).
+- `--seed`: Semilla pseudoaleatoria entera.
+
+---
+
+### 5.2 Corridas Multirréplica en Máquina Virtual (Pórticos 3D de 2, 3 y 4 pisos)
+
+El script `tests/run_multiseed_vm.py` ejecuta secuencialmente las semillas óptimas (*Maximin space-filling*) precalculadas en cada archivo `config/exp_4x4_*pisos.json` y guarda resultados incrementales tras cada semilla completada.
+
+Si pausas el estado de la VM o detienes el proceso, al relanzar el comando con `--resume` el programa detecta automáticamente las semillas ya terminadas y continúa exactamente desde la siguiente:
+
+```bash
+# Pórtico 3D de 4x4 ejes — 2 pisos (5 semillas óptimas, B = 40 c/u)
+python tests/run_multiseed_vm.py --config config/exp_4x4_2pisos.json --num-seeds 5 --resume
+
+# Pórtico 3D de 4x4 ejes — 3 pisos (5 semillas óptimas, B = 50 c/u)
+python tests/run_multiseed_vm.py --config config/exp_4x4_3pisos.json --num-seeds 5 --resume
+
+# Pórtico 3D de 4x4 ejes — 4 pisos (5 semillas óptimas, B = 60 c/u)
+python tests/run_multiseed_vm.py --config config/exp_4x4_4pisos.json --num-seeds 5 --resume
+```
+
+- Puedes ajustar `--num-seeds` entre `1` y `10` (hay 10 semillas óptimas disponibles por edificio) y modificar el presupuesto con `--budget <N>` si deseas pruebas preliminares más cortas.
+
+---
+
+## 6. Resumen de Configuraciones y Modelos `.e2k` Incluidos
+
+Todos los modelos cumplen los mínimos reglamentarios de la **Norma Técnica E.060** (columnas mínimas de `25x25 cm` y vigas con peralte mínimo de `20 cm`):
+
+| Archivo de Configuración | Modelo `.e2k` | Geometría 3D | Muestra Inicial ($N_0$) | Presupuesto ($B$) | Semilla Principal |
+| :--- | :--- | :--- | :---: | :---: | :---: |
+| `config/default_experiment.json` | `data/e2k/portico_prueba_var.e2k` | Piloto 3 pisos | 10 | 30 | `20261031` |
+| `config/exp_4x4_2pisos.json` | `data/e2k/portico_3d_4x4_2pisos.e2k` | 4×4 ejes, 2 pisos | 12 | 40 | `10074` (+9 semillas) |
+| `config/exp_4x4_3pisos.json` | `data/e2k/portico_3d_4x4_3pisos.e2k` | 4×4 ejes, 3 pisos | 14 | 50 | `11908` (+9 semillas) |
+| `config/exp_4x4_4pisos.json` | `data/e2k/portico_3d_4x4_4pisos.e2k` | 4×4 ejes, 4 pisos | 16 | 60 | `10813` (+9 semillas) |
+
+---
+
+## 7. Convención de Nombres de Secciones para Nuevos Archivos `.e2k`
+
+Si exportas nuevos modelos desde ETABS hacia `data/e2k/`, el importador clasifica automáticamente el universo discreto de optimización según el nombre asignado a cada sección `FRAMESECTION`:
+
+1. **Columnas variables (`VAR-C_`):** Deben iniciar con `VAR-C_` (o `VAR_C_`) y estar configuradas como tipo diseño columna (`CONCRETECOL`). Ejemplo: `VAR-C_25X25-C1`, `VAR-C_30X50-C1`. Sus elementos variarán únicamente dentro del subcatálogo de columnas `VAR-C`.
+2. **Vigas variables (`VAR-V_`):** Deben iniciar con `VAR-V_` (o `VAR_V_`) y estar configuradas como tipo diseño viga (`CONCRETEBEAM`). Ejemplo: `VAR-V_25X40-V1`, `VAR-V_30X60-V2`. Sus elementos variarán únicamente dentro del subcatálogo de vigas `VAR-V`.
+3. **Secciones fijas:** Cualquier sección cuyo nombre **no** empiece con `VAR` (ej. `V-BORDE_25X20`, `C-FIJA_40X40`) se importa con sus propiedades mecánicas exactas, pero permanece invariante durante toda la optimización.
+
+---
+
+## 8. Archivos de Salida Generados
+
+Al finalizar cada corrida, encontrarás en `data/results/<nombre_experimento>/`:
+
+- `experiment_summary.json`: Métricas completas verificadas en OpenSeesPy (`HV_norm`, `AUC_HV`, `IGD+`, tiempos de cómputo y frentes de Pareto reales) para los 3 métodos comparados (`Active_Pareto_Geometry`, `Pure_Random_Search`, `Direct_NSGA2`).
+- `evaluations_log.csv`: Historial detallado evaluación por evaluación (vectores de entrada, masa sísmica en toneladas, cortante basal, desplazamiento último, ductilidad $\mu = \Delta_u/\Delta_y$, error de validación del sustituto y estrategia de adquisición).
+- `pareto_and_hv_comparison.png`: Comparación visual de los frentes de Pareto reales y evolución del hipervolumen acumulado.
+- `timing_and_surrogate_diagnostics.png`: Desglose de tiempos computacionales y evolución del error del modelo sustituto.
+- `multiseed_aggregate.json` *(en corridas con `run_multiseed_vm.py`)*: Estadísticos consolidados (media, desviación estándar, mediana y victorias pareadas $\Delta\text{HV}$) sobre todas las semillas completadas.
