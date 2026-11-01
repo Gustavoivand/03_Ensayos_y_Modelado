@@ -34,6 +34,9 @@ class BilinearCapacityResult:
     limit_state_reached: bool = False
     post_peak_end_ratio: float = 1.0
     area_residual_rel: float = 0.0
+    idealization: str = "elastoplastic"
+    v_u_kn: float = 0.0
+    post_yield_stiffness_kn_m: float = 0.0
 
 
 def _first_ascending_crossing(d: np.ndarray, v: np.ndarray, v_target: float) -> float:
@@ -55,6 +58,7 @@ def idealize_capacity_curve(
     ultimate_drop_ratio: float = 0.80,
     min_stiffness_ratio: float = 1.05,
     min_plastic_energy_ratio: float = 1.025,
+    idealization: str = "elastoplastic",
 ) -> BilinearCapacityResult:
     """Idealiza bilinealmente la curva de capacidad `(Delta, V_b)` por igualdad de áreas.
 
@@ -69,6 +73,10 @@ def idealize_capacity_curve(
     3. Rigidez efectiva secante `K_e` en `0.60 * V_y` ajustada sin pisos artificiales
        para igualar exactamente la energía hasta `Delta_u`, verificando residuo de área.
     """
+    if idealization not in ("elastoplastic", "bilinear_endpoint"):
+        raise ValueError(f"Idealización desconocida: {idealization}")
+    if not 0.0 < ultimate_drop_ratio < 1.0:
+        raise ValueError("ultimate_drop_ratio debe estar entre 0 y 1.")
     d_raw = np.asarray(disp_m, dtype=float).ravel()
     v_raw = np.asarray(base_shear_kn, dtype=float).ravel()
 
@@ -182,7 +190,11 @@ def idealize_capacity_curve(
             area_residual_rel=0.0,
         )
 
-    # 3. Ajuste iterativo FEMA-356 por igualdad de energías (sin pisos artificiales sobre K_eff)
+    if idealization == "bilinear_endpoint":
+        return _idealize_endpoint(d_trunc, v_trunc, area_real, v_max,
+                                  limit_state_reached, ultimate_drop_ratio)
+
+    # 3. Ajuste iterativo por igualdad de energías (sin pisos artificiales sobre K_eff)
     v_y = 0.90 * v_max
     k_eff = k_60_peak
 
@@ -206,8 +218,11 @@ def idealize_capacity_curve(
             break
         v_y = 0.5 * (v_y + v_y_new)
 
-    # Desplazamiento de fluencia por equivalencia de áreas y verificación de consistencia
-    delta_y = float(2.0 * (delta_u - area_real / max(v_y, 1.0e-9)))
+    # Comprobar el área de forma independiente, conservando la rigidez secante.
+    # Despejar delta_y del área haría el residuo idénticamente cero aun sin converger.
+    d_60_final = _first_ascending_crossing(d_trunc, v_trunc, 0.60 * v_y)
+    k_eff = 0.60 * v_y / d_60_final if d_60_final > 1.0e-8 else k_init_tangent
+    delta_y = float(v_y / max(k_eff, 1.0e-12))
     area_bil = v_y * delta_u - 0.5 * v_y * max(delta_y, 0.0)
     area_res_rel = abs(area_bil - area_real) / max(area_real, 1.0e-12)
 
@@ -248,3 +263,72 @@ def idealize_capacity_curve(
         post_peak_end_ratio=post_peak_end_ratio,
         area_residual_rel=area_res_rel,
     )
+
+
+def _idealize_endpoint(d, v, area, v_max, limit_reached, drop_ratio):
+    """Tres puntos (0,0), (dy,Vy), (du,Vu), secante a 0.6Vy y áreas iguales.
+
+    Convenciones visibles en Orejón; se resuelve la ecuación con residuo absoluto
+    acotado en lugar de copiar la iteración con error de signo del anexo.
+    No atribuye todavía el método a una norma o autor anterior.
+    """
+    du, vu = float(d[-1]), float(v[-1])
+
+    def candidate(vy):
+        d60 = _first_ascending_crossing(d, v, .6*vy)
+        dy = d60/.6
+        if not 0.0 < dy < du:
+            return None
+        ke = vy/dy
+        kp = (vu-vy)/(du-dy)
+        if kp >= ke:
+            return None
+        a_bil = .5*vy*dy + .5*(vy+vu)*(du-dy)
+        return a_bil-area, dy, ke, kp
+
+    # Una curva aún ascendente no admite una segunda rama descendente ficticia.
+    # Con caída real sí puede requerirse Vy idealizado > Vmax para conservar área.
+    upper_vy = v_max if vu >= (1.-1e-9)*v_max else 1.5*v_max
+    grid = np.linspace(.01*v_max, upper_vy, 301)
+    roots = []
+    prev = None
+    for vy in grid:
+        cur = candidate(float(vy))
+        if cur is None:
+            prev = None
+            continue
+        if prev is not None and prev[1][0]*cur[0] <= 0.0:
+            lo, flo = prev[0], prev[1][0]
+            hi = float(vy)
+            for _ in range(70):
+                mid = .5*(lo+hi)
+                result = candidate(mid)
+                if result is None:
+                    break
+                if flo*result[0] <= 0.0:
+                    hi = mid
+                else:
+                    lo, flo = mid, result[0]
+            root = .5*(lo+hi)
+            rr = candidate(root)
+            if rr is not None and abs(rr[0])/area < 1e-6:
+                if not roots or abs(root-roots[-1][0]) > 1e-5*v_max:
+                    roots.append((root, rr))
+        prev = float(vy), cur
+    if len(roots) != 1:
+        return BilinearCapacityResult(
+            is_valid=False, status="bilinear_endpoint_no_unique_solution", ductility_mu=0.,
+            delta_y_m=0., delta_u_m=du, v_max_kn=v_max, v_y_kn=0.,
+            k_initial_kn_m=0., energy_kn_m=area, limit_state_reached=limit_reached,
+            post_peak_end_ratio=vu/v_max, idealization="bilinear_endpoint", v_u_kn=vu)
+    vy, (residual, dy, ke, kp) = roots[0]
+    valid = du > 1.02*dy
+    drop_pct = int(round(100*(1-drop_ratio)))
+    return BilinearCapacityResult(
+        is_valid=valid,
+        status=(f"ok_drop_{drop_pct}pct" if limit_reached else "ok_at_displacement_cap") if valid else "elastic_or_unidentified_yield",
+        ductility_mu=du/dy if valid else 1., delta_y_m=dy, delta_u_m=du,
+        v_max_kn=v_max, v_y_kn=vy, k_initial_kn_m=ke, energy_kn_m=area,
+        limit_state_reached=limit_reached, post_peak_end_ratio=vu/v_max,
+        area_residual_rel=abs(residual)/area, idealization="bilinear_endpoint",
+        v_u_kn=vu, post_yield_stiffness_kn_m=kp)

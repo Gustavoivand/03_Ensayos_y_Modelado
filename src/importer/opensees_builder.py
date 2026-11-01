@@ -44,12 +44,16 @@ class OpenSeesModelBuilder:
         pdelta: bool = True,
         elem_formulation: str = "dispBeamColumn",
         n_integration_pts: int = 5,
+        fiber_mesh_scale: int = 1,
     ) -> None:
         self.model = model
         self.catalog = catalog
         self.pdelta = pdelta
         self.elem_formulation = elem_formulation
         self.n_int_pts = n_integration_pts
+        if int(fiber_mesh_scale) != fiber_mesh_scale or fiber_mesh_scale < 1:
+            raise ValueError("fiber_mesh_scale debe ser entero >= 1.")
+        self.fiber_mesh_scale = int(fiber_mesh_scale)
 
     @staticmethod
     def _rectangular_torsion_j(b: float, h: float) -> float:
@@ -276,7 +280,7 @@ class OpenSeesModelBuilder:
             GJ = max(1.0e4, 0.25 * G_mod * J_tors)
 
             sec_tag = idx_s
-            self._build_fiber_section(sec_tag, sec, core_tag, cov_tag, s_tag, GJ)
+            self._build_fiber_section(sec_tag, sec, core_tag, cov_tag, s_tag, GJ, self.fiber_mesh_scale)
             sec_tag_map[s_name] = sec_tag
 
             int_tag = idx_s
@@ -347,6 +351,7 @@ class OpenSeesModelBuilder:
         cover_mat_tag: int,
         steel_mat_tag: int,
         GJ: float,
+        mesh_scale: int = 1,
     ) -> None:
         half_d = 0.5 * sec.depth_m
         half_b = 0.5 * sec.width_m
@@ -357,13 +362,13 @@ class OpenSeesModelBuilder:
         ops.section("Fiber", sec_tag, "-GJ", GJ)
 
         # Núcleo confinado discretizado en 10 x 8 fibras
-        ops.patch("rect", core_mat_tag, 10, 8, -y_core, -z_core, y_core, z_core)
+        ops.patch("rect", core_mat_tag, 10*mesh_scale, 8*mesh_scale, -y_core, -z_core, y_core, z_core)
 
         # Recubrimiento no confinado (superior, inferior, izquierdo y derecho)
-        ops.patch("rect", cover_mat_tag, 2, 8, y_core, -half_b, half_d, half_b)
-        ops.patch("rect", cover_mat_tag, 2, 8, -half_d, -half_b, -y_core, half_b)
-        ops.patch("rect", cover_mat_tag, 10, 2, -y_core, -half_b, y_core, -z_core)
-        ops.patch("rect", cover_mat_tag, 10, 2, -y_core, z_core, y_core, half_b)
+        ops.patch("rect", cover_mat_tag, 2*mesh_scale, 8*mesh_scale, y_core, -half_b, half_d, half_b)
+        ops.patch("rect", cover_mat_tag, 2*mesh_scale, 8*mesh_scale, -half_d, -half_b, -y_core, half_b)
+        ops.patch("rect", cover_mat_tag, 10*mesh_scale, 2*mesh_scale, -y_core, -half_b, y_core, -z_core)
+        ops.patch("rect", cover_mat_tag, 10*mesh_scale, 2*mesh_scale, -y_core, z_core, y_core, half_b)
 
         if sec.sec_role == "Beam":
             # Acero superior (+y_top) e inferior (-y_bot) respetando COVERTOP / COVERBOTTOM

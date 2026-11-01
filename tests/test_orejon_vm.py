@@ -1,0 +1,154 @@
+"""Interrupción y reanudación: mismos diseños y ninguna simulación comprometida repetida."""
+from pathlib import Path
+import json
+import sys
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+import numpy as np
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+from src.experiments.checkpointing import (CheckpointStore, PersistentOrejonProblem,
+    PersistentBenchmarkRunner)
+from src.experiments.orejon_problem import OrejonProblem
+from src.evaluator.pushover_runner import PushoverResult
+from src.evaluator.capacity_curve import BilinearCapacityResult
+from src.experiments.runner import MethodRunData
+from tests.run_orejon_vm import validate_config, exclusive_job
+
+
+class TestOrejonVM(unittest.TestCase):
+    def setUp(self):
+        self.profile=json.loads((ROOT/'config/orejon_reconstruccion.json').read_text(encoding='utf-8'))
+        self.building=json.loads((ROOT/self.profile['reference_geometry']).read_text(encoding='utf-8'))['buildings']['A']
+        self.cfg=dict(problem_source_path=self.profile['reference_geometry'],
+            problem=dict(kind='test_only'),random_seed=123,
+            budget=dict(n_initial=5,max_evaluations=8,periodic_random_interval=0),
+            pushover=self.profile['pushover'],surrogate=dict(n_estimators=5,train_fraction=.7),
+            nsga2_surrogate=dict(pop_size=8,n_generations=2),
+            geometry=dict(inverse_candidates_extra=12,policy='conditional_geometry'),
+            reference_bounds=dict(f1_min=500,f1_max=1000,f2_min=-30,f2_max=-1))
+        self.counter={'completed':0,'attempts':0,'stop_after':None}
+
+    def run_fake(self,folder,resume=False):
+        store=CheckpointStore(folder,{'fixture':'deterministic-v1'},resume)
+        problem=PersistentOrejonProblem('A',self.building,self.profile,store=store)
+        # Predictor sintético sólo para probar persistencia; no es evidencia estructural.
+        # El delegado recibe un modelo por evaluación; sustituir sólo su análisis nativo.
+        def make_current(instance,push):
+            class NativeFake:
+                def evaluate(_,x,eval_id=None):
+                    self.counter['attempts']+=1
+                    if self.counter['stop_after'] is not None and self.counter['completed']>=self.counter['stop_after']:
+                        raise KeyboardInterrupt('Interrupción de prueba')
+                    self.counter['completed']+=1
+                    dims=instance.catalog.decode_dimensions(x)
+                    mu=2+float(dims.sum())*.2
+                    mass=instance.mass_evaluator.evaluate_fast_ton(x)
+                    bil=BilinearCapacityResult(True,'fixture',mu,.1,.1*mu,20.,18.,180.,2.)
+                    a=np.array([0.,.1,.2,.3])
+                    return PushoverResult(True,'test_fixture',mass,mu,mass,-mu,a,a*30,{},bil,4,4,.01,
+                        ductility_mu_x=mu-.1,ductility_mu_y=mu+.1,
+                        states_disp_x_m=a,states_base_shear_x_kn=a*30,
+                        states_disp_y_m=a*2,states_base_shear_y_kn=a*25,ductility_aggregation='mean')
+            return NativeFake()
+        with patch.object(OrejonProblem,'make_runner',make_current):
+            runner=PersistentBenchmarkRunner(self.cfg,ROOT,problem=problem,store=store,
+                initial_pool=problem.catalog.sample_random(200,np.random.default_rng(123)))
+        # No exportar figuras en esta prueba de trayectoria: ejercita los tres métodos reales.
+        initial=runner._initial_designs(np.random.default_rng(123))
+        initial_results=[runner._evaluate_and_store(x,f'init_{i}') for i,x in enumerate(initial,1)]
+        methods=[runner._run_active_geometry_method(initial,initial_results,np.random.default_rng(224)),
+                 runner._run_pure_random_method(initial,initial_results,np.random.default_rng(325)),
+                 runner._run_direct_nsga2_method(initial,initial_results,np.random.default_rng(426))]
+        return runner,store,methods
+
+    def test_interruption_replays_without_new_simulations_for_committed_points(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for stopped in (6,9,12): # Interrumpir activo, aleatorio y una generación directa.
+                with self.subTest(stopped=stopped):
+                    self.counter={'completed':0,'attempts':0,'stop_after':stopped}
+                    folder=root/f'resumed_{stopped}'
+                    with self.assertRaises(KeyboardInterrupt): self.run_fake(folder)
+                    self.assertEqual(self.counter['completed'],stopped)
+                    self.counter['stop_after']=None
+                    runner,store,resumed=self.run_fake(folder,True)
+                    self.assertEqual(self.counter['completed'],14) # 5 + 3*3, ningún punto comprometido repetido.
+                    self.assertEqual(store.computed,14-stopped)
+                    self.assertEqual(len(runner._curves_store),14)
+                    before=self.counter['completed']
+                    _,again,cached=self.run_fake(folder,True)
+                    self.assertEqual(self.counter['completed'],before)
+                    self.assertEqual(again.computed,0)
+                    self.counter={'completed':0,'attempts':0,'stop_after':None}
+                    _,_,fresh=self.run_fake(root/f'fresh_{stopped}')
+                    for a,b,c in zip(resumed,fresh,cached):
+                        self.assertEqual([r.x_vector for r in a.records],[r.x_vector for r in b.records])
+                        self.assertEqual([r.ductility_mu for r in a.records],[r.ductility_mu for r in b.records])
+                        self.assertEqual(a.total_wall_sec,c.total_wall_sec)
+                    saved=store.load_result('init_1',resumed[0].records[0].x_vector)
+                    np.testing.assert_array_equal(saved.states_disp_y_m,[0.,.2,.4,.6])
+
+    def test_pool_manifest_and_profiles(self):
+        folder=ROOT/'config/orejon_vm_20261101'
+        seeds=json.loads((folder/'seed_manifest.json').read_text(encoding='utf-8'))['seeds']
+        self.assertEqual(len(seeds),10)
+        self.assertEqual(len(set(seeds)),10)
+        self.assertNotIn(20261031,seeds)
+        for name,budget,n0 in [('B50',50,20),('B100',100,20),('B200',200,20),('P200_G20',4200,200)]:
+            cfg=json.loads((folder/f'{name}.json').read_text(encoding='utf-8'))
+            validate_config(cfg)
+            self.assertEqual(cfg['budget']['max_evaluations'],budget)
+            self.assertEqual(cfg['budget']['n_initial'],n0)
+
+    def test_corruption_and_identity_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp)/'store'
+            store=CheckpointStore(folder,{'code':'a'})
+            store.json_value('stage','x',{'seconds':1.})
+            with self.assertRaises(ValueError): CheckpointStore(folder,{'code':'b'},True)
+            path=folder/'checkpoints/stage/x.json'
+            path.write_text('{"payload":{"seconds":2},"sha256":"wrong"}')
+            with self.assertRaises(ValueError): store.read_json('stage','x')
+
+    def test_job_lock_excludes_duplicate_worker(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'job.lock'
+            with exclusive_job(path):
+                with self.assertRaises(OSError):
+                    with exclusive_job(path): pass
+
+    def test_all_invalid_preserves_zero_hv_and_full_history(self):
+        runner=PersistentBenchmarkRunner.__new__(PersistentBenchmarkRunner)
+        runner.config=self.cfg
+        methods={name:MethodRunData(name,[SimpleNamespace(is_valid=False) for _ in range(8)])
+                 for name in ('active','random','direct')}
+        a,b,ref,_=runner._compute_comparative_metrics(methods)
+        np.testing.assert_array_equal(ref,[1.1,1.1])
+        for method in methods.values():
+            self.assertEqual(method.hv_history_norm,[0.]*8)
+            self.assertEqual(method.n_failed_evals,8)
+            self.assertFalse(method.has_valid_front)
+
+    def test_incomplete_attempt_preserved_and_committed_corruption_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store=CheckpointStore(Path(tmp)/'run',{'test':'transaction'})
+            incomplete=store.folder/'checkpoints/evaluations/init_1/incomplete'
+            incomplete.mkdir(parents=True)
+            (incomplete/'curves.npz').write_bytes(b'unfinished')
+            self.assertIsNone(store.load_result('init_1',[0]*14))
+            self.assertTrue((incomplete/'curves.npz').exists())
+            mu=2.
+            bil=BilinearCapacityResult(True,'fixture',mu,.1,.2,20.,18.,180.,2.)
+            array=np.array([0.,.1,.2])
+            result=PushoverResult(True,'fixture',600.,mu,600.,-mu,array,array*10,{},bil,3,3,.1)
+            store.save_result('init_1',[0]*14,result)
+            marker=next((store.folder/'checkpoints/evaluations/init_1').glob('*/COMPLETE.json'))
+            (marker.parent/'curves.npz').write_bytes(b'changed')
+            with self.assertRaises(ValueError): store.load_result('init_1',[0]*14)
+
+
+if __name__=='__main__': unittest.main()

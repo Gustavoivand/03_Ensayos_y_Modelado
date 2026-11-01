@@ -1,0 +1,210 @@
+{
+  "campaign_name": "orejon_vm_20261101_B100",
+  "profile_name": "B100",
+  "purpose": "Paired replications; independent structural reconstruction, not normative validation",
+  "seed_selection": {
+    "entropy": [
+      20261101,
+      514200
+    ],
+    "generator": "numpy.SeedSequence.generate_state",
+    "uses_responses": false
+  },
+  "replicates": [
+    {
+      "index": 1,
+      "seed": 4144356561,
+      "path": "data/seeds/orejon_vm_20261101/seed_01_4144356561.json",
+      "sha256": "db1af65f8933d9650285dcd6a9af78f51fd11191c4e5cce0dc023e8c4a932b8a"
+    },
+    {
+      "index": 2,
+      "seed": 3359301848,
+      "path": "data/seeds/orejon_vm_20261101/seed_02_3359301848.json",
+      "sha256": "0987ce387316019510fa59debdda5e1c432c22c16fdcf379af58d63531ab5d3f"
+    },
+    {
+      "index": 3,
+      "seed": 3345382662,
+      "path": "data/seeds/orejon_vm_20261101/seed_03_3345382662.json",
+      "sha256": "c186d7626b5d827a69a87f8673550c964f28d1db96496a857ff2c500b1309bfb"
+    },
+    {
+      "index": 4,
+      "seed": 1691848849,
+      "path": "data/seeds/orejon_vm_20261101/seed_04_1691848849.json",
+      "sha256": "a73fb3a6b16757208a9f2732ca1fcbc22dce4aab6b3b8c48e136a53703df4d54"
+    },
+    {
+      "index": 5,
+      "seed": 3024322663,
+      "path": "data/seeds/orejon_vm_20261101/seed_05_3024322663.json",
+      "sha256": "cc0eff470285921a45673ee35c875409c35adf074ad7cdb58466559bbb3ac836"
+    },
+    {
+      "index": 6,
+      "seed": 4080326310,
+      "path": "data/seeds/orejon_vm_20261101/seed_06_4080326310.json",
+      "sha256": "d40d4150919dfb37f88b4bdc152dba9102c26cef2e632716f9313964e09f289b"
+    },
+    {
+      "index": 7,
+      "seed": 1081194561,
+      "path": "data/seeds/orejon_vm_20261101/seed_07_1081194561.json",
+      "sha256": "36ef37b4a1b65fe1d556f0551eb0af69a374816949b6e94ac8768f59124b8c9b"
+    },
+    {
+      "index": 8,
+      "seed": 3823695422,
+      "path": "data/seeds/orejon_vm_20261101/seed_08_3823695422.json",
+      "sha256": "7edf3a5a1344e0bed3f470112f43a1c4d4f748891032ff4f41ebac3a772e4fa9"
+    },
+    {
+      "index": 9,
+      "seed": 1331592426,
+      "path": "data/seeds/orejon_vm_20261101/seed_09_1331592426.json",
+      "sha256": "690f84b0c9a7b40200dcef338ebb4b6f694d9f67122c04b9da1baa1b5ee949a5"
+    },
+    {
+      "index": 10,
+      "seed": 1494281618,
+      "path": "data/seeds/orejon_vm_20261101/seed_10_1494281618.json",
+      "sha256": "333dcf920e11d6fd494e445bbf92c8ea1c605a48a0fa6c28d216938c109184f6"
+    }
+  ],
+  "initial_pool_prefix": 20,
+  "profile": {
+    "description": "Reconstrucción independiente A-D. Geometrías/dimensiones del PDF; acero y modelo constitutivo son decisiones propias, sin diseño normativo automático.",
+    "reference_geometry": "data/referencias/orejon/reconstruccion_peso_ABCD.json",
+    "reference_cases": "data/referencias/orejon/contraste_pesos_ABCD.csv",
+    "materials": {
+      "concrete_fc_kgf_cm2": 210.0,
+      "concrete_E_pa": 21300000000.0,
+      "concrete_density_kg_m3": 2400.0,
+      "steel_fy_kgf_cm2": 4200.0,
+      "steel_E_pa": 200000000000.0
+    },
+    "reinforcement_assumptions": {
+      "column_gross_ratio": 0.02,
+      "column_bars": 8,
+      "beam_top_gross_ratio": 0.006,
+      "beam_bottom_gross_ratio": 0.006,
+      "cover_to_bar_centroid_m": 0.04,
+      "tie_area_m2": 7.1e-05,
+      "tie_spacing_m": 0.1,
+      "note": "Áreas equivalentes por cuantía, no despiece comercial ni acero recuperado del original. Editar y evaluar sensibilidad antes de interpretar diferencias de mu."
+    },
+    "loads": {
+      "permanent_kgf_m2": 400.0,
+      "live_floor_kgf_m2": 300.0,
+      "live_roof_kgf_m2": 100.0,
+      "live_fraction_for_mass_and_gravity": 0.25,
+      "distribution": "one-way Y beams by tributary rectangular cells"
+    },
+    "demand_drift_check": {
+      "limit": 0.007,
+      "status": "not_implemented_in_this_reconstruction",
+      "note": "No se usa como parada del pushover. Sin esta verificación y el diseño E060 no se acredita factibilidad normativa."
+    },
+    "pushover": {
+      "direction": "BOTH",
+      "ductility_aggregation": "mean",
+      "capacity_idealization": "bilinear_endpoint",
+      "ultimate_drop_ratio": 0.85,
+      "normative_amplifier": 0.15,
+      "demand_reference": "weight",
+      "enforce_min_base_shear": false,
+      "height_exponent_k": 1.0,
+      "target_drift_ratio": 0.065,
+      "num_steps_m": 160,
+      "pdelta": true,
+      "accept_capped_ductility": true,
+      "story_drift_limit_x": null,
+      "story_drift_limit_y": null,
+      "n_integration_pts": 7,
+      "fiber_mesh_scale": 1,
+      "keep_recorder_files": true
+    },
+    "sensitivity": {
+      "relative_tolerance": 0.05,
+      "profiles": {
+        "adopted": {},
+        "base": {
+          "n_integration_pts": 5
+        },
+        "fibers2": {
+          "fiber_mesh_scale": 2,
+          "n_integration_pts": 5
+        },
+        "fibers3": {
+          "fiber_mesh_scale": 3,
+          "n_integration_pts": 5
+        },
+        "steps2": {
+          "num_steps_m": 320,
+          "n_integration_pts": 5
+        },
+        "lobatto7": {
+          "n_integration_pts": 7
+        },
+        "lobatto9": {
+          "n_integration_pts": 9
+        }
+      }
+    }
+  },
+  "geometry_sha256": "439adbc335a349a7569aa7b6748c0be8be11b34b5901b341694ca4fb9e836b9b",
+  "budget": {
+    "n_initial": 20,
+    "max_evaluations": 100,
+    "periodic_random_interval": 0
+  },
+  "milestones": [
+    50,
+    100
+  ],
+  "surrogate": {
+    "train_fraction": 0.7,
+    "n_estimators": 60,
+    "max_depth": 10,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1
+  },
+  "nsga2_surrogate": {
+    "pop_size": 60,
+    "n_generations": 35,
+    "crossover_prob": 0.9,
+    "mutation_prob": 0.2
+  },
+  "geometry": {
+    "convexity_tol": 0.001,
+    "inverse_candidates_extra": 300,
+    "policy": "conditional_geometry"
+  },
+  "reference_bounds": {
+    "A": {
+      "f1_min": 552.6,
+      "f1_max": 829.344,
+      "f2_min": -30.0,
+      "f2_max": -1.0
+    },
+    "B": {
+      "f1_min": 582.966,
+      "f1_max": 906.4559999999999,
+      "f2_min": -30.0,
+      "f2_max": -1.0
+    },
+    "C": {
+      "f1_min": 668.15,
+      "f1_max": 1009.85,
+      "f2_min": -30.0,
+      "f2_max": -1.0
+    },
+    "D": {
+      "f1_min": 465.28,
+      "f1_max": 709.7248,
+      "f2_min": -30.0,
+      "f2_max": -1.0
+    }
+  }
+}

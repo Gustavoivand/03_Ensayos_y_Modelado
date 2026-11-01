@@ -1,5 +1,9 @@
 # Ambiente de Ensayos y Modelado — Optimización Estructural Biobjetivo (ETABS → OpenSeesPy)
 
+Para ejecutar las nuevas réplicas A–D en una máquina virtual, sigue [la guía VM](../docs-local/OREJON_VM.md). Hay diez semillas con sus pools iniciales, perfiles B50/B100/B200 y uno opcional de población 200 con veinte generaciones nuevas; `tests/run_orejon_vm.py` guarda y reanuda por evaluación. El paquete portátil está en `dist/orejon_vm_20261101.zip`.
+
+Para incorporar tus propios pórticos rectangulares sin modificar Python, sigue [MODELOS_PROPIOS.md](MODELOS_PROPIOS.md). El preparador `tests/prepare_experiment.py` inspecciona el `.e2k`, genera configuración y semillas, fija la caja de HV de ese modelo y puede evaluar su diseño inicial con el límite local elegido. El ejecutor multisemilla imprime al final una comparación legible con referencia común.
+
 Framework experimental en Python para optimización biobjetivo de pórticos tridimensionales de concreto armado bajo presupuesto estricto de evaluaciones no lineales, integrando importación directa desde archivos `.e2k` de ETABS hacia `OpenSeesPy`, aprendizaje activo mediante modelos sustitutos (*Random Forest Regressor* implementado desde cero) y adquisición guiada por la geometría del frente de Pareto (*Knee Point* y *Convex Gap*) junto a `NSGA-II` propio.
 
 > **Nota sobre resultados:** La carpeta `data/results/` está excluida deliberadamente del control de versiones (`.gitignore`) para permitir ejecutar corridas limpias dentro de una Máquina Virtual (VM) y contrastar su reproducibilidad frente a las corridas locales.
@@ -95,7 +99,7 @@ Antes de lanzar corridas largas en la VM, verifica en ~1–2 segundos que `OpenS
 python -m unittest discover -s tests -v
 ```
 
-Deben aprobarse los **16 tests** (`OK`), cubriendo importación `.e2k`, simetría direccional de armaduras `PATTERN R-nd-nb`, calibración inicial de `Concrete01`, rechazo de curvas elásticas o truncadas, recuperación gravitacional exacta, Random Forest 70/30, dominancia restringida de Deb (2002), geometría de Pareto, huella SHA-256 de reanudación y referencia común multirréplica.
+Deben aprobarse los **25 tests** (`OK`), cubriendo importación `.e2k`, simetría direccional de armaduras `PATTERN R-nd-nb`, calibración inicial de `Concrete01`, rechazo de curvas elásticas o truncadas, recuperación gravitacional exacta, Random Forest 70/30, dominancia restringida de Deb (2002), geometría de Pareto, huella SHA-256 de reanudación, referencia común multirréplica y contrato básico de entrada del preparador de modelos propios.
 
 ---
 
@@ -221,3 +225,17 @@ Al finalizar cada corrida, encontrarás en `data/results/<nombre_experimento>/`:
 - `timing_and_surrogate_diagnostics.png`: Desglose de tiempos instrumentados por método y evolución del error RMSE del modelo sustituto sobre ductilidad física.
 - `RUN_COMPLETE.json`: Marca final atómica de completitud con hashes SHA-256 (`problem_fingerprint_sha256`, `e2k_sha256`, `code_sha256`) usada por `--resume`.
 - `multiseed_aggregate.json` *(en corridas con `run_multiseed_vm.py`)*: Estadísticos consolidados (media, desviación estándar, mediana, IQR y diferencias pareadas $\Delta\text{HV}$) reconstruidos sobre una **escala y referencia global común entre semillas** (`global_common_reference_by_method`), además del resumen relativo interno por semilla (`within_seed_relative_by_method`).
+
+## Ensayo 02 corregido: semilla 20261101
+
+La configuración `config/ensayo_02_deriva03_s20261101.json` evalúa el pórtico piloto en X/Y con demanda `0.15P`, límite exploratorio de deriva entre pisos `0.03`, 160 incrementos, n0=10 y B=30. La selección geométrica no incorpora exploración periódica en esta prueba. El 3 % es un parámetro del benchmark y no acredita cumplimiento normativo.
+
+Los resultados completos están en `data/results/ensayo_02_portico_3pisos_deriva03_s20261101/`; `capacity_curves.npz` conserva curvas globales y matrices de deriva por piso, con diagnósticos independientes X/Y. En modo BOTH los indicadores de terminación globales corresponden al eje que gobierna la ductilidad. La rigidez secante final permite verificar el área bilineal de forma independiente.
+
+La suite incluye regresiones de cambio de piso crítico, inversión de signo, límites inválidos y coherencia direccional. El [informe del ensayo](../04_Analisis_y_Discusion/Ensayo_02_Semilla_20261101.md) registra el resultado mixto: HV geométrico 0.787665, aleatorio 0.876392 y NSGA-II 0.708890. Los casos de esta semilla satisfacen los criterios implementados; quedan pendientes réplicas y validación física.
+
+## Campaña de comparación con referencia fija
+
+`config/campana_007_B50_10semillas.json` conserva diez semillas nuevas en `replicate_seeds`, generadas sin selección por respuesta ni Maximin. Se ejecutan con `python tests/run_multiseed_vm.py --config config/campana_007_B50_10semillas.json --num-seeds 10 --resume` desde esta carpeta. La clave anterior `recommended_optimal_seeds_10` sigue admitida para otras configuraciones.
+
+El agregado usa `reference_bounds` fijados antes de las nuevas respuestas. Los HV individuales con escala local quedan como diagnóstico; para comparar semillas se usan los indicadores del agregado común. El [informe de diez réplicas](../04_Analisis_y_Discusion/Campana_007_B50_10_Semillas.md) presenta la comparación pareada, incertidumbre, factibilidad y tiempos. El geométrico gana 10/10 en HV frente a ambos controles bajo esta configuración, con mayor tiempo y menor tasa de factibilidad.

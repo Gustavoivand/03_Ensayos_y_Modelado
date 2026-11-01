@@ -42,7 +42,7 @@ from ..optimization.nsga2 import NSGA2Config, NSGA2Optimizer
 from ..optimization.pareto import non_dominated_filter, normalize_objectives
 
 
-EVALUATOR_SCHEMA_VERSION = "2.0.0"
+EVALUATOR_SCHEMA_VERSION = "2.3.0"
 
 
 def compute_sha256_file(path: Path) -> str:
@@ -66,7 +66,7 @@ def compute_code_fingerprint(base_dir: Path) -> str:
 
 def compute_problem_fingerprint(config: Dict[str, Any], base_dir: Path) -> Dict[str, str]:
     """Calcula huellas SHA-256 deterministas del modelo .e2k, código fuente y configuración."""
-    e2k_rel = config["e2k_path"]
+    e2k_rel = config.get("problem_source_path", config.get("e2k_path"))
     e2k_path = Path(e2k_rel) if Path(e2k_rel).is_absolute() else (base_dir / e2k_rel)
     e2k_sha = compute_sha256_file(e2k_path)
     code_sha = compute_code_fingerprint(base_dir)
@@ -83,6 +83,11 @@ def compute_problem_fingerprint(config: Dict[str, Any], base_dir: Path) -> Dict[
         "grouping_mode": str(config.get("grouping_mode", "section")).lower().strip(),
         "pushover": {
             "direction": str(push_raw.get("direction", "X")).upper().strip(),
+            "ductility_aggregation": str(push_raw.get("ductility_aggregation", "minimum")),
+            "capacity_idealization": str(push_raw.get("capacity_idealization", "elastoplastic")),
+            "ultimate_drop_ratio": float(push_raw.get("ultimate_drop_ratio", .80)),
+            "n_integration_pts": int(push_raw.get("n_integration_pts", 5)),
+            "fiber_mesh_scale": int(push_raw.get("fiber_mesh_scale", 1)),
             "normative_amplifier": float(push_raw.get("normative_amplifier", 1.25)),
             "amplifier_x": float(amp_x) if amp_x is not None else None,
             "amplifier_y": float(amp_y) if amp_y is not None else None,
@@ -94,6 +99,16 @@ def compute_problem_fingerprint(config: Dict[str, Any], base_dir: Path) -> Dict[
             "num_steps_m": int(push_raw.get("num_steps_m", 80)),
             "pdelta": bool(push_raw.get("pdelta", True)),
             "accept_capped_ductility": bool(push_raw.get("accept_capped_ductility", True)),
+            "story_drift_limit_x": (
+                float(push_raw["story_drift_limit_x"])
+                if push_raw.get("story_drift_limit_x") is not None
+                else None
+            ),
+            "story_drift_limit_y": (
+                float(push_raw["story_drift_limit_y"])
+                if push_raw.get("story_drift_limit_y") is not None
+                else None
+            ),
         },
         "budget": {
             "n_initial": int(config["budget"]["n_initial"]),
@@ -103,11 +118,14 @@ def compute_problem_fingerprint(config: Dict[str, Any], base_dir: Path) -> Dict[
         "surrogate": config.get("surrogate", {}),
         "nsga2_surrogate": config.get("nsga2_surrogate", {}),
         "geometry": config.get("geometry", {}),
+        "problem": config.get("problem", {}),
     }
     raw_bytes = json.dumps(canonical_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     prob_sha = hashlib.sha256(raw_bytes).hexdigest()
     return {
         "e2k_sha256": e2k_sha,
+        "input_source_kind": "e2k" if "e2k_path" in config else "independent_problem_geometry_json",
+        "input_source_sha256": e2k_sha,
         "code_sha256": code_sha,
         "problem_fingerprint_sha256": prob_sha,
     }
@@ -160,6 +178,18 @@ class EvaluationRecord:
     constraint_violation: float = 0.0
     meets_normative_shear: Optional[bool] = None
     area_residual_rel: float = 0.0
+    story_drift_limit_x: Optional[float] = None
+    story_drift_limit_y: Optional[float] = None
+    story_drift_limit_reached: bool = False
+    max_story_drift_ratio: float = 0.0
+    max_story_drift_story: str = ""
+    story_drift_localization: float = 0.0
+    max_story_drift_x: float = 0.0
+    max_story_drift_y: float = 0.0
+    story_drift_profile: List[float] = field(default_factory=list)
+    direction_diagnostics: Dict[str, Any] = field(default_factory=dict)
+    ductility_aggregation: str = "minimum"
+    has_censored_axis: bool = False
 
 
 @dataclass
@@ -234,25 +264,24 @@ class ExperimentSummary:
 class BenchmarkRunner:
     """Ejecuta el ensayo comparativo completo entre los 3 métodos."""
 
-    def __init__(self, config: Dict[str, Any], base_dir: str | Path) -> None:
+    def __init__(self, config: Dict[str, Any], base_dir: str | Path, problem=None) -> None:
         self.config = config
         self.base_dir = Path(base_dir).resolve()
 
-        e2k_rel = config["e2k_path"]
+        e2k_rel = config.get("problem_source_path", config.get("e2k_path"))
         self.e2k_path = Path(e2k_rel) if Path(e2k_rel).is_absolute() else (self.base_dir / e2k_rel)
-        self.model = parse_e2k_file(self.e2k_path)
-        self.catalog = SectionCatalog(
-            self.model, grouping_mode=config.get("grouping_mode", "section")
-        )
+        self.model = parse_e2k_file(self.e2k_path) if problem is None else problem.initial_model
+        self.catalog = (SectionCatalog(self.model, grouping_mode=config.get("grouping_mode", "section"))
+                        if problem is None else problem.catalog)
 
         budget_cfg = config["budget"]
         self.n_initial = int(budget_cfg["n_initial"])
         self.max_evals = int(budget_cfg["max_evaluations"])
         self.periodic_random_interval = int(budget_cfg.get("periodic_random_interval", 5))
 
-        if self.n_initial < 10:
+        if self.n_initial < 2:
             raise ValueError(
-                f"El número de pruebas iniciales debe ser mínimo 10 (recibido: {self.n_initial})."
+                f"El número de pruebas iniciales debe ser mínimo 2 (recibido: {self.n_initial})."
             )
         if self.max_evals <= self.n_initial:
             raise ValueError(
@@ -299,6 +328,11 @@ class BenchmarkRunner:
 
         self.push_config = PushoverConfig(
             direction=str(push_cfg_raw.get("direction", "X")),
+            ductility_aggregation=str(push_cfg_raw.get("ductility_aggregation", "minimum")),
+            capacity_idealization=str(push_cfg_raw.get("capacity_idealization", "elastoplastic")),
+            ultimate_drop_ratio=float(push_cfg_raw.get("ultimate_drop_ratio", .80)),
+            n_integration_pts=int(push_cfg_raw.get("n_integration_pts", 5)),
+            fiber_mesh_scale=int(push_cfg_raw.get("fiber_mesh_scale", 1)),
             normative_amplifier=float(push_cfg_raw.get("normative_amplifier", 1.25)),
             amplifier_x=amp_x,
             amplifier_y=amp_y,
@@ -316,14 +350,24 @@ class BenchmarkRunner:
             accept_capped_ductility=bool(
                 push_cfg_raw.get("accept_capped_ductility", True)
             ),
+            story_drift_limit_x=(
+                float(push_cfg_raw["story_drift_limit_x"])
+                if push_cfg_raw.get("story_drift_limit_x") is not None
+                else None
+            ),
+            story_drift_limit_y=(
+                float(push_cfg_raw["story_drift_limit_y"])
+                if push_cfg_raw.get("story_drift_limit_y") is not None
+                else None
+            ),
             keep_recorder_files=bool(push_cfg_raw.get("keep_recorder_files", False)),
             recorder_output_dir=rec_out_str,
         )
 
-        self.push_runner = PushoverRunner(self.model, self.catalog, self.push_config)
-        self.mass_evaluator = MassEvaluator(
-            self.model, self.catalog, self.push_runner.builder
-        )
+        self.push_runner = (PushoverRunner(self.model, self.catalog, self.push_config)
+                            if problem is None else problem.make_runner(self.push_config))
+        self.mass_evaluator = (MassEvaluator(self.model, self.catalog, self.push_runner.builder)
+                               if problem is None else problem.mass_evaluator)
         self._curves_store: Dict[str, Tuple[List[int], PushoverResult]] = {}
 
     def _evaluate_and_store(self, x_vec: np.ndarray, eval_id: str) -> PushoverResult:
@@ -331,6 +375,15 @@ class BenchmarkRunner:
         x_clean = [int(v) for v in self.catalog.sanitize_vector(x_vec)]
         self._curves_store[eval_id] = (x_clean, res)
         return res
+
+    def _initial_designs(self, rng):
+        return self.catalog.sample_random(self.n_initial, rng)
+
+    def _finalize_active_diagnostic(self, diagnostic):
+        return diagnostic
+
+    def _finalize_stage_time(self, method, stage, seconds):
+        return seconds
 
     def _make_record(
         self,
@@ -378,6 +431,18 @@ class BenchmarkRunner:
             constraint_violation=res.constraint_violation,
             meets_normative_shear=res.meets_normative_shear,
             area_residual_rel=res.bilinear.area_residual_rel,
+            story_drift_limit_x=res.story_drift_limit_x,
+            story_drift_limit_y=res.story_drift_limit_y,
+            story_drift_limit_reached=res.story_drift_limit_reached,
+            max_story_drift_ratio=res.max_story_drift_ratio,
+            max_story_drift_story=res.max_story_drift_story,
+            story_drift_localization=res.story_drift_localization,
+            max_story_drift_x=res.max_story_drift_x,
+            max_story_drift_y=res.max_story_drift_y,
+            story_drift_profile=[float(v) for v in res.story_drift_profile],
+            direction_diagnostics=res.direction_diagnostics,
+            ductility_aggregation=res.ductility_aggregation,
+            has_censored_axis=res.has_censored_axis,
         )
 
     def run(
@@ -419,9 +484,16 @@ class BenchmarkRunner:
             f"amp_X={self.push_config.eff_amplifier_x:.4f}, amp_Y={self.push_config.eff_amplifier_y:.4f} | "
             f"ref={self.push_config.demand_reference} | enforce_Vmin={self.push_config.enforce_min_base_shear}"
         )
+        lim_x = self.push_config.story_drift_limit_x
+        lim_y = self.push_config.story_drift_limit_y
+        print(
+            "Criterio B (deriva de entrepiso límite): "
+            f"X={'desactivado' if lim_x is None else f'{lim_x:.4f}'} | "
+            f"Y={'desactivado' if lim_y is None else f'{lim_y:.4f}'}"
+        )
 
         # 1. Generar y evaluar la muestra inicial común S_0 (exactamente igual para los 3 métodos)
-        X_init = self.catalog.sample_random(self.n_initial, master_rng)
+        X_init = self._initial_designs(master_rng)
         init_results: List[PushoverResult] = []
         for idx in range(self.n_initial):
             r = self._evaluate_and_store(X_init[idx], eval_id=f"init_{idx+1}")
@@ -594,6 +666,7 @@ class BenchmarkRunner:
                         geometry_time_sec=t_geom_step,
                     )
                 )
+                diagnostics[-1] = self._finalize_active_diagnostic(diagnostics[-1])
                 print(
                     f"  [M1 {eval_idx:02d}/{self.max_evals:02d} | {src_tag}] "
                     f"x={list(x_next)} -> M={res.mass_ton:.2f}t, mu={res.ductility_mu:.3f} ({res.status})"
@@ -730,6 +803,7 @@ class BenchmarkRunner:
                     target_point_raw=geom_res.target_point_raw.tolist(),
                 )
             )
+            diagnostics[-1] = self._finalize_active_diagnostic(diagnostics[-1])
             print(
                 f"  [M1 {eval_idx:02d}/{self.max_evals:02d} | {geom_res.branch_selected} | "
                 f"d_nc={geom_res.delta_nonconvexity:.4f} | RMSE_val={fit_metrics.val_rmse:.3f}] "
@@ -777,7 +851,7 @@ class BenchmarkRunner:
             eval_idx = self.n_initial + step
             t_s0 = time.perf_counter()
             x_next = self.catalog.sample_random(1, rng, exclude_keys=set(evaluated_keys))[0]
-            dt_s = time.perf_counter() - t_s0
+            dt_s = self._finalize_stage_time(method_name, f"sample_{eval_idx}", time.perf_counter() - t_s0)
             t_search_total += dt_s
 
             res = self._evaluate_and_store(x_next, eval_id=f"m2_{eval_idx}")
@@ -865,7 +939,7 @@ class BenchmarkRunner:
                 exclude_keys=evaluated_keys,
                 cv_pop=cv_pop,
             )
-            dt_gen = time.perf_counter() - t_s0
+            dt_gen = self._finalize_stage_time(method_name, f"offspring_{gen_num}", time.perf_counter() - t_s0)
             t_search_total += dt_gen
 
             actual_children = X_off.shape[0]
@@ -905,7 +979,7 @@ class BenchmarkRunner:
             X_pop, Y_pop, cv_pop = nsga_direct.environmental_selection_with_cv(
                 X_comb, Y_comb, cv_comb, pop_size
             )
-            t_search_total += time.perf_counter() - t_sel0
+            t_search_total += self._finalize_stage_time(method_name, f"selection_{gen_num}", time.perf_counter() - t_sel0)
             gen_num += 1
 
         return MethodRunData(
@@ -938,8 +1012,15 @@ class BenchmarkRunner:
         Y_global = np.asarray(all_valid_Y, dtype=float)
         X_global = np.asarray(all_valid_X, dtype=int)
 
-        a_common = np.min(Y_global, axis=0)
-        b_common = np.max(Y_global, axis=0)
+        bounds = self.config.get("reference_bounds")
+        if bounds is None:
+            a_common = np.min(Y_global, axis=0)
+            b_common = np.max(Y_global, axis=0)
+        else:
+            a_common = np.array([bounds['f1_min'], bounds['f2_min']], dtype=float)
+            b_common = np.array([bounds['f1_max'], bounds['f2_max']], dtype=float)
+            if np.any(b_common <= a_common):
+                raise ValueError('Caja fija HV degenerada.')
         span = np.maximum(1.0e-6, b_common - a_common)
         ref_raw = b_common + 0.10 * span
         ref_norm = np.array([1.10, 1.10], dtype=float)
@@ -1011,6 +1092,8 @@ class BenchmarkRunner:
         arrays: Dict[str, np.ndarray] = {}
         manifest: Dict[str, Any] = {}
         for eval_id, (x_clean, res) in self._curves_store.items():
+            arrays[f"{eval_id}__story_drift_x"] = res.states_story_drift_x
+            arrays[f"{eval_id}__story_drift_y"] = res.states_story_drift_y
             arrays[f"{eval_id}__x"] = np.asarray(x_clean, dtype=int)
             arrays[f"{eval_id}__disp_gov_m"] = res.states_disp_m
             arrays[f"{eval_id}__vb_gov_kn"] = res.states_base_shear_kn
@@ -1026,6 +1109,14 @@ class BenchmarkRunner:
                 "termination_cause": res.termination_cause,
                 "limit_state_reached": res.limit_state_reached,
                 "governing_direction": res.governing_direction,
+                "ductility_aggregation": res.ductility_aggregation,
+                "has_censored_axis": res.has_censored_axis,
+                "story_drift_limit_reached": res.story_drift_limit_reached,
+                "max_story_drift_ratio": res.max_story_drift_ratio,
+                "max_story_drift_story": res.max_story_drift_story,
+                "story_drift_localization": res.story_drift_localization,
+                "story_drift_profile": [float(v) for v in res.story_drift_profile],
+                "direction_diagnostics": res.direction_diagnostics,
             }
         arrays["__manifest_json__"] = np.array(
             json.dumps(manifest, ensure_ascii=False)
@@ -1060,6 +1151,8 @@ class BenchmarkRunner:
                     "ductility_mu",
                     "ductility_mu_x",
                     "ductility_mu_y",
+                    "ductility_aggregation",
+                    "has_censored_axis",
                     "f1_mass_ton",
                     "f2_neg_ductility",
                     "v_y_x_kn",
@@ -1072,6 +1165,14 @@ class BenchmarkRunner:
                     "delta_y_m",
                     "delta_u_m",
                     "area_residual_rel",
+                    "story_drift_limit_x",
+                    "story_drift_limit_y",
+                    "story_drift_limit_reached",
+                    "max_story_drift_ratio",
+                    "max_story_drift_story",
+                    "story_drift_localization",
+                    "max_story_drift_x",
+                    "max_story_drift_y",
                     "opensees_time_sec",
                     "overhead_time_sec",
                     "x_vector",
@@ -1094,6 +1195,8 @@ class BenchmarkRunner:
                             f"{rec.ductility_mu:.4f}",
                             f"{rec.ductility_mu_x:.4f}",
                             f"{rec.ductility_mu_y:.4f}",
+                            rec.ductility_aggregation,
+                            rec.has_censored_axis,
                             f"{rec.f1_mass_ton:.4f}",
                             f"{rec.f2_neg_ductility:.4f}",
                             f"{rec.v_y_x_kn:.2f}",
@@ -1106,6 +1209,14 @@ class BenchmarkRunner:
                             f"{rec.delta_y_m:.5f}",
                             f"{rec.delta_u_m:.5f}",
                             f"{rec.area_residual_rel:.6f}",
+                            "" if rec.story_drift_limit_x is None else f"{rec.story_drift_limit_x:.5f}",
+                            "" if rec.story_drift_limit_y is None else f"{rec.story_drift_limit_y:.5f}",
+                            rec.story_drift_limit_reached,
+                            f"{rec.max_story_drift_ratio:.5f}",
+                            rec.max_story_drift_story,
+                            f"{rec.story_drift_localization:.4f}",
+                            f"{rec.max_story_drift_x:.5f}",
+                            f"{rec.max_story_drift_y:.5f}",
                             f"{rec.opensees_time_sec:.4f}",
                             f"{rec.overhead_time_sec:.4f}",
                             json.dumps(rec.x_vector),

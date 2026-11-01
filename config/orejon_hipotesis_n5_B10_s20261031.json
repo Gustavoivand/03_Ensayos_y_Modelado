@@ -1,0 +1,631 @@
+{
+  "purpose": "Exploratory behavior and cost, not statistical confirmation or normative validation",
+  "seed_selection": "20261031 fixed before any nonlinear campaign response; no response-based selection",
+  "sequential_execution": true,
+  "profile": {
+    "description": "Reconstrucción independiente A-D. Geometrías/dimensiones del PDF; acero y modelo constitutivo son decisiones propias, sin diseño normativo automático.",
+    "reference_geometry": "data/referencias/orejon/reconstruccion_peso_ABCD.json",
+    "reference_cases": "data/referencias/orejon/contraste_pesos_ABCD.csv",
+    "materials": {
+      "concrete_fc_kgf_cm2": 210.0,
+      "concrete_E_pa": 21300000000.0,
+      "concrete_density_kg_m3": 2400.0,
+      "steel_fy_kgf_cm2": 4200.0,
+      "steel_E_pa": 200000000000.0
+    },
+    "reinforcement_assumptions": {
+      "column_gross_ratio": 0.02,
+      "column_bars": 8,
+      "beam_top_gross_ratio": 0.006,
+      "beam_bottom_gross_ratio": 0.006,
+      "cover_to_bar_centroid_m": 0.04,
+      "tie_area_m2": 7.1e-05,
+      "tie_spacing_m": 0.1,
+      "note": "Áreas equivalentes por cuantía, no despiece comercial ni acero recuperado del original. Editar y evaluar sensibilidad antes de interpretar diferencias de mu."
+    },
+    "loads": {
+      "permanent_kgf_m2": 400.0,
+      "live_floor_kgf_m2": 300.0,
+      "live_roof_kgf_m2": 100.0,
+      "live_fraction_for_mass_and_gravity": 0.25,
+      "distribution": "one-way Y beams by tributary rectangular cells"
+    },
+    "demand_drift_check": {
+      "limit": 0.007,
+      "status": "not_implemented_in_this_reconstruction",
+      "note": "No se usa como parada del pushover. Sin esta verificación y el diseño E060 no se acredita factibilidad normativa."
+    },
+    "pushover": {
+      "direction": "BOTH",
+      "ductility_aggregation": "mean",
+      "capacity_idealization": "bilinear_endpoint",
+      "ultimate_drop_ratio": 0.85,
+      "normative_amplifier": 0.15,
+      "demand_reference": "weight",
+      "enforce_min_base_shear": false,
+      "height_exponent_k": 1.0,
+      "target_drift_ratio": 0.065,
+      "num_steps_m": 160,
+      "pdelta": true,
+      "accept_capped_ductility": true,
+      "story_drift_limit_x": null,
+      "story_drift_limit_y": null,
+      "n_integration_pts": 7,
+      "fiber_mesh_scale": 1
+    },
+    "sensitivity": {
+      "relative_tolerance": 0.05,
+      "profiles": {
+        "adopted": {},
+        "base": {
+          "n_integration_pts": 5
+        },
+        "fibers2": {
+          "fiber_mesh_scale": 2,
+          "n_integration_pts": 5
+        },
+        "fibers3": {
+          "fiber_mesh_scale": 3,
+          "n_integration_pts": 5
+        },
+        "steps2": {
+          "num_steps_m": 320,
+          "n_integration_pts": 5
+        },
+        "lobatto7": {
+          "n_integration_pts": 7
+        },
+        "lobatto9": {
+          "n_integration_pts": 9
+        }
+      }
+    }
+  },
+  "source_sha256": "439adbc335a349a7569aa7b6748c0be8be11b34b5901b341694ca4fb9e836b9b",
+  "cases": {
+    "A": {
+      "experiment_name": "orejon_A_n5_B10_s20261031",
+      "problem_source_path": "data/referencias/orejon/reconstruccion_peso_ABCD.json",
+      "problem": {
+        "kind": "orejon_independent",
+        "building": "A",
+        "profile": {
+          "description": "Reconstrucción independiente A-D. Geometrías/dimensiones del PDF; acero y modelo constitutivo son decisiones propias, sin diseño normativo automático.",
+          "reference_geometry": "data/referencias/orejon/reconstruccion_peso_ABCD.json",
+          "reference_cases": "data/referencias/orejon/contraste_pesos_ABCD.csv",
+          "materials": {
+            "concrete_fc_kgf_cm2": 210.0,
+            "concrete_E_pa": 21300000000.0,
+            "concrete_density_kg_m3": 2400.0,
+            "steel_fy_kgf_cm2": 4200.0,
+            "steel_E_pa": 200000000000.0
+          },
+          "reinforcement_assumptions": {
+            "column_gross_ratio": 0.02,
+            "column_bars": 8,
+            "beam_top_gross_ratio": 0.006,
+            "beam_bottom_gross_ratio": 0.006,
+            "cover_to_bar_centroid_m": 0.04,
+            "tie_area_m2": 7.1e-05,
+            "tie_spacing_m": 0.1,
+            "note": "Áreas equivalentes por cuantía, no despiece comercial ni acero recuperado del original. Editar y evaluar sensibilidad antes de interpretar diferencias de mu."
+          },
+          "loads": {
+            "permanent_kgf_m2": 400.0,
+            "live_floor_kgf_m2": 300.0,
+            "live_roof_kgf_m2": 100.0,
+            "live_fraction_for_mass_and_gravity": 0.25,
+            "distribution": "one-way Y beams by tributary rectangular cells"
+          },
+          "demand_drift_check": {
+            "limit": 0.007,
+            "status": "not_implemented_in_this_reconstruction",
+            "note": "No se usa como parada del pushover. Sin esta verificación y el diseño E060 no se acredita factibilidad normativa."
+          },
+          "pushover": {
+            "direction": "BOTH",
+            "ductility_aggregation": "mean",
+            "capacity_idealization": "bilinear_endpoint",
+            "ultimate_drop_ratio": 0.85,
+            "normative_amplifier": 0.15,
+            "demand_reference": "weight",
+            "enforce_min_base_shear": false,
+            "height_exponent_k": 1.0,
+            "target_drift_ratio": 0.065,
+            "num_steps_m": 160,
+            "pdelta": true,
+            "accept_capped_ductility": true,
+            "story_drift_limit_x": null,
+            "story_drift_limit_y": null,
+            "n_integration_pts": 7,
+            "fiber_mesh_scale": 1
+          },
+          "sensitivity": {
+            "relative_tolerance": 0.05,
+            "profiles": {
+              "adopted": {},
+              "base": {
+                "n_integration_pts": 5
+              },
+              "fibers2": {
+                "fiber_mesh_scale": 2,
+                "n_integration_pts": 5
+              },
+              "fibers3": {
+                "fiber_mesh_scale": 3,
+                "n_integration_pts": 5
+              },
+              "steps2": {
+                "num_steps_m": 320,
+                "n_integration_pts": 5
+              },
+              "lobatto7": {
+                "n_integration_pts": 7
+              },
+              "lobatto9": {
+                "n_integration_pts": 9
+              }
+            }
+          }
+        }
+      },
+      "grouping_mode": "14_discrete_dimensions",
+      "pushover": {
+        "direction": "BOTH",
+        "ductility_aggregation": "mean",
+        "capacity_idealization": "bilinear_endpoint",
+        "ultimate_drop_ratio": 0.85,
+        "normative_amplifier": 0.15,
+        "demand_reference": "weight",
+        "enforce_min_base_shear": false,
+        "height_exponent_k": 1.0,
+        "target_drift_ratio": 0.065,
+        "num_steps_m": 160,
+        "pdelta": true,
+        "accept_capped_ductility": true,
+        "story_drift_limit_x": null,
+        "story_drift_limit_y": null,
+        "n_integration_pts": 7,
+        "fiber_mesh_scale": 1
+      },
+      "budget": {
+        "n_initial": 5,
+        "max_evaluations": 10,
+        "periodic_random_interval": 0
+      },
+      "random_seed": 20261031,
+      "surrogate": {
+        "train_fraction": 0.7,
+        "n_estimators": 60,
+        "max_depth": 10,
+        "min_samples_split": 2,
+        "min_samples_leaf": 1
+      },
+      "nsga2_surrogate": {
+        "pop_size": 60,
+        "n_generations": 35,
+        "crossover_prob": 0.9,
+        "mutation_prob": 0.2
+      },
+      "geometry": {
+        "convexity_tol": 0.001,
+        "inverse_candidates_extra": 300,
+        "policy": "conditional_geometry"
+      },
+      "reference_bounds": {
+        "f1_min": 552.6,
+        "f1_max": 829.344,
+        "f2_min": -30.0,
+        "f2_max": -1.0
+      }
+    },
+    "B": {
+      "experiment_name": "orejon_B_n5_B10_s20261031",
+      "problem_source_path": "data/referencias/orejon/reconstruccion_peso_ABCD.json",
+      "problem": {
+        "kind": "orejon_independent",
+        "building": "B",
+        "profile": {
+          "description": "Reconstrucción independiente A-D. Geometrías/dimensiones del PDF; acero y modelo constitutivo son decisiones propias, sin diseño normativo automático.",
+          "reference_geometry": "data/referencias/orejon/reconstruccion_peso_ABCD.json",
+          "reference_cases": "data/referencias/orejon/contraste_pesos_ABCD.csv",
+          "materials": {
+            "concrete_fc_kgf_cm2": 210.0,
+            "concrete_E_pa": 21300000000.0,
+            "concrete_density_kg_m3": 2400.0,
+            "steel_fy_kgf_cm2": 4200.0,
+            "steel_E_pa": 200000000000.0
+          },
+          "reinforcement_assumptions": {
+            "column_gross_ratio": 0.02,
+            "column_bars": 8,
+            "beam_top_gross_ratio": 0.006,
+            "beam_bottom_gross_ratio": 0.006,
+            "cover_to_bar_centroid_m": 0.04,
+            "tie_area_m2": 7.1e-05,
+            "tie_spacing_m": 0.1,
+            "note": "Áreas equivalentes por cuantía, no despiece comercial ni acero recuperado del original. Editar y evaluar sensibilidad antes de interpretar diferencias de mu."
+          },
+          "loads": {
+            "permanent_kgf_m2": 400.0,
+            "live_floor_kgf_m2": 300.0,
+            "live_roof_kgf_m2": 100.0,
+            "live_fraction_for_mass_and_gravity": 0.25,
+            "distribution": "one-way Y beams by tributary rectangular cells"
+          },
+          "demand_drift_check": {
+            "limit": 0.007,
+            "status": "not_implemented_in_this_reconstruction",
+            "note": "No se usa como parada del pushover. Sin esta verificación y el diseño E060 no se acredita factibilidad normativa."
+          },
+          "pushover": {
+            "direction": "BOTH",
+            "ductility_aggregation": "mean",
+            "capacity_idealization": "bilinear_endpoint",
+            "ultimate_drop_ratio": 0.85,
+            "normative_amplifier": 0.15,
+            "demand_reference": "weight",
+            "enforce_min_base_shear": false,
+            "height_exponent_k": 1.0,
+            "target_drift_ratio": 0.065,
+            "num_steps_m": 160,
+            "pdelta": true,
+            "accept_capped_ductility": true,
+            "story_drift_limit_x": null,
+            "story_drift_limit_y": null,
+            "n_integration_pts": 7,
+            "fiber_mesh_scale": 1
+          },
+          "sensitivity": {
+            "relative_tolerance": 0.05,
+            "profiles": {
+              "adopted": {},
+              "base": {
+                "n_integration_pts": 5
+              },
+              "fibers2": {
+                "fiber_mesh_scale": 2,
+                "n_integration_pts": 5
+              },
+              "fibers3": {
+                "fiber_mesh_scale": 3,
+                "n_integration_pts": 5
+              },
+              "steps2": {
+                "num_steps_m": 320,
+                "n_integration_pts": 5
+              },
+              "lobatto7": {
+                "n_integration_pts": 7
+              },
+              "lobatto9": {
+                "n_integration_pts": 9
+              }
+            }
+          }
+        }
+      },
+      "grouping_mode": "14_discrete_dimensions",
+      "pushover": {
+        "direction": "BOTH",
+        "ductility_aggregation": "mean",
+        "capacity_idealization": "bilinear_endpoint",
+        "ultimate_drop_ratio": 0.85,
+        "normative_amplifier": 0.15,
+        "demand_reference": "weight",
+        "enforce_min_base_shear": false,
+        "height_exponent_k": 1.0,
+        "target_drift_ratio": 0.065,
+        "num_steps_m": 160,
+        "pdelta": true,
+        "accept_capped_ductility": true,
+        "story_drift_limit_x": null,
+        "story_drift_limit_y": null,
+        "n_integration_pts": 7,
+        "fiber_mesh_scale": 1
+      },
+      "budget": {
+        "n_initial": 5,
+        "max_evaluations": 10,
+        "periodic_random_interval": 0
+      },
+      "random_seed": 20261031,
+      "surrogate": {
+        "train_fraction": 0.7,
+        "n_estimators": 60,
+        "max_depth": 10,
+        "min_samples_split": 2,
+        "min_samples_leaf": 1
+      },
+      "nsga2_surrogate": {
+        "pop_size": 60,
+        "n_generations": 35,
+        "crossover_prob": 0.9,
+        "mutation_prob": 0.2
+      },
+      "geometry": {
+        "convexity_tol": 0.001,
+        "inverse_candidates_extra": 300,
+        "policy": "conditional_geometry"
+      },
+      "reference_bounds": {
+        "f1_min": 582.966,
+        "f1_max": 906.4559999999999,
+        "f2_min": -30.0,
+        "f2_max": -1.0
+      }
+    },
+    "C": {
+      "experiment_name": "orejon_C_n5_B10_s20261031",
+      "problem_source_path": "data/referencias/orejon/reconstruccion_peso_ABCD.json",
+      "problem": {
+        "kind": "orejon_independent",
+        "building": "C",
+        "profile": {
+          "description": "Reconstrucción independiente A-D. Geometrías/dimensiones del PDF; acero y modelo constitutivo son decisiones propias, sin diseño normativo automático.",
+          "reference_geometry": "data/referencias/orejon/reconstruccion_peso_ABCD.json",
+          "reference_cases": "data/referencias/orejon/contraste_pesos_ABCD.csv",
+          "materials": {
+            "concrete_fc_kgf_cm2": 210.0,
+            "concrete_E_pa": 21300000000.0,
+            "concrete_density_kg_m3": 2400.0,
+            "steel_fy_kgf_cm2": 4200.0,
+            "steel_E_pa": 200000000000.0
+          },
+          "reinforcement_assumptions": {
+            "column_gross_ratio": 0.02,
+            "column_bars": 8,
+            "beam_top_gross_ratio": 0.006,
+            "beam_bottom_gross_ratio": 0.006,
+            "cover_to_bar_centroid_m": 0.04,
+            "tie_area_m2": 7.1e-05,
+            "tie_spacing_m": 0.1,
+            "note": "Áreas equivalentes por cuantía, no despiece comercial ni acero recuperado del original. Editar y evaluar sensibilidad antes de interpretar diferencias de mu."
+          },
+          "loads": {
+            "permanent_kgf_m2": 400.0,
+            "live_floor_kgf_m2": 300.0,
+            "live_roof_kgf_m2": 100.0,
+            "live_fraction_for_mass_and_gravity": 0.25,
+            "distribution": "one-way Y beams by tributary rectangular cells"
+          },
+          "demand_drift_check": {
+            "limit": 0.007,
+            "status": "not_implemented_in_this_reconstruction",
+            "note": "No se usa como parada del pushover. Sin esta verificación y el diseño E060 no se acredita factibilidad normativa."
+          },
+          "pushover": {
+            "direction": "BOTH",
+            "ductility_aggregation": "mean",
+            "capacity_idealization": "bilinear_endpoint",
+            "ultimate_drop_ratio": 0.85,
+            "normative_amplifier": 0.15,
+            "demand_reference": "weight",
+            "enforce_min_base_shear": false,
+            "height_exponent_k": 1.0,
+            "target_drift_ratio": 0.065,
+            "num_steps_m": 160,
+            "pdelta": true,
+            "accept_capped_ductility": true,
+            "story_drift_limit_x": null,
+            "story_drift_limit_y": null,
+            "n_integration_pts": 7,
+            "fiber_mesh_scale": 1
+          },
+          "sensitivity": {
+            "relative_tolerance": 0.05,
+            "profiles": {
+              "adopted": {},
+              "base": {
+                "n_integration_pts": 5
+              },
+              "fibers2": {
+                "fiber_mesh_scale": 2,
+                "n_integration_pts": 5
+              },
+              "fibers3": {
+                "fiber_mesh_scale": 3,
+                "n_integration_pts": 5
+              },
+              "steps2": {
+                "num_steps_m": 320,
+                "n_integration_pts": 5
+              },
+              "lobatto7": {
+                "n_integration_pts": 7
+              },
+              "lobatto9": {
+                "n_integration_pts": 9
+              }
+            }
+          }
+        }
+      },
+      "grouping_mode": "14_discrete_dimensions",
+      "pushover": {
+        "direction": "BOTH",
+        "ductility_aggregation": "mean",
+        "capacity_idealization": "bilinear_endpoint",
+        "ultimate_drop_ratio": 0.85,
+        "normative_amplifier": 0.15,
+        "demand_reference": "weight",
+        "enforce_min_base_shear": false,
+        "height_exponent_k": 1.0,
+        "target_drift_ratio": 0.065,
+        "num_steps_m": 160,
+        "pdelta": true,
+        "accept_capped_ductility": true,
+        "story_drift_limit_x": null,
+        "story_drift_limit_y": null,
+        "n_integration_pts": 7,
+        "fiber_mesh_scale": 1
+      },
+      "budget": {
+        "n_initial": 5,
+        "max_evaluations": 10,
+        "periodic_random_interval": 0
+      },
+      "random_seed": 20261031,
+      "surrogate": {
+        "train_fraction": 0.7,
+        "n_estimators": 60,
+        "max_depth": 10,
+        "min_samples_split": 2,
+        "min_samples_leaf": 1
+      },
+      "nsga2_surrogate": {
+        "pop_size": 60,
+        "n_generations": 35,
+        "crossover_prob": 0.9,
+        "mutation_prob": 0.2
+      },
+      "geometry": {
+        "convexity_tol": 0.001,
+        "inverse_candidates_extra": 300,
+        "policy": "conditional_geometry"
+      },
+      "reference_bounds": {
+        "f1_min": 668.15,
+        "f1_max": 1009.85,
+        "f2_min": -30.0,
+        "f2_max": -1.0
+      }
+    },
+    "D": {
+      "experiment_name": "orejon_D_n5_B10_s20261031",
+      "problem_source_path": "data/referencias/orejon/reconstruccion_peso_ABCD.json",
+      "problem": {
+        "kind": "orejon_independent",
+        "building": "D",
+        "profile": {
+          "description": "Reconstrucción independiente A-D. Geometrías/dimensiones del PDF; acero y modelo constitutivo son decisiones propias, sin diseño normativo automático.",
+          "reference_geometry": "data/referencias/orejon/reconstruccion_peso_ABCD.json",
+          "reference_cases": "data/referencias/orejon/contraste_pesos_ABCD.csv",
+          "materials": {
+            "concrete_fc_kgf_cm2": 210.0,
+            "concrete_E_pa": 21300000000.0,
+            "concrete_density_kg_m3": 2400.0,
+            "steel_fy_kgf_cm2": 4200.0,
+            "steel_E_pa": 200000000000.0
+          },
+          "reinforcement_assumptions": {
+            "column_gross_ratio": 0.02,
+            "column_bars": 8,
+            "beam_top_gross_ratio": 0.006,
+            "beam_bottom_gross_ratio": 0.006,
+            "cover_to_bar_centroid_m": 0.04,
+            "tie_area_m2": 7.1e-05,
+            "tie_spacing_m": 0.1,
+            "note": "Áreas equivalentes por cuantía, no despiece comercial ni acero recuperado del original. Editar y evaluar sensibilidad antes de interpretar diferencias de mu."
+          },
+          "loads": {
+            "permanent_kgf_m2": 400.0,
+            "live_floor_kgf_m2": 300.0,
+            "live_roof_kgf_m2": 100.0,
+            "live_fraction_for_mass_and_gravity": 0.25,
+            "distribution": "one-way Y beams by tributary rectangular cells"
+          },
+          "demand_drift_check": {
+            "limit": 0.007,
+            "status": "not_implemented_in_this_reconstruction",
+            "note": "No se usa como parada del pushover. Sin esta verificación y el diseño E060 no se acredita factibilidad normativa."
+          },
+          "pushover": {
+            "direction": "BOTH",
+            "ductility_aggregation": "mean",
+            "capacity_idealization": "bilinear_endpoint",
+            "ultimate_drop_ratio": 0.85,
+            "normative_amplifier": 0.15,
+            "demand_reference": "weight",
+            "enforce_min_base_shear": false,
+            "height_exponent_k": 1.0,
+            "target_drift_ratio": 0.065,
+            "num_steps_m": 160,
+            "pdelta": true,
+            "accept_capped_ductility": true,
+            "story_drift_limit_x": null,
+            "story_drift_limit_y": null,
+            "n_integration_pts": 7,
+            "fiber_mesh_scale": 1
+          },
+          "sensitivity": {
+            "relative_tolerance": 0.05,
+            "profiles": {
+              "adopted": {},
+              "base": {
+                "n_integration_pts": 5
+              },
+              "fibers2": {
+                "fiber_mesh_scale": 2,
+                "n_integration_pts": 5
+              },
+              "fibers3": {
+                "fiber_mesh_scale": 3,
+                "n_integration_pts": 5
+              },
+              "steps2": {
+                "num_steps_m": 320,
+                "n_integration_pts": 5
+              },
+              "lobatto7": {
+                "n_integration_pts": 7
+              },
+              "lobatto9": {
+                "n_integration_pts": 9
+              }
+            }
+          }
+        }
+      },
+      "grouping_mode": "14_discrete_dimensions",
+      "pushover": {
+        "direction": "BOTH",
+        "ductility_aggregation": "mean",
+        "capacity_idealization": "bilinear_endpoint",
+        "ultimate_drop_ratio": 0.85,
+        "normative_amplifier": 0.15,
+        "demand_reference": "weight",
+        "enforce_min_base_shear": false,
+        "height_exponent_k": 1.0,
+        "target_drift_ratio": 0.065,
+        "num_steps_m": 160,
+        "pdelta": true,
+        "accept_capped_ductility": true,
+        "story_drift_limit_x": null,
+        "story_drift_limit_y": null,
+        "n_integration_pts": 7,
+        "fiber_mesh_scale": 1
+      },
+      "budget": {
+        "n_initial": 5,
+        "max_evaluations": 10,
+        "periodic_random_interval": 0
+      },
+      "random_seed": 20261031,
+      "surrogate": {
+        "train_fraction": 0.7,
+        "n_estimators": 60,
+        "max_depth": 10,
+        "min_samples_split": 2,
+        "min_samples_leaf": 1
+      },
+      "nsga2_surrogate": {
+        "pop_size": 60,
+        "n_generations": 35,
+        "crossover_prob": 0.9,
+        "mutation_prob": 0.2
+      },
+      "geometry": {
+        "convexity_tol": 0.001,
+        "inverse_candidates_extra": 300,
+        "policy": "conditional_geometry"
+      },
+      "reference_bounds": {
+        "f1_min": 465.28,
+        "f1_max": 709.7248,
+        "f2_min": -30.0,
+        "f2_max": -1.0
+      }
+    }
+  }
+}

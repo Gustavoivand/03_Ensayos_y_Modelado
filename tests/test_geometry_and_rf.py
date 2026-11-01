@@ -139,10 +139,10 @@ class TestGeometryAndSurrogateScratch(unittest.TestCase):
         )
         self.assertGreaterEqual(res.X_front.shape[0], 3)
 
-    def test_minimum_10_initial_evaluations_enforced(self) -> None:
+    def test_too_few_initial_evaluations_rejected(self) -> None:
         bad_cfg = {
             "e2k_path": "data/e2k/portico_prueba_var.e2k",
-            "budget": {"n_initial": 8, "max_evaluations": 20},
+            "budget": {"n_initial": 1, "max_evaluations": 10},
         }
         with self.assertRaises(ValueError):
             BenchmarkRunner(bad_cfg, ROOT_DIR)
@@ -158,13 +158,19 @@ class TestGeometryAndSurrogateScratch(unittest.TestCase):
             "valid": MethodRunData(method_name="valid", records=[good_rec]),
             "empty": MethodRunData(method_name="empty", records=[bad_rec]),
         }
-        BenchmarkRunner.__new__(BenchmarkRunner)._compute_comparative_metrics(methods)
+        runner = BenchmarkRunner.__new__(BenchmarkRunner)
+        runner.config = {}
+        runner._compute_comparative_metrics(methods)
         self.assertTrue(methods["valid"].has_valid_front)
         self.assertEqual(methods["valid"].igd_plus_norm, 0.0)
         self.assertFalse(methods["empty"].has_valid_front)
         self.assertEqual(methods["empty"].hv_final_norm, 0.0)
         self.assertIsNone(methods["empty"].igd_norm)
         self.assertIsNone(methods["empty"].igd_plus_norm)
+        runner.config = {'reference_bounds':dict(f1_min=100.,f1_max=200.,f2_min=-10.,f2_max=-1.)}
+        a,b,_,_ = runner._compute_comparative_metrics(methods)
+        np.testing.assert_allclose(a,[100.,-10.])
+        np.testing.assert_allclose(b,[200.,-1.])
 
     def test_h06_problem_fingerprint_and_resume_validation(self) -> None:
         base_cfg = json.loads(

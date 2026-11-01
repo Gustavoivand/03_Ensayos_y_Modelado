@@ -183,7 +183,8 @@ def main() -> None:
     expected_fp = fingerprints["problem_fingerprint_sha256"]
 
     opt_seeds: List[int] = base_cfg.get(
-        "recommended_optimal_seeds_10", [base_cfg.get("random_seed", 10074)]
+        "replicate_seeds",
+        base_cfg.get("recommended_optimal_seeds_10", [base_cfg.get("random_seed", 10074)]),
     )
     selected_seeds = opt_seeds[: max(1, min(len(opt_seeds), args.num_seeds))]
 
@@ -264,6 +265,14 @@ def main() -> None:
         tmp_prog.replace(progress_file)
 
     print(f"\nConsolidado multirréplica verificado guardado en: {progress_file}")
+    print('\nCOMPARACIÓN CON REFERENCIA COMÚN (HV mayor es mejor)')
+    print(f"{'Método':<27} {'HV medio':>10} {'DE':>10} {'Tiempo medio':>14}")
+    for method, stats in agg_report['global_common_reference_by_method'].items():
+        hv = stats['hv_global_norm']
+        print(f"{method:<27} {hv['mean']:>10.6f} {hv['std']:>10.6f} {stats['instrumented_wall_sec_mean']:>12.2f}s")
+    for control, stats in agg_report['paired_differences_global_hv'].items():
+        print(f"{control}: Delta HV medio={stats['stats']['mean']:.6f}; "
+              f"victorias/empates/derrotas={stats['wins']}/{stats['ties']}/{stats['losses']}")
 
 
 def _build_aggregate_report(
