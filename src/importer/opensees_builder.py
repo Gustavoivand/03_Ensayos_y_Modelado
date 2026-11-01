@@ -280,8 +280,11 @@ class OpenSeesModelBuilder:
             dz = (nj.z_m - ni.z_m) / fr.length_m
 
             if abs(dz) > 0.99:
-                # Elemento vertical (columna): local_y = +X global, local_z = +Y global
-                vecxz = (0.0, 1.0, 0.0)
+                # Elemento vertical (columna): rotación de ejes locales ANG respecto a +X/+Y
+                theta_rad = math.radians(fr.local_ang_deg)
+                vx = round(-math.sin(theta_rad), 6)
+                vy = round(math.cos(theta_rad), 6)
+                vecxz = (0.0 if abs(vx) < 1e-9 else vx, 0.0 if abs(vy) < 1e-9 else vy, 0.0)
                 t_type = "PDelta" if self.pdelta else "Linear"
             else:
                 # Elemento horizontal/inclinado (viga): local_y = +Z global (arriba)

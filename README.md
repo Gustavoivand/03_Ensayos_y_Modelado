@@ -164,12 +164,12 @@ Todos los modelos cumplen los mínimos reglamentarios de la **Norma Técnica E.0
 
 ## 7. Compatibilidad con CSI ETABS y Nomenclatura de Secciones `.e2k`
 
-- **Versiones de ETABS compatibles:** Los archivos `.e2k` incluidos están declarados con cabecera `PROGRAM "ETABS" VERSION "18.0.0"` y sintaxis nativa moderna de tablas CSI (`GRIDSYSTEM`, `CONCRETESECTION` con `LONGBARMATERIAL`/`PATTERN`/`COVERBOTTOM`, `LOADPATTERN ... SELFWEIGHT` y `MASSSOURCELOAD`), por lo que pueden importarse directamente (`File > Import > ETABS .e2k Text File...`) en **ETABS v18, v19, v20, v21 y v22** (si usas ETABS 2016/v17 basta cambiar `"18.0.0"` en la línea 4 por tu versión instalada). A la inversa, `e2k_parser.py` soporta archivos `.e2k` exportados desde **ETABS v16 hasta v22**.
+- **Versiones de ETABS compatibles:** Los archivos `.e2k` incluidos están calibrados contra la estructura nativa de **CSI ETABS Ultimate `22.4.0`** (`PROGRAM "ETABS" VERSION "22.4.0"`, unidades consistentes `Length: m`, `Force: tonf`, `Temperature: C`, bloques `$ FRAME OBJECT LOADS`, `$ ANALYSIS OPTIONS`, `$ MASS SOURCE`, `$ LOAD CASES` y cierre obligatorio `END`), por lo que se importan directamente (`File > Import > ETABS .e2k Text File...`) en **ETABS v22** (para abrirlos en versiones anteriores como v18–v21 basta ajustar la cadena `VERSION` de la línea 4). A la inversa, `e2k_parser.py` soporta archivos `.e2k` exportados desde **ETABS v16 hasta v22** (incluyendo rotación local de columnas `ANG` y cargas gravitacionales de losas `$ SHELL OBJECT LOADS` / `AREALOAD`).
 
 Si exportas nuevos modelos desde ETABS hacia `data/e2k/`, el importador clasifica automáticamente el universo discreto de optimización según el nombre asignado a cada sección `FRAMESECTION`:
 
-1. **Columnas variables (`VAR-C_`):** Deben iniciar con `VAR-C_` (o `VAR_C_`) y estar configuradas como tipo diseño columna (`CONCRETECOL`). Ejemplo: `VAR-C_25X25-C1`, `VAR-C_30X50-C1`. Sus elementos variarán únicamente dentro del subcatálogo de columnas `VAR-C`.
-2. **Vigas variables (`VAR-V_`):** Deben iniciar con `VAR-V_` (o `VAR_V_`) y estar configuradas como tipo diseño viga (`CONCRETEBEAM`). Ejemplo: `VAR-V_25X40-V1`, `VAR-V_30X60-V2`. Sus elementos variarán únicamente dentro del subcatálogo de vigas `VAR-V`.
+1. **Columnas variables (`VAR-C_`):** Deben iniciar con `VAR-C_` (o `VAR_C_`) y estar configuradas como tipo diseño columna (`TYPE "Column"`). Ejemplo: `VAR-C_25X25-V1`, `VAR-C_30X50-V1`. Sus elementos variarán únicamente dentro del subcatálogo de columnas `VAR-C`.
+2. **Vigas variables (`VAR-V_`):** Deben iniciar con `VAR-V_` (o `VAR_V_`) y estar configuradas como tipo diseño viga (`TYPE "Beam"`). Ejemplo: `VAR-V_25X40-V1`, `VAR-V_30X60-V2`. Sus elementos variarán únicamente dentro del subcatálogo de vigas `VAR-V`.
 3. **Secciones fijas:** Cualquier sección cuyo nombre **no** empiece con `VAR` (ej. `V-BORDE_25X20`, `C-FIJA_40X40`) se importa con sus propiedades mecánicas exactas, pero permanece invariante durante toda la optimización.
 
 ---

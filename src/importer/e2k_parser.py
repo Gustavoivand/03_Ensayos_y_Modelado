@@ -139,6 +139,7 @@ class FrameElement:
     node_j_tag: int
     initial_section: str
     length_m: float
+    local_ang_deg: float = 0.0
     distributed_grav_loads_n_m: Dict[str, float] = field(default_factory=dict)
 
 
@@ -230,6 +231,10 @@ class E2KParser:
         line_loads: List[Tuple[str, str, Dict[str, str]]] = []
         point_loads: List[Tuple[str, str, Dict[str, str]]] = []
         point_masses: List[Tuple[str, str, Dict[str, str]]] = []
+        shell_props: Dict[str, Dict[str, str]] = {}
+        floor_conns: Dict[str, List[str]] = {}
+        area_assigns: List[Tuple[str, str, Dict[str, str]]] = []
+        area_loads: List[Tuple[str, str, Dict[str, str]]] = []
 
         current_section = ""
 
@@ -251,14 +256,19 @@ class E2KParser:
                     "REBAR DEFINITIONS",
                     "FRAME SECTIONS",
                     "CONCRETE SECTIONS",
+                    "SLAB PROPERTIES",
+                    "DECK PROPERTIES",
                     "POINT COORDINATES",
                     "LINE CONNECTIVITIES",
+                    "AREA CONNECTIVITIES",
                     "POINT ASSIGNS",
                     "LINE ASSIGNS",
+                    "AREA ASSIGNS",
                     "LOAD PATTERNS",
                     "MASS SOURCE",
                     "LINE OBJECT LOADS",
                     "FRAME OBJECT LOADS",
+                    "SHELL OBJECT LOADS",
                     "POINT OBJECT LOADS",
                     "POINT OBJECT MASSES",
                     "END OF MODEL FILE",
@@ -429,6 +439,14 @@ class E2KParser:
                     abj = float(kv.get("ABJ", kv.get("ABI", "0.0"))) * area_scale
                     sec.bot_area_m2 = 0.5 * (abi + abj)
 
+            elif (
+                current_section.startswith("SLAB PROPERTIES")
+                or current_section.startswith("DECK PROPERTIES")
+            ) and cmd == "SHELLPROP":
+                sp_name = tokens[1]
+                kv = self._kv_pairs(tokens, 2)
+                shell_props.setdefault(sp_name, {}).update(kv)
+
             elif current_section.startswith("POINT COORDINATES") and cmd == "POINT":
                 pt_id = tokens[1]
                 x_m = float(tokens[2]) * self.l_scale
@@ -444,6 +462,13 @@ class E2KParser:
                 story_span = int(float(tokens[5])) if len(tokens) >= 6 else (1 if l_type == "COLUMN" else 0)
                 line_conns[line_id] = (l_type, pt_i, pt_j, story_span)
 
+            elif current_section.startswith("AREA CONNECTIVITIES") and cmd == "AREA":
+                if len(tokens) >= 5 and tokens[2].upper() == "FLOOR":
+                    area_id = tokens[1]
+                    n_pts = int(float(tokens[3]))
+                    if len(tokens) >= 4 + n_pts:
+                        floor_conns[area_id] = tokens[4 : 4 + n_pts]
+
             elif current_section.startswith("POINT ASSIGNS") and cmd == "POINTASSIGN":
                 pt_id = tokens[1]
                 st_name = tokens[2]
@@ -455,6 +480,12 @@ class E2KParser:
                 st_name = tokens[2]
                 kv = self._kv_pairs(tokens, 3)
                 line_assigns.append((line_id, st_name, kv))
+
+            elif current_section.startswith("AREA ASSIGNS") and cmd == "AREAASSIGN":
+                area_id = tokens[1]
+                st_name = tokens[2]
+                kv = self._kv_pairs(tokens, 3)
+                area_assigns.append((area_id, st_name, kv))
 
             elif current_section.startswith("LOAD PATTERNS") and cmd == "LOADPATTERN":
                 lp_name = tokens[1]
@@ -480,6 +511,12 @@ class E2KParser:
                 kv = self._kv_pairs(tokens, 3)
                 line_loads.append((line_id, st_name, kv))
 
+            elif current_section.startswith("SHELL OBJECT LOADS") and cmd == "AREALOAD":
+                area_id = tokens[1]
+                st_name = tokens[2]
+                kv = self._kv_pairs(tokens, 3)
+                area_loads.append((area_id, st_name, kv))
+
             elif current_section.startswith("POINT OBJECT LOADS") and cmd == "POINTLOAD":
                 pt_id = tokens[1]
                 st_name = tokens[2]
@@ -504,6 +541,16 @@ class E2KParser:
             for lp_name, sw in load_patterns_selfwt.items():
                 if sw > 0.0 or lp_name.upper() == "DEAD":
                     mass_source_mults[lp_name] = 1.0
+
+        # En práctica E.030 en ETABS se suele definir INCLUDEELEMENTS "No" con
+        # INCLUDELOADS "Yes" y "Dead"=1 (donde "Dead" ya tiene SELFWEIGHT=1) para
+        # no duplicar peso propio en ETABS. En ese caso la masa propia de los
+        # elementos sí forma parte de la masa sísmica.
+        has_selfwt_in_mass_loads = any(
+            sw > 0.0 and mass_source_mults.get(lp_name, 0.0) > 0.0
+            for lp_name, sw in load_patterns_selfwt.items()
+        )
+        include_elem_mass = include_elem_mass or has_selfwt_in_mass_loads
 
         # Construir secuencia de pisos desde la base hacia el techo
         stories_bottom_up = self._build_stories(raw_stories_top_down)
@@ -552,7 +599,7 @@ class E2KParser:
                     1 if "RY" in r_str else 0,
                     1 if "RZ" in r_str else 0,
                 )
-            if "DIAPH" in kv and kv["DIAPH"].upper() != "NONE":
+            if "DIAPH" in kv and kv["DIAPH"].upper() not in ("NONE", "DISCONNECTED", ""):
                 d_name = kv["DIAPH"]
                 nd.diaphragm = d_name
                 diaphragms.setdefault(d_name, DiaphragmDef(name=d_name, is_rigid=True))
@@ -593,6 +640,7 @@ class E2KParser:
 
             etag = next_elem_tag
             next_elem_tag += 1
+            ang_deg = float(kv.get("ANG", "0.0")) if "ANG" in kv else 0.0
             frames[etag] = FrameElement(
                 tag=etag,
                 line_id=line_id,
@@ -602,6 +650,7 @@ class E2KParser:
                 node_j_tag=nj_tag,
                 initial_section=sec_name,
                 length_m=length_m,
+                local_ang_deg=ang_deg,
             )
             frame_lookup[(line_id, st_name)] = etag
 
@@ -615,6 +664,74 @@ class E2KParser:
             fval = float(kv.get("FVAL", "0.0")) * dist_load_scale
             fr = frames[frame_lookup[fkey]]
             fr.distributed_grav_loads_n_m[lc] = fr.distributed_grav_loads_n_m.get(lc, 0.0) + abs(fval)
+
+        # Distribuir cargas de losas de piso ($ AREA CONNECTIVITIES FLOOR + $ SHELL OBJECT LOADS)
+        if floor_conns and area_assigns:
+            pressure_scale = self.f_scale / (self.l_scale ** 2)  # N / m^2
+            floor_sec_by_key: Dict[Tuple[str, str], str] = {}
+            for area_id, st_name, kv in area_assigns:
+                if area_id in floor_conns and st_name in stories_by_name:
+                    floor_sec_by_key[(area_id, st_name)] = kv.get("SECTION", "")
+
+            def _polygon_area_m2(pt_ids: List[str]) -> float:
+                coords = [plan_points[p][:2] for p in pt_ids if p in plan_points]
+                if len(coords) < 3:
+                    return 0.0
+                acc = 0.0
+                for idx_c in range(len(coords)):
+                    x1, y1 = coords[idx_c]
+                    x2, y2 = coords[(idx_c + 1) % len(coords)]
+                    acc += x1 * y2 - x2 * y1
+                return 0.5 * abs(acc)
+
+            # Peso propio equivalente de losa por área (N/m^2)
+            for (area_id, st_name), sp_name in floor_sec_by_key.items():
+                pts = [p for p in floor_conns[area_id] if p in plan_points]
+                poly_a = _polygon_area_m2(pts)
+                if poly_a <= 0.0 or not pts:
+                    continue
+                sp = shell_props.get(sp_name, {})
+                w_slab_n_m2 = 0.0
+                ptype = sp.get("PROPTYPE", "").upper()
+                if ptype == "SLAB":
+                    thick_m = float(sp.get("SLABTHICKNESS", "0.0")) * self.l_scale
+                    m_obj = materials.get(sp.get("MATERIAL", ""))
+                    wt_m3 = m_obj.weight_n_m3 if m_obj else 2400.0 * GRAVITY_M_S2
+                    w_slab_n_m2 = thick_m * wt_m3
+                elif ptype == "DECK":
+                    ts_m = float(sp.get("DECKSLABDEPTH", "0.0")) * self.l_scale
+                    tr_m = float(sp.get("DECKRIBDEPTH", "0.0")) * self.l_scale
+                    m_obj = materials.get(sp.get("CONCMATERIAL", ""))
+                    wt_m3 = m_obj.weight_n_m3 if m_obj else 2400.0 * GRAVITY_M_S2
+                    deck_u = float(sp.get("DECKUNITWEIGHT", "0.0")) * pressure_scale
+                    w_slab_n_m2 = (ts_m + 0.5 * tr_m) * wt_m3 + deck_u
+
+                if w_slab_n_m2 > 0.0:
+                    for lp_name, sw in load_patterns_selfwt.items():
+                        if sw > 0.0:
+                            fz_each = -(w_slab_n_m2 * sw * poly_a) / len(pts)
+                            for pid in pts:
+                                ntag = ensure_node(pid, st_name)
+                                nodes[ntag].point_loads_fz_n[lp_name] = (
+                                    nodes[ntag].point_loads_fz_n.get(lp_name, 0.0) + fz_each
+                                )
+
+            # Sobrecargas uniformes AREALOAD sobre losas de piso
+            for area_id, st_name, kv in area_loads:
+                if (area_id, st_name) not in floor_sec_by_key:
+                    continue
+                pts = [p for p in floor_conns[area_id] if p in plan_points]
+                poly_a = _polygon_area_m2(pts)
+                if poly_a <= 0.0 or not pts:
+                    continue
+                lc = kv.get("LC", "DEAD")
+                q_n_m2 = abs(float(kv.get("FVAL", "0.0"))) * pressure_scale
+                fz_each = -(q_n_m2 * poly_a) / len(pts)
+                for pid in pts:
+                    ntag = ensure_node(pid, st_name)
+                    nodes[ntag].point_loads_fz_n[lc] = (
+                        nodes[ntag].point_loads_fz_n.get(lc, 0.0) + fz_each
+                    )
 
         # Cargas puntuales y masas adicionales
         mass_scale = self.f_scale / self.l_scale  # (F * s^2 / L) -> kg cuando F en N y L en m

@@ -114,78 +114,118 @@ def build_4x4_e2k_text(n_stories: int) -> str:
     if n_stories not in INITIAL_SEEDS_BY_STORIES:
         raise ValueError(f"n_stories soportados: 2, 3, 4 (recibido {n_stories}).")
 
+    model_title = f"portico_3d_4x4_{n_stories}pisos"
     x_coords = [0.0, 4.2, 8.4, 12.6]
     y_coords = [0.0, 3.8, 7.6, 11.4]
 
     lines: List[str] = []
-    lines.append(
-        f"$ File portico_3d_4x4_{n_stories}pisos.e2k - Modelo Semilla 3D (4x4 ejes, {n_stories} niveles)"
-    )
-    lines.append("")
+    lines.append(f"$ File {model_title}.e2k saved 2026-10-31")
+    lines.append(" ")
     lines.append("$ PROGRAM INFORMATION")
-    lines.append('  PROGRAM  "ETABS"  VERSION "18.0.0"')
+    lines.append('  PROGRAM  "ETABS"  VERSION "22.4.0"  ')
     lines.append("")
     lines.append("$ CONTROLS")
-    lines.append('  UNITS  "TONF"  "M"  "C"')
+    lines.append('  UNITS  "TONF"  "M"  "C"  ')
+    lines.append(f'  TITLE2  "{model_title}"  ')
+    lines.append("  PREFERENCE  MERGETOL 0.00254")
+    lines.append('  RLLF  METHOD "ASCE7-10"  USEDEFAULTMIN "YES"  ')
     lines.append("")
 
     # Stories from top down to BASE
     lines.append("$ STORIES - IN SEQUENCE FROM TOP")
     for s in range(n_stories, 0, -1):
-        h = 3.40 if s == 1 else 3.10
-        if s == n_stories:
-            lines.append(f'  STORY "STORY{s}"  HEIGHT {h:.2f}  MASTERSTORY "Yes"')
-        else:
-            lines.append(f'  STORY "STORY{s}"  HEIGHT {h:.2f}  SIMILARTO "STORY{n_stories}"')
-    lines.append('  STORY "BASE"  ELEV 0')
+        h = 3.4 if s == 1 else 3.1
+        lines.append(f'  STORY "STORY{s}"  HEIGHT {h} ')
+    lines.append('  STORY "BASE"  ELEV 0 ')
     lines.append("")
 
     # Grids for ETABS GUI visualization
     lines.append("$ GRIDS")
-    lines.append('  GRIDSYSTEM "G1"  TYPE "CARTESIAN"  BUBBLESIZE 1.25')
+    lines.append('  GRIDSYSTEM "G1"  TYPE "CARTESIAN"  BUBBLESIZE 0.6 ')
     for idx_x, xv in enumerate(x_coords):
         lbl = chr(ord("A") + idx_x)
-        lines.append(f'  GRID "G1"  LABEL "{lbl}"  DIR "X"  COORD {xv:.2f}  VISIBLE "Yes"')
+        lines.append(
+            f'  GRID "G1"  LABEL "{lbl}"  DIR "X"  COORD {xv:g} VISIBLE "Yes"  BUBBLELOC "End"  '
+        )
     for idx_y, yv in enumerate(y_coords):
         lbl = str(idx_y + 1)
-        lines.append(f'  GRID "G1"  LABEL "{lbl}"  DIR "Y"  COORD {yv:.2f}  VISIBLE "Yes"')
+        lines.append(
+            f'  GRID "G1"  LABEL "{lbl}"  DIR "Y"  COORD {yv:g} VISIBLE "Yes"  BUBBLELOC "Start"  '
+        )
     lines.append("")
 
     lines.append("$ DIAPHRAGM NAMES")
-    lines.append('  DIAPHRAGM "D1"  TYPE RIGID')
+    for s in range(1, n_stories + 1):
+        lines.append(f'  DIAPHRAGM "D{s}"    TYPE RIGID')
     lines.append("")
 
     lines.append("$ MATERIAL PROPERTIES")
-    lines.append('  MATERIAL "CONC210"  TYPE "Concrete"  WEIGHTPERVOLUME 2.4  MASS 0.24473')
-    lines.append('  MATERIAL "CONC210"  SYMTYPE "Isotropic"  E 2173706.5  U 0.20')
-    lines.append('  MATERIAL "CONC210"  FC 2100')
-    lines.append('  MATERIAL "CONC280"  TYPE "Concrete"  WEIGHTPERVOLUME 2.4  MASS 0.24473')
-    lines.append('  MATERIAL "CONC280"  SYMTYPE "Isotropic"  E 2509980.1  U 0.20')
-    lines.append('  MATERIAL "CONC280"  FC 2800')
-    lines.append('  MATERIAL "A615Gr60"  TYPE "Rebar"  WEIGHTPERVOLUME 7.85  MASS 0.80048')
-    lines.append('  MATERIAL "A615Gr60"  SYMTYPE "Uniaxial"  E 20000000')
-    lines.append('  MATERIAL "A615Gr60"  FY 42000  FU 63000')
+    lines.append(
+        '  MATERIAL  "CONC210"    TYPE "Concrete"    GRADE "f\'c 3000 psi"    WEIGHTPERVOLUME 2.4'
+    )
+    lines.append(
+        '  MATERIAL  "CONC210"    SYMTYPE "Isotropic"  E 2173706.5  U 0.2  A 9.900000077323056E-06'
+    )
+    lines.append('  MATERIAL  "CONC210"    FC 2100')
+    lines.append('  MATERIAL  "CONC210"  TIMEDEPCONCCODE "CEBFIP90"  ')
+    lines.append(
+        '  MATERIAL  "CONC210"  HYSTYPE "Concrete"  ENERGYDEGFACT 0 SSTYPE "Mander"  '
+        "STRAINATFC 0.00192183 STRAINATULTIMATE 0.005 FINALSLOPE -0.1 IOTENSION 0.01 "
+        "LSTENSION 0.02 CPTENSION 0.05 IOCOMPRESSION 0.003 LSCOMPRESSION 0.006 CPCOMPRESSION 0.015 "
+    )
+    lines.append(
+        '  MATERIAL  "CONC280"    TYPE "Concrete"    GRADE "f\'c 4000 psi"    WEIGHTPERVOLUME 2.4'
+    )
+    lines.append(
+        '  MATERIAL  "CONC280"    SYMTYPE "Isotropic"  E 2509980.1  U 0.2  A 9.900000077323056E-06'
+    )
+    lines.append('  MATERIAL  "CONC280"    FC 2800')
+    lines.append('  MATERIAL  "CONC280"  TIMEDEPCONCCODE "CEBFIP90"  ')
+    lines.append(
+        '  MATERIAL  "CONC280"  HYSTYPE "Concrete"  ENERGYDEGFACT 0 SSTYPE "Mander"  '
+        "STRAINATFC 0.00221914 STRAINATULTIMATE 0.005 FINALSLOPE -0.1 IOTENSION 0.01 "
+        "LSTENSION 0.02 CPTENSION 0.05 IOCOMPRESSION 0.003 LSCOMPRESSION 0.006 CPCOMPRESSION 0.015 "
+    )
+    lines.append(
+        '  MATERIAL  "A615Gr60"    TYPE "Rebar"    GRADE "Grade 60"    WEIGHTPERVOLUME 7.85'
+    )
+    lines.append(
+        '  MATERIAL  "A615Gr60"    SYMTYPE "Uniaxial"  E 20000000  A 1.1699999868142184E-05'
+    )
+    lines.append('  MATERIAL  "A615Gr60"  FY 42000  FU 63000 FYE 46200  FUE 69300')
+    lines.append(
+        '  MATERIAL  "A615Gr60"  HYSTYPE "Kinematic"  SSTYPE "Simple"  '
+        "STRAINATHARDENING 0.01 STRAINATULTIMATE 0.09 FINALSLOPE -0.1 IOTENSION 0.01 "
+        "LSTENSION 0.02 CPTENSION 0.05 IOCOMPRESSION 0.005 LSCOMPRESSION 0.01 CPCOMPRESSION 0.02 "
+    )
     lines.append("")
 
     lines.append("$ REBAR DEFINITIONS")
-    lines.append('  REBARDEFINITION "#3"  AREA 0.000071  DIA 0.0095')
-    lines.append('  REBARDEFINITION "#4"  AREA 0.000129  DIA 0.0127')
-    lines.append('  REBARDEFINITION "#5"  AREA 0.000199  DIA 0.0159')
-    lines.append('  REBARDEFINITION "#6"  AREA 0.000284  DIA 0.0191')
-    lines.append('  REBARDEFINITION "#8"  AREA 0.000510  DIA 0.0254')
+    lines.append('  REBARDEFINITION  "#2"  AREA  3.2258E-05 DIA  0.00635 ')
+    lines.append('  REBARDEFINITION  "#3"  AREA  0.000071 DIA  0.009525 ')
+    lines.append('  REBARDEFINITION  "#4"  AREA  0.000129 DIA  0.0127 ')
+    lines.append('  REBARDEFINITION  "#5"  AREA  0.000199 DIA  0.015875 ')
+    lines.append('  REBARDEFINITION  "#6"  AREA  0.000284 DIA  0.01905 ')
+    lines.append('  REBARDEFINITION  "#7"  AREA  0.000387 DIA  0.022225 ')
+    lines.append('  REBARDEFINITION  "#8"  AREA  0.000510 DIA  0.0254 ')
+    lines.append('  REBARDEFINITION  "#9"  AREA  0.00064516 DIA  0.0286512 ')
+    lines.append('  REBARDEFINITION  "#10"  AREA  0.0008193532 DIA  0.032258 ')
+    lines.append('  REBARDEFINITION  "#11"  AREA  0.0010064496 DIA  0.035814 ')
+    lines.append('  REBARDEFINITION  "#14"  AREA  0.00145161 DIA  0.0430022 ')
+    lines.append('  REBARDEFINITION  "#18"  AREA  0.00258064 DIA  0.0573278 ')
     lines.append("")
 
     lines.append("$ FRAME SECTIONS")
     for s_name, mat, b_m, d_m, *_ in VAR_C_SPECS:
         lines.append(
-            f'  FRAMESECTION "{s_name}"  MATERIAL "{mat}"  SHAPE "Concrete Rectangular"  D {d_m:.2f}  B {b_m:.2f}'
+            f'  FRAMESECTION  "{s_name}"  MATERIAL "{mat}"  SHAPE "Concrete Rectangular"  D {d_m:g} B {b_m:g} '
         )
     for s_name, mat, b_m, d_m, *_ in VAR_V_SPECS:
         lines.append(
-            f'  FRAMESECTION "{s_name}"  MATERIAL "{mat}"  SHAPE "Concrete Rectangular"  D {d_m:.2f}  B {b_m:.2f}'
+            f'  FRAMESECTION  "{s_name}"  MATERIAL "{mat}"  SHAPE "Concrete Rectangular"  D {d_m:g} B {b_m:g} '
         )
     lines.append(
-        '  FRAMESECTION "V-TRANSV-FIJA_25X35"  MATERIAL "CONC210"  SHAPE "Concrete Rectangular"  D 0.35  B 0.25'
+        '  FRAMESECTION  "V-TRANSV-FIJA_25X35"  MATERIAL "CONC210"  SHAPE "Concrete Rectangular"  D 0.35 B 0.25 '
     )
     lines.append("")
 
@@ -194,22 +234,22 @@ def build_4x4_e2k_text(n_stories: int) -> str:
         pat, n3, n2 = COLUMN_PATTERNS_BY_NBARS[n_bars]
         bar_area = REBAR_AREAS_M2[bar_sz]
         tie_area = REBAR_AREAS_M2[tie_sz]
+        corner_clause = f"CORNERBARAREA {bar_area:.6f} " if pat != "R-2-2" else ""
         lines.append(
-            f'  CONCRETESECTION "{s_name}"  LONGBARMATERIAL "A615Gr60"  CONFINEBARMATERIAL "A615Gr60"  '
-            f'TYPE "Column"  PATTERN "{pat}"  TRANSREINF "TIES"  DESIGNCHECK "CHECK"  COVER 0.04  '
-            f'LONGBARAREA {bar_area:.6f}  CORNERBARAREA {bar_area:.6f}  '
-            f'CONFINEBARAREA {tie_area:.6f}  CONFINEBARSPACING {tie_sp:.2f}  '
-            f'NUMCONFINEBARS3 {n3}  NUMCONFINEBARS2 {n2}'
+            f'  CONCRETESECTION  "{s_name}"  LONGBARMATERIAL "A615Gr60"  CONFINEBARMATERIAL "A615Gr60"  '
+            f'TYPE "Column"  PATTERN "{pat}"  TRANSREINF "TIES"  DESIGNCHECK "CHECK"  COVER 0.04 '
+            f"LONGBARAREA {bar_area:.6f} {corner_clause}CONFINEBARAREA {tie_area:.6f} CONFINEBARSPACING {tie_sp:g} "
+            f"NUMCONFINEBARS3 {max(2, n3)} NUMCONFINEBARS2 {max(2, n2)} "
         )
     for s_name, _, _, _, as_top, as_bot in VAR_V_SPECS:
         lines.append(
-            f'  CONCRETESECTION "{s_name}"  LONGBARMATERIAL "A615Gr60"  CONFINEBARMATERIAL "A615Gr60"  '
-            f'TYPE "Beam"  COVERTOP 0.04  COVERBOTTOM 0.04  '
-            f'ATI {as_top:.6f}  ABI {as_bot:.6f}  ATJ {as_top:.6f}  ABJ {as_bot:.6f}'
+            f'  CONCRETESECTION  "{s_name}"  LONGBARMATERIAL "A615Gr60"  CONFINEBARMATERIAL "A615Gr60"  '
+            f'TYPE "Beam"  COVERTOP 0.04 COVERBOTTOM 0.04 '
+            f"ATI {as_top:.6f} ABI {as_bot:.6f} ATJ {as_top:.6f} ABJ {as_bot:.6f} "
         )
     lines.append(
-        '  CONCRETESECTION "V-TRANSV-FIJA_25X35"  LONGBARMATERIAL "A615Gr60"  CONFINEBARMATERIAL "A615Gr60"  '
-        'TYPE "Beam"  COVERTOP 0.04  COVERBOTTOM 0.04  ATI 0.000681  ABI 0.000483  ATJ 0.000681  ABJ 0.000483'
+        '  CONCRETESECTION  "V-TRANSV-FIJA_25X35"  LONGBARMATERIAL "A615Gr60"  CONFINEBARMATERIAL "A615Gr60"  '
+        'TYPE "Beam"  COVERTOP 0.04 COVERBOTTOM 0.04 ATI 0.000681 ABI 0.000483 ATJ 0.000681 ABJ 0.000483 '
     )
     lines.append("")
 
@@ -220,7 +260,7 @@ def build_4x4_e2k_text(n_stories: int) -> str:
     for jy, yv in enumerate(y_coords):
         for ix, xv in enumerate(x_coords):
             pt_grid[(ix, jy)] = pt_counter
-            lines.append(f'  POINT "{pt_counter}"  {xv:.2f}  {yv:.2f}')
+            lines.append(f'  POINT "{pt_counter}"  {xv:g} {yv:g} ')
             pt_counter += 1
     lines.append("")
 
@@ -233,7 +273,7 @@ def build_4x4_e2k_text(n_stories: int) -> str:
         for ix in range(4):
             pid = pt_grid[(ix, jy)]
             cid = f"C{pid}"
-            lines.append(f'  LINE "{cid}"  COLUMN  "{pid}"  "{pid}"  1')
+            lines.append(f'  LINE  "{cid}"  COLUMN  "{pid}"  "{pid}"  1')
             if ix in (1, 2) and jy in (1, 2):
                 central_col_ids.append(cid)
             else:
@@ -248,7 +288,7 @@ def build_4x4_e2k_text(n_stories: int) -> str:
             p2 = pt_grid[(ix + 1, jy)]
             bid = f"BX{bx_counter}"
             bx_counter += 1
-            lines.append(f'  LINE "{bid}"  BEAM    "{p1}"  "{p2}"  0')
+            lines.append(f'  LINE  "{bid}"  BEAM  "{p1}"  "{p2}"  0')
             if jy in (0, 3):
                 ext_bx_ids.append(bid)
             else:
@@ -263,20 +303,22 @@ def build_4x4_e2k_text(n_stories: int) -> str:
             p2 = pt_grid[(ix, jy + 1)]
             bid = f"BY{by_counter}"
             by_counter += 1
-            lines.append(f'  LINE "{bid}"  BEAM    "{p1}"  "{p2}"  0')
+            lines.append(f'  LINE  "{bid}"  BEAM  "{p1}"  "{p2}"  0')
             if ix in (0, 3):
                 ext_by_ids.append(bid)
             else:
                 int_by_ids.append(bid)
     lines.append("")
 
-    # Asignaciones de apoyos en BASE y diafragmas rígidos D1 en cada nivel
+    # Asignaciones de apoyos en BASE y diafragmas rígidos por nivel
     lines.append("$ POINT ASSIGNS")
     for pid in range(1, 17):
-        lines.append(f'  POINTASSIGN "{pid}"  "BASE"  RESTRAINT "UX UY UZ RX RY RZ"')
+        lines.append(
+            f'  POINTASSIGN  "{pid}"  "BASE"  RESTRAINT "UX UY UZ RX RY RZ"  DIAPH "DISCONNECTED"  '
+        )
     for s in range(1, n_stories + 1):
         for pid in range(1, 17):
-            lines.append(f'  POINTASSIGN "{pid}"  "STORY{s}"  DIAPH "D1"')
+            lines.append(f'  POINTASSIGN  "{pid}"  "STORY{s}"  DIAPH "D{s}"  ')
     lines.append("")
 
     # Asignación de secciones por nivel
@@ -285,63 +327,109 @@ def build_4x4_e2k_text(n_stories: int) -> str:
     for s in range(1, n_stories + 1):
         sec_cp, sec_cc, sec_vxe, sec_vxi = story_seeds[s - 1]
         for cid in perim_col_ids:
-            lines.append(f'  LINEASSIGN "{cid}"  "STORY{s}"  SECTION "{sec_cp}"')
+            lines.append(
+                f'  LINEASSIGN  "{cid}"  "STORY{s}"  SECTION "{sec_cp}"  '
+                'CARDINALPT 5  MINNUMSTA 3 AUTOMESH "YES"  MESHATINTERSECTIONS "YES"  '
+            )
         for cid in central_col_ids:
-            lines.append(f'  LINEASSIGN "{cid}"  "STORY{s}"  SECTION "{sec_cc}"')
+            lines.append(
+                f'  LINEASSIGN  "{cid}"  "STORY{s}"  SECTION "{sec_cc}"  '
+                'CARDINALPT 5  MINNUMSTA 3 AUTOMESH "YES"  MESHATINTERSECTIONS "YES"  '
+            )
         for bid in ext_bx_ids:
-            lines.append(f'  LINEASSIGN "{bid}"  "STORY{s}"  SECTION "{sec_vxe}"')
+            lines.append(
+                f'  LINEASSIGN  "{bid}"  "STORY{s}"  SECTION "{sec_vxe}"  '
+                'CARDINALPT 8  MAXSTASPC 0.6096 AUTOMESH "YES"  MESHATINTERSECTIONS "YES"  '
+            )
         for bid in int_bx_ids:
-            lines.append(f'  LINEASSIGN "{bid}"  "STORY{s}"  SECTION "{sec_vxi}"')
+            lines.append(
+                f'  LINEASSIGN  "{bid}"  "STORY{s}"  SECTION "{sec_vxi}"  '
+                'CARDINALPT 8  MAXSTASPC 0.6096 AUTOMESH "YES"  MESHATINTERSECTIONS "YES"  '
+            )
         for bid in ext_by_ids + int_by_ids:
-            lines.append(f'  LINEASSIGN "{bid}"  "STORY{s}"  SECTION "V-TRANSV-FIJA_25X35"')
+            lines.append(
+                f'  LINEASSIGN  "{bid}"  "STORY{s}"  SECTION "V-TRANSV-FIJA_25X35"  '
+                'CARDINALPT 8  MAXSTASPC 0.6096 AUTOMESH "YES"  MESHATINTERSECTIONS "YES"  '
+            )
     lines.append("")
 
-    # Patrones de carga y fuente de masa sísmica E.030 (100% CM + 25% CV)
+    # Patrones de carga y cargas distribuidas en vigas ($ FRAME OBJECT LOADS)
     lines.append("$ LOAD PATTERNS")
-    lines.append('  LOADPATTERN "DEAD"  TYPE "Dead"  SELFWEIGHT 1')
-    lines.append('  LOADPATTERN "LIVE"  TYPE "Live"  SELFWEIGHT 0')
+    lines.append('  LOADPATTERN "DEAD"  TYPE  "Dead"  SELFWEIGHT  1')
+    lines.append('  LOADPATTERN "LIVE"  TYPE  "Live"  SELFWEIGHT  0')
     lines.append("")
-    lines.append("$ MASS SOURCE")
-    lines.append(
-        '  MASSSOURCE "MsSrc1"  INCLUDEELEMENTS "Yes"  INCLUDEADDEDMASS "Yes"  '
-        'INCLUDELOADS "Yes"  INCLUDEMOVE "No"  INCLUDELATERALMASS "Yes"  '
-        'INCLUDEVERTICALMASS "No"  LUMPATSTORIES "Yes"  ISDEFAULT "Yes"'
-    )
-    lines.append('  MASSSOURCELOAD "MsSrc1"  "DEAD"  1.00')
-    lines.append('  MASSSOURCELOAD "MsSrc1"  "LIVE"  0.25')
+    lines.append("$ POINT OBJECT LOADS")
     lines.append("")
-
-    # Cargas distribuidas tributarias de losa maciza/aligerada + acabados + tabiquería (en tonf/m)
-    lines.append("$ LINE OBJECT LOADS")
+    lines.append("$ FRAME OBJECT LOADS")
     for s in range(1, n_stories + 1):
         is_roof = s == n_stories
-        # Vigas X principales reciben franja principal de losa aligerada unidireccional
         dead_int_x = 1.30 if is_roof else 1.75
         live_int_x = 0.35 if is_roof else 0.70
         dead_ext_x = 0.70 if is_roof else 1.05
         live_ext_x = 0.18 if is_roof else 0.35
-        # Vigas Y reciben peso de tabiquería/borde tributario menor
         dead_y = 0.25 if is_roof else 0.45
 
         for bid in int_bx_ids:
             lines.append(
-                f'  LINELOAD "{bid}"  "STORY{s}"  TYPE "UNIFF"  DIR "GRAV"  LC "DEAD"  FVAL {dead_int_x:.2f}'
+                f'  LINELOAD  "{bid}"  "STORY{s}"  TYPE "UNIFF"  DIR "GRAV"  LC "DEAD"  FVAL {dead_int_x:g}'
             )
             lines.append(
-                f'  LINELOAD "{bid}"  "STORY{s}"  TYPE "UNIFF"  DIR "GRAV"  LC "LIVE"  FVAL {live_int_x:.2f}'
+                f'  LINELOAD  "{bid}"  "STORY{s}"  TYPE "UNIFF"  DIR "GRAV"  LC "LIVE"  FVAL {live_int_x:g}'
             )
         for bid in ext_bx_ids:
             lines.append(
-                f'  LINELOAD "{bid}"  "STORY{s}"  TYPE "UNIFF"  DIR "GRAV"  LC "DEAD"  FVAL {dead_ext_x:.2f}'
+                f'  LINELOAD  "{bid}"  "STORY{s}"  TYPE "UNIFF"  DIR "GRAV"  LC "DEAD"  FVAL {dead_ext_x:g}'
             )
             lines.append(
-                f'  LINELOAD "{bid}"  "STORY{s}"  TYPE "UNIFF"  DIR "GRAV"  LC "LIVE"  FVAL {live_ext_x:.2f}'
+                f'  LINELOAD  "{bid}"  "STORY{s}"  TYPE "UNIFF"  DIR "GRAV"  LC "LIVE"  FVAL {live_ext_x:g}'
             )
         for bid in ext_by_ids + int_by_ids:
             lines.append(
-                f'  LINELOAD "{bid}"  "STORY{s}"  TYPE "UNIFF"  DIR "GRAV"  LC "DEAD"  FVAL {dead_y:.2f}'
+                f'  LINELOAD  "{bid}"  "STORY{s}"  TYPE "UNIFF"  DIR "GRAV"  LC "DEAD"  FVAL {dead_y:g}'
             )
     lines.append("")
+    lines.append("$ SHELL OBJECT LOADS")
+    lines.append("")
+    lines.append("$ ANALYSIS OPTIONS")
+    lines.append('  ACTIVEDOF "UX UY UZ RX RY RZ"  ')
+    lines.append('  MODELHINGESINLINKS "Yes"  HINGEDAMPINGOPTION "KT"  ')
+    lines.append('  PDELTA  METHOD "NONE"  ')
+    lines.append(
+        '  AUTOMESHOPTIONS  MESHTYPE  "GENERAL"  FLOORMESHMAXSIZE  1.2192 WALLMESHMAXSIZE  1.2192 '
+    )
+    lines.append("")
+    lines.append("$ MASS SOURCE")
+    lines.append(
+        '  MASSSOURCE  "MsSrc1"    INCLUDEELEMENTS "No"    INCLUDEADDEDMASS "No"    '
+        'INCLUDELOADS "Yes"    INCLUDEMOVE "No"    INCLUDELATERALMASS "Yes"    '
+        'INCLUDEVERTICALMASS "No"    LUMPATSTORIES "Yes"    ISDEFAULT "Yes"  '
+    )
+    lines.append('  MASSSOURCELOAD  "MsSrc1"  "DEAD"  1 ')
+    lines.append('  MASSSOURCELOAD  "MsSrc1"  "LIVE"  0.25 ')
+    lines.append("")
+    lines.append("$ LOAD CASES")
+    lines.append('  LOADCASE "Modal"  TYPE  "Modal - Eigen"  INITCOND  "PRESET"  ')
+    lines.append(
+        '  LOADCASE "Modal"  MAXMODES  12 MINMODES  1 EIGENSHIFTFREQ  0 EIGENCUTOFF  0 EIGENTOL  1E-09 '
+    )
+    lines.append('  LOADCASE "DEAD"  TYPE  "Linear Static"  INITCOND  "PRESET"  ')
+    lines.append('  LOADCASE "DEAD"  LOADPAT  "DEAD"  SF  1 ')
+    lines.append('  LOADCASE "LIVE"  TYPE  "Linear Static"  INITCOND  "PRESET"  ')
+    lines.append('  LOADCASE "LIVE"  LOADPAT  "LIVE"  SF  1 ')
+    lines.append("")
+    lines.append("$ CONCRETE DESIGN PREFERENCES")
+    lines.append(
+        '  CONCRETEPREFERENCE  CODE "ACI 318-19" THDESIGN "EVERYSTEP-ALL"    '
+        'CONSIDERMINECCENTRICITY "YES"    DESIGNFORBCCR "YES"  '
+    )
+    lines.append("")
+    lines.append("$ DIMENSION LINES")
+    lines.append("  DIMLINE DEFAULTSYSTEM G1")
+    lines.append("")
+    lines.append("$ PROJECT INFORMATION")
+    lines.append(f'  PROJECTINFO    MODELNAME "{model_title}"  ')
+    lines.append("")
+    lines.append("  END")
     lines.append("$ END OF MODEL FILE")
     lines.append("")
     return "\n".join(lines)
@@ -395,7 +483,8 @@ def generate_all() -> None:
     for n_st in (2, 3, 4):
         e2k_name = f"portico_3d_4x4_{n_stories_label(n_st)}.e2k"
         e2k_path = e2k_dir / e2k_name
-        e2k_path.write_text(build_4x4_e2k_text(n_st), encoding="utf-8")
+        with e2k_path.open("w", encoding="ascii", newline="\r\n") as fh:
+            fh.write(build_4x4_e2k_text(n_st))
 
         model = parse_e2k_file(e2k_path)
         catalog = SectionCatalog(model, grouping_mode="section")

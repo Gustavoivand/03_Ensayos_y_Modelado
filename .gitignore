@@ -18,6 +18,9 @@ __pycache__/
 data/results/*
 !data/results/.gitkeep
 
+# Modelos .e2k de referencia externa / proyectos privados locales
+data/e2k/Vivienda_Nazca.e2k
+
 # Archivos temporales de OpenSeesPy y registros
 ops_rec_*/
 *.log
