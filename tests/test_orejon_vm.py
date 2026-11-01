@@ -1,6 +1,7 @@
 """Interrupción y reanudación: mismos diseños y ninguna simulación comprometida repetida."""
 from pathlib import Path
 import json
+import hashlib
 import sys
 import tempfile
 from types import SimpleNamespace
@@ -11,7 +12,7 @@ import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from src.experiments.checkpointing import (CheckpointStore, PersistentOrejonProblem,
-    PersistentBenchmarkRunner)
+    PersistentBenchmarkRunner, input_text_matches_sha256)
 from src.experiments.orejon_problem import OrejonProblem
 from src.evaluator.pushover_runner import PushoverResult
 from src.evaluator.capacity_curve import BilinearCapacityResult
@@ -103,6 +104,47 @@ class TestOrejonVM(unittest.TestCase):
             validate_config(cfg)
             self.assertEqual(cfg['budget']['max_evaluations'],budget)
             self.assertEqual(cfg['budget']['n_initial'],n0)
+
+    def test_input_hash_accepts_only_line_ending_translation(self):
+        lf=b'{\n  "length": 4.0\n}\n'
+        crlf=lf.replace(b'\n',b'\r\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'input.json'
+            for data in (lf,crlf):
+                path.write_bytes(data)
+                for original in (lf,crlf):
+                    self.assertTrue(input_text_matches_sha256(path,hashlib.sha256(original).hexdigest()))
+            for changed in (lf.replace(b'4.0',b'4.1'),lf.replace(b'  "',b' "')):
+                path.write_bytes(changed)
+                self.assertFalse(input_text_matches_sha256(path,hashlib.sha256(crlf).hexdigest()))
+
+    def test_all_profiles_validate_with_linux_checkout_bytes_and_reject_changed_data(self):
+        from unittest.mock import patch
+        import tests.run_orejon_vm as launcher
+        configs=ROOT/'config/orejon_vm_20261101'
+        with tempfile.TemporaryDirectory() as tmp:
+            clone=Path(tmp)
+            cfg=json.loads((configs/'B200.json').read_text(encoding='utf-8'))
+            paths=[cfg['profile']['reference_geometry']]+[r['path'] for r in cfg['replicates']]
+            for name in paths:
+                path=clone/name
+                path.parent.mkdir(parents=True,exist_ok=True)
+                path.write_bytes((ROOT/name).read_bytes().replace(b'\r\n',b'\n'))
+            with patch.object(launcher,'ROOT',clone):
+                for name in ('B50','B100','B200','P200_G20'):
+                    launcher.validate_config(json.loads((configs/f'{name}.json').read_text(encoding='utf-8')))
+                geometry=clone/paths[0]
+                original=geometry.read_bytes()
+                data=json.loads(original)
+                data['buildings']['A']['members'][0]['length']+=.01
+                geometry.write_text(json.dumps(data),encoding='utf-8')
+                with self.assertRaisesRegex(ValueError,'geometría'): launcher.validate_config(cfg)
+                geometry.write_bytes(original)
+                pool=clone/paths[1]
+                data=json.loads(pool.read_bytes())
+                data['indices'][0][0]=1-data['indices'][0][0]
+                pool.write_text(json.dumps(data),encoding='utf-8')
+                with self.assertRaisesRegex(ValueError,'pool inicial'): launcher.validate_config(cfg)
 
     def test_corruption_and_identity_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

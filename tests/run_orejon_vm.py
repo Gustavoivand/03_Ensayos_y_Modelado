@@ -17,7 +17,7 @@ import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from src.experiments.checkpointing import (CheckpointStore, PersistentOrejonProblem,
-    PersistentBenchmarkRunner, atomic_json, sha256, execution_identity)
+    PersistentBenchmarkRunner, atomic_json, sha256, input_text_matches_sha256, execution_identity)
 from src.experiments.runner import compute_multiseed_common_reference_stats, collect_environment_versions, compute_code_fingerprint
 from src.optimization.metrics import hypervolume_2d
 from tests.run_multiseed_vm import validate_completed_seed_dir
@@ -46,7 +46,8 @@ def validate_config(config):
     if not 2<=n0<budget: raise ValueError('Se exige 2 <= n_initial < max_evaluations.')
     if any(not n0<=n<=budget for n in config['milestones']): raise ValueError('Corte fuera del presupuesto.')
     source=ROOT/config['profile']['reference_geometry']
-    if sha256(source)!=config['geometry_sha256']: raise ValueError('Cambió la geometría.')
+    if not input_text_matches_sha256(source,config['geometry_sha256']):
+        raise ValueError('Cambió el contenido de la geometría (se admiten finales LF/CRLF).')
     buildings=json.loads(source.read_text(encoding='utf-8'))['buildings']
     seen=set()
     for replicate in config['replicates']:
@@ -54,7 +55,8 @@ def validate_config(config):
         if seed in seen: raise ValueError('Semilla repetida.')
         seen.add(seed)
         path=ROOT/replicate['path']
-        if sha256(path)!=replicate['sha256']: raise ValueError('Cambió un pool inicial.')
+        if not input_text_matches_sha256(path,replicate['sha256']):
+            raise ValueError('Cambió el contenido de un pool inicial (se admiten finales LF/CRLF).')
         pool=json.loads(path.read_text(encoding='utf-8'))
         if pool['seed']!=seed or len(pool['indices'])<n0: raise ValueError('Pool/semilla incompatible.')
         for key,b in buildings.items():

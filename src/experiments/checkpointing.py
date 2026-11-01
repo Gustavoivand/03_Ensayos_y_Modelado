@@ -19,6 +19,21 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def input_text_matches_sha256(path, expected):
+    """Valida entradas textuales con manifiestos antiguos LF o CRLF.
+
+    Sólo se admite la traducción de saltos de línea que hace Git. Cualquier
+    cambio en valores, espacios, orden o bytes restantes conserva su rechazo.
+    Los checkpoints y artefactos binarios siguen usando sha256 sin normalizar.
+    """
+    raw=Path(path).read_bytes()
+    if hashlib.sha256(raw).hexdigest()==expected:
+        return True
+    lf=raw.replace(b'\r\n',b'\n')
+    return any(hashlib.sha256(value).hexdigest()==expected
+               for value in (lf,lf.replace(b'\n',b'\r\n')))
+
+
 def atomic_json(path, payload):
     path=Path(path)
     path.parent.mkdir(parents=True,exist_ok=True)
