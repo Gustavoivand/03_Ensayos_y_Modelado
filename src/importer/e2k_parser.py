@@ -184,6 +184,15 @@ class E2KParser:
         self.l_scale = LENGTH_TO_METER["M"]
 
     @staticmethod
+    def _match_rebar_dia(
+        area_m2: float, rebar_defs: Dict[str, Tuple[float, float]]
+    ) -> float:
+        for r_area, r_dia in rebar_defs.values():
+            if abs(r_area - area_m2) <= 1.5e-6:
+                return r_dia
+        return math.sqrt(max(0.0, 4.0 * area_m2 / math.pi))
+
+    @staticmethod
     def _kv_pairs(tokens: List[str], start_idx: int) -> Dict[str, str]:
         out: Dict[str, str] = {}
         i = start_idx
@@ -351,8 +360,10 @@ class E2KParser:
                 if s_name not in sections:
                     continue
                 sec = sections[s_name]
-                if "LONGREBARMATERIAL" in kv:
-                    sec.long_rebar_mat = kv["LONGREBARMATERIAL"]
+                if "LONGBARMATERIAL" in kv or "LONGREBARMATERIAL" in kv:
+                    sec.long_rebar_mat = kv.get(
+                        "LONGBARMATERIAL", kv.get("LONGREBARMATERIAL", sec.long_rebar_mat)
+                    )
                 if "CONFINEBARMATERIAL" in kv:
                     sec.confine_rebar_mat = kv["CONFINEBARMATERIAL"]
                 if "TYPE" in kv:
@@ -360,27 +371,55 @@ class E2KParser:
                 if "COVER" in kv:
                     sec.cover_m = float(kv["COVER"]) * self.l_scale
                 if "COVERTOP" in kv:
-                    sec.cover_m = float(kv["COVERTOP"]) * self.l_scale
+                    ct = float(kv["COVERTOP"]) * self.l_scale
+                    cb = float(
+                        kv.get("COVERBOTTOM", kv.get("COVERBOT", kv["COVERTOP"]))
+                    ) * self.l_scale
+                    sec.cover_m = 0.5 * (ct + cb)
+
                 if "NUMBERBARS" in kv:
                     sec.num_bars = max(4, int(float(kv["NUMBERBARS"])))
-                bar_key = kv.get("REBARSIZE", kv.get("CORNERBAR", sec.rebar_size))
-                sec.rebar_size = bar_key
-                if bar_key in rebar_defs:
-                    sec.bar_area_m2, sec.bar_dia_m = rebar_defs[bar_key]
-                elif bar_key.upper() in rebar_defs:
-                    sec.bar_area_m2, sec.bar_dia_m = rebar_defs[bar_key.upper()]
-
-                conf_key = kv.get("CONFINEBARSIZE", sec.confine_bar_size)
-                sec.confine_bar_size = conf_key
-                if conf_key in rebar_defs:
-                    sec.confine_bar_area_m2, sec.confine_bar_dia_m = rebar_defs[conf_key]
-                elif conf_key.upper() in rebar_defs:
-                    sec.confine_bar_area_m2, sec.confine_bar_dia_m = rebar_defs[conf_key.upper()]
-
-                if "CONFINESPACING" in kv:
-                    sec.confine_spacing_m = float(kv["CONFINESPACING"]) * self.l_scale
+                elif "PATTERN" in kv:
+                    pat_parts = kv["PATTERN"].upper().strip().split("-")
+                    if len(pat_parts) == 3 and pat_parts[0] == "R":
+                        try:
+                            n3 = int(pat_parts[1])
+                            n2 = int(pat_parts[2])
+                            sec.num_bars = max(4, 2 * n3 + 2 * max(0, n2 - 2))
+                        except ValueError:
+                            pass
 
                 area_scale = self.l_scale ** 2
+                if "LONGBARAREA" in kv:
+                    l_area_m2 = float(kv["LONGBARAREA"]) * area_scale
+                    sec.bar_area_m2 = l_area_m2
+                    sec.bar_dia_m = self._match_rebar_dia(l_area_m2, rebar_defs)
+                else:
+                    bar_key = kv.get(
+                        "REBARSIZE", kv.get("CORNERBAR", kv.get("LONGBARSIZE", sec.rebar_size))
+                    )
+                    sec.rebar_size = bar_key
+                    if bar_key in rebar_defs:
+                        sec.bar_area_m2, sec.bar_dia_m = rebar_defs[bar_key]
+                    elif bar_key.upper() in rebar_defs:
+                        sec.bar_area_m2, sec.bar_dia_m = rebar_defs[bar_key.upper()]
+
+                if "CONFINEBARAREA" in kv:
+                    c_area_m2 = float(kv["CONFINEBARAREA"]) * area_scale
+                    sec.confine_bar_area_m2 = c_area_m2
+                    sec.confine_bar_dia_m = self._match_rebar_dia(c_area_m2, rebar_defs)
+                else:
+                    conf_key = kv.get("CONFINEBARSIZE", sec.confine_bar_size)
+                    sec.confine_bar_size = conf_key
+                    if conf_key in rebar_defs:
+                        sec.confine_bar_area_m2, sec.confine_bar_dia_m = rebar_defs[conf_key]
+                    elif conf_key.upper() in rebar_defs:
+                        sec.confine_bar_area_m2, sec.confine_bar_dia_m = rebar_defs[conf_key.upper()]
+
+                if "CONFINEBARSPACING" in kv or "CONFINESPACING" in kv:
+                    sp_raw = kv.get("CONFINEBARSPACING", kv.get("CONFINESPACING", "0.10"))
+                    sec.confine_spacing_m = float(sp_raw) * self.l_scale
+
                 if "ATI" in kv or "ATJ" in kv:
                     ati = float(kv.get("ATI", kv.get("ATJ", "0.0"))) * area_scale
                     atj = float(kv.get("ATJ", kv.get("ATI", "0.0"))) * area_scale
@@ -420,12 +459,15 @@ class E2KParser:
             elif current_section.startswith("LOAD PATTERNS") and cmd == "LOADPATTERN":
                 lp_name = tokens[1]
                 kv = self._kv_pairs(tokens, 2)
-                load_patterns_selfwt[lp_name] = float(kv.get("SELFWTMULT", "0.0"))
+                sw_raw = kv.get("SELFWEIGHT", kv.get("SELFWTMULT", "0.0"))
+                load_patterns_selfwt[lp_name] = float(sw_raw)
 
             elif current_section.startswith("MASS SOURCE"):
                 if cmd == "MASSSOURCE":
                     kv = self._kv_pairs(tokens, 2)
                     include_elem_mass = kv.get("INCLUDEELEMENTS", "YES").upper() == "YES"
+                elif cmd == "MASSSOURCELOAD" and len(tokens) >= 4:
+                    mass_source_mults[tokens[2]] = float(tokens[3])
                 elif cmd == "MSLOAD" and len(tokens) >= 3:
                     mass_source_mults[tokens[1]] = float(tokens[2])
 

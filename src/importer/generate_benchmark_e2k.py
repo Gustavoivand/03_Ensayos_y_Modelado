@@ -93,6 +93,23 @@ INITIAL_SEEDS_BY_STORIES: Dict[int, List[Tuple[str, str, str, str]]] = {
 }
 
 
+REBAR_AREAS_M2: Dict[str, float] = {
+    "#3": 0.000071,
+    "#4": 0.000129,
+    "#5": 0.000199,
+    "#6": 0.000284,
+    "#8": 0.000510,
+}
+
+COLUMN_PATTERNS_BY_NBARS: Dict[int, Tuple[str, int, int]] = {
+    4: ("R-2-2", 2, 2),
+    6: ("R-3-2", 3, 2),
+    8: ("R-3-3", 3, 3),
+    10: ("R-4-3", 4, 3),
+    12: ("R-4-4", 4, 4),
+}
+
+
 def build_4x4_e2k_text(n_stories: int) -> str:
     if n_stories not in INITIAL_SEEDS_BY_STORIES:
         raise ValueError(f"n_stories soportados: 2, 3, 4 (recibido {n_stories}).")
@@ -104,12 +121,9 @@ def build_4x4_e2k_text(n_stories: int) -> str:
     lines.append(
         f"$ File portico_3d_4x4_{n_stories}pisos.e2k - Modelo Semilla 3D (4x4 ejes, {n_stories} niveles)"
     )
-    lines.append(
-        "$ Límites mínimos reglamentarios E.060: Columnas >= 25x25 cm, Vigas peralte >= 20 cm"
-    )
     lines.append("")
     lines.append("$ PROGRAM INFORMATION")
-    lines.append('  PROGRAM  "ETABS"  VERSION "21.0.0"')
+    lines.append('  PROGRAM  "ETABS"  VERSION "18.0.0"')
     lines.append("")
     lines.append("$ CONTROLS")
     lines.append('  UNITS  "TONF"  "M"  "C"')
@@ -128,6 +142,7 @@ def build_4x4_e2k_text(n_stories: int) -> str:
 
     # Grids for ETABS GUI visualization
     lines.append("$ GRIDS")
+    lines.append('  GRIDSYSTEM "G1"  TYPE "CARTESIAN"  BUBBLESIZE 1.25')
     for idx_x, xv in enumerate(x_coords):
         lbl = chr(ord("A") + idx_x)
         lines.append(f'  GRID "G1"  LABEL "{lbl}"  DIR "X"  COORD {xv:.2f}  VISIBLE "Yes"')
@@ -161,17 +176,14 @@ def build_4x4_e2k_text(n_stories: int) -> str:
     lines.append("")
 
     lines.append("$ FRAME SECTIONS")
-    lines.append("  $ Universo VAR_C: Columnas variables (minimo 25x25 cm)")
     for s_name, mat, b_m, d_m, *_ in VAR_C_SPECS:
         lines.append(
             f'  FRAMESECTION "{s_name}"  MATERIAL "{mat}"  SHAPE "Concrete Rectangular"  D {d_m:.2f}  B {b_m:.2f}'
         )
-    lines.append("  $ Universo VAR_V: Vigas variables (peralte minimo 20 cm)")
     for s_name, mat, b_m, d_m, *_ in VAR_V_SPECS:
         lines.append(
             f'  FRAMESECTION "{s_name}"  MATERIAL "{mat}"  SHAPE "Concrete Rectangular"  D {d_m:.2f}  B {b_m:.2f}'
         )
-    lines.append("  $ Seccion Fija (no variable) para vigas transversales de arriostre en Y")
     lines.append(
         '  FRAMESECTION "V-TRANSV-FIJA_25X35"  MATERIAL "CONC210"  SHAPE "Concrete Rectangular"  D 0.35  B 0.25'
     )
@@ -179,20 +191,25 @@ def build_4x4_e2k_text(n_stories: int) -> str:
 
     lines.append("$ CONCRETE SECTIONS")
     for s_name, _, _, _, n_bars, bar_sz, tie_sz, tie_sp in VAR_C_SPECS:
+        pat, n3, n2 = COLUMN_PATTERNS_BY_NBARS[n_bars]
+        bar_area = REBAR_AREAS_M2[bar_sz]
+        tie_area = REBAR_AREAS_M2[tie_sz]
         lines.append(
-            f'  CONCRETESECTION "{s_name}"  LONGREBARMATERIAL "A615Gr60"  CONFINEBARMATERIAL "A615Gr60"  '
-            f'TYPE "Column"  COVER 0.04  NUMBERBARS {n_bars}  REBARSIZE "{bar_sz}"  '
-            f'CONFINEBARSIZE "{tie_sz}"  CONFINESPACING {tie_sp:.2f}'
+            f'  CONCRETESECTION "{s_name}"  LONGBARMATERIAL "A615Gr60"  CONFINEBARMATERIAL "A615Gr60"  '
+            f'TYPE "Column"  PATTERN "{pat}"  TRANSREINF "TIES"  DESIGNCHECK "CHECK"  COVER 0.04  '
+            f'LONGBARAREA {bar_area:.6f}  CORNERBARAREA {bar_area:.6f}  '
+            f'CONFINEBARAREA {tie_area:.6f}  CONFINEBARSPACING {tie_sp:.2f}  '
+            f'NUMCONFINEBARS3 {n3}  NUMCONFINEBARS2 {n2}'
         )
     for s_name, _, _, _, as_top, as_bot in VAR_V_SPECS:
         lines.append(
-            f'  CONCRETESECTION "{s_name}"  LONGREBARMATERIAL "A615Gr60"  CONFINEBARMATERIAL "A615Gr60"  '
-            f'TYPE "Beam"  COVERTOP 0.04  COVERBOT 0.04  '
+            f'  CONCRETESECTION "{s_name}"  LONGBARMATERIAL "A615Gr60"  CONFINEBARMATERIAL "A615Gr60"  '
+            f'TYPE "Beam"  COVERTOP 0.04  COVERBOTTOM 0.04  '
             f'ATI {as_top:.6f}  ABI {as_bot:.6f}  ATJ {as_top:.6f}  ABJ {as_bot:.6f}'
         )
     lines.append(
-        '  CONCRETESECTION "V-TRANSV-FIJA_25X35"  LONGREBARMATERIAL "A615Gr60"  CONFINEBARMATERIAL "A615Gr60"  '
-        'TYPE "Beam"  COVERTOP 0.04  COVERBOT 0.04  ATI 0.000681  ABI 0.000483  ATJ 0.000681  ABJ 0.000483'
+        '  CONCRETESECTION "V-TRANSV-FIJA_25X35"  LONGBARMATERIAL "A615Gr60"  CONFINEBARMATERIAL "A615Gr60"  '
+        'TYPE "Beam"  COVERTOP 0.04  COVERBOTTOM 0.04  ATI 0.000681  ABI 0.000483  ATJ 0.000681  ABJ 0.000483'
     )
     lines.append("")
 
@@ -267,7 +284,6 @@ def build_4x4_e2k_text(n_stories: int) -> str:
     story_seeds = INITIAL_SEEDS_BY_STORIES[n_stories]
     for s in range(1, n_stories + 1):
         sec_cp, sec_cc, sec_vxe, sec_vxi = story_seeds[s - 1]
-        lines.append(f"  $ Nivel {s}")
         for cid in perim_col_ids:
             lines.append(f'  LINEASSIGN "{cid}"  "STORY{s}"  SECTION "{sec_cp}"')
         for cid in central_col_ids:
@@ -282,13 +298,17 @@ def build_4x4_e2k_text(n_stories: int) -> str:
 
     # Patrones de carga y fuente de masa sísmica E.030 (100% CM + 25% CV)
     lines.append("$ LOAD PATTERNS")
-    lines.append('  LOADPATTERN "DEAD"  TYPE "Dead"  SELFWTMULT 1.0')
-    lines.append('  LOADPATTERN "LIVE"  TYPE "Live"  SELFWTMULT 0.0')
+    lines.append('  LOADPATTERN "DEAD"  TYPE "Dead"  SELFWEIGHT 1')
+    lines.append('  LOADPATTERN "LIVE"  TYPE "Live"  SELFWEIGHT 0')
     lines.append("")
     lines.append("$ MASS SOURCE")
-    lines.append('  MASSSOURCE "MsSrc1"  INCLUDEELEMENTS "Yes"  INCLUDELOADS "Yes"')
-    lines.append('  MSLOAD "DEAD"  1.00')
-    lines.append('  MSLOAD "LIVE"  0.25')
+    lines.append(
+        '  MASSSOURCE "MsSrc1"  INCLUDEELEMENTS "Yes"  INCLUDEADDEDMASS "Yes"  '
+        'INCLUDELOADS "Yes"  INCLUDEMOVE "No"  INCLUDELATERALMASS "Yes"  '
+        'INCLUDEVERTICALMASS "No"  LUMPATSTORIES "Yes"  ISDEFAULT "Yes"'
+    )
+    lines.append('  MASSSOURCELOAD "MsSrc1"  "DEAD"  1.00')
+    lines.append('  MASSSOURCELOAD "MsSrc1"  "LIVE"  0.25')
     lines.append("")
 
     # Cargas distribuidas tributarias de losa maciza/aligerada + acabados + tabiquería (en tonf/m)

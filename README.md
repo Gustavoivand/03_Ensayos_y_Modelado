@@ -162,7 +162,9 @@ Todos los modelos cumplen los mínimos reglamentarios de la **Norma Técnica E.0
 
 ---
 
-## 7. Convención de Nombres de Secciones para Nuevos Archivos `.e2k`
+## 7. Compatibilidad con CSI ETABS y Nomenclatura de Secciones `.e2k`
+
+- **Versiones de ETABS compatibles:** Los archivos `.e2k` incluidos están declarados con cabecera `PROGRAM "ETABS" VERSION "18.0.0"` y sintaxis nativa moderna de tablas CSI (`GRIDSYSTEM`, `CONCRETESECTION` con `LONGBARMATERIAL`/`PATTERN`/`COVERBOTTOM`, `LOADPATTERN ... SELFWEIGHT` y `MASSSOURCELOAD`), por lo que pueden importarse directamente (`File > Import > ETABS .e2k Text File...`) en **ETABS v18, v19, v20, v21 y v22** (si usas ETABS 2016/v17 basta cambiar `"18.0.0"` en la línea 4 por tu versión instalada). A la inversa, `e2k_parser.py` soporta archivos `.e2k` exportados desde **ETABS v16 hasta v22**.
 
 Si exportas nuevos modelos desde ETABS hacia `data/e2k/`, el importador clasifica automáticamente el universo discreto de optimización según el nombre asignado a cada sección `FRAMESECTION`:
 
