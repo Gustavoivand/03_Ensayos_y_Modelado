@@ -5,6 +5,11 @@
   "pushover": {
     "direction": "X",
     "normative_amplifier": 1.25,
+    "amplifier_x": null,
+    "amplifier_y": null,
+    "demand_reference": "legacy_unit_n",
+    "enforce_min_base_shear": false,
+    "shear_capacity_metric": "v_y",
     "height_exponent_k": 0.0,
     "target_drift_ratio": 0.065,
     "num_steps_m": 80,

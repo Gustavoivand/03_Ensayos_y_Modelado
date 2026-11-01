@@ -34,7 +34,10 @@ def main() -> None:
     parser.add_argument("--e2k", type=str, default=None, help="Ruta opcional a otro archivo .e2k.")
     parser.add_argument("--n-initial", type=int, default=None, help="Muestra inicial común (>= 10).")
     parser.add_argument("--budget", type=int, default=None, help="Presupuesto total de evaluaciones B.")
-    parser.add_argument("--amplifier", type=float, default=None, help="Amplificador normativo de carga lateral.")
+    parser.add_argument("--direction", type=str, default=None, choices=["X", "Y", "BOTH"], help="Dirección Pushover (X, Y o BOTH).")
+    parser.add_argument("--amplifier", type=float, default=None, help="Amplificador normativo único (modo legacy/unidireccional).")
+    parser.add_argument("--amp-x", type=float, default=None, help="Amplificador normativo para la dirección X.")
+    parser.add_argument("--amp-y", type=float, default=None, help="Amplificador normativo para la dirección Y.")
     parser.add_argument("--periodic-random", type=int, default=None, help="Intervalo de punto aleatorio periódico.")
     parser.add_argument("--grouping", type=str, default=None, choices=["section", "story_section", "frame"])
     parser.add_argument("--seed", type=int, default=None, help="Semilla pseudoaleatoria.")
@@ -48,8 +51,16 @@ def main() -> None:
         cfg["budget"]["n_initial"] = args.n_initial
     if args.budget is not None:
         cfg["budget"]["max_evaluations"] = args.budget
+    if args.direction is not None:
+        cfg["pushover"]["direction"] = args.direction
     if args.amplifier is not None:
         cfg["pushover"]["normative_amplifier"] = args.amplifier
+    if args.amp_x is not None:
+        cfg["pushover"]["amplifier_x"] = args.amp_x
+        cfg["pushover"].setdefault("demand_reference", "weight")
+    if args.amp_y is not None:
+        cfg["pushover"]["amplifier_y"] = args.amp_y
+        cfg["pushover"].setdefault("demand_reference", "weight")
     if args.periodic_random is not None:
         cfg["budget"]["periodic_random_interval"] = args.periodic_random
     if args.grouping is not None:

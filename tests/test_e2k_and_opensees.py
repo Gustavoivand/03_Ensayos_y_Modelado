@@ -14,7 +14,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from src.importer import OpenSeesModelBuilder, SectionCatalog, parse_e2k_file
-from src.evaluator import MassEvaluator, PushoverConfig, PushoverRunner
+from src.evaluator import MassEvaluator, ModelPreEvaluator, PushoverConfig, PushoverRunner
 
 
 class TestE2KAndOpenSeesEvaluator(unittest.TestCase):
@@ -92,6 +92,66 @@ class TestE2KAndOpenSeesEvaluator(unittest.TestCase):
             # Verificar que los archivos físicos del recorder de OpenSeesPy se grabaron
             self.assertTrue((Path(tmpdir) / "roof_disp_unit_test.txt").exists())
             self.assertTrue((Path(tmpdir) / "base_react_unit_test.txt").exists())
+
+    def test_pre_evaluator_and_bidirectional_normative_pushover(self) -> None:
+        cat = SectionCatalog(self.model, grouping_mode="section")
+        pre = ModelPreEvaluator(self.model, cat, num_steps_m=40)
+        summary = pre.evaluate_seed_model()
+
+        self.assertGreater(summary.seismic_weight_tonf, 100.0)
+        self.assertAlmostEqual(
+            summary.direction_x.static_unit_shear_tonf,
+            summary.seismic_weight_tonf,
+            places=6,
+        )
+        self.assertGreater(summary.direction_x.period_t_s, 0.1)
+        self.assertGreater(summary.direction_y.period_t_s, 0.1)
+        self.assertGreater(summary.direction_x.modal_mass_ratio, 0.65)
+        self.assertGreater(summary.direction_y.modal_mass_ratio, 0.65)
+        self.assertTrue(summary.direction_x.pushover_is_valid)
+        self.assertTrue(summary.direction_y.pushover_is_valid)
+        self.assertAlmostEqual(
+            summary.critical_ductility_mu_min,
+            min(summary.direction_x.ductility_mu, summary.direction_y.ductility_mu),
+            places=6,
+        )
+
+        # Evaluación bidireccional cumpliendo cortante basal normativa (Cs = 0.15)
+        x0 = cat.get_initial_vector()
+        cfg_ok = PushoverConfig(
+            direction="BOTH",
+            amplifier_x=0.15,
+            amplifier_y=0.15,
+            demand_reference="weight",
+            enforce_min_base_shear=True,
+            num_steps_m=40,
+        )
+        res_ok = PushoverRunner(self.model, cat, cfg_ok).evaluate(x0)
+        self.assertTrue(res_ok.is_valid)
+        self.assertTrue(res_ok.meets_normative_shear)
+        self.assertGreater(res_ok.shear_capacity_ratio_min, 1.0)
+        self.assertAlmostEqual(
+            res_ok.ductility_mu,
+            min(res_ok.ductility_mu_x, res_ok.ductility_mu_y),
+            places=6,
+        )
+        self.assertAlmostEqual(res_ok.f2_neg_ductility, -res_ok.ductility_mu, places=6)
+
+        # Evaluación bidireccional cuando la demanda supera la capacidad lateral (penalización)
+        cfg_high = PushoverConfig(
+            direction="BOTH",
+            amplifier_x=0.90,
+            amplifier_y=0.90,
+            demand_reference="weight",
+            enforce_min_base_shear=True,
+            num_steps_m=40,
+        )
+        res_pen = PushoverRunner(self.model, cat, cfg_high).evaluate(x0)
+        self.assertTrue(res_pen.converged_numerically)
+        self.assertFalse(res_pen.meets_normative_shear)
+        self.assertFalse(res_pen.is_valid)
+        self.assertEqual(res_pen.status, "insufficient_base_shear")
+        self.assertGreater(res_pen.f2_neg_ductility, 0.25)
 
 
 if __name__ == "__main__":

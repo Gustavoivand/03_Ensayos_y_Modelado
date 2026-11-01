@@ -20,12 +20,13 @@ Framework experimental en Python para optimización biobjetivo de pórticos trid
 │   └── results/                      # Salidas CSV, JSON y gráficas PNG (ignorado por Git)
 ├── src/
 │   ├── importer/                     # Parser .e2k, catálogo VAR-C/VAR-V y constructor OpenSeesPy 3D
-│   ├── evaluator/                    # Masa sísmica directa + Pushover FiberSection y ductilidad bilineal
+│   ├── evaluator/                    # Pre-evaluación unitaria, Masa directa y Pushover bidireccional X/Y
 │   ├── ml/                           # RandomForestRegressor implementado desde cero (split 70/30)
 │   ├── optimization/                 # NSGA-II desde cero, geometría Pareto (Knee / Convex Gap) y HV/IGD+
 │   └── experiments/                  # Orquestador comparativo de los 3 métodos bajo presupuesto fijo
 ├── tests/
-│   ├── test_e2k_and_opensees.py      # Pruebas unitarias de importación .e2k y Pushover 3D
+│   ├── pre_evaluate.py               # Pre-evaluación sin iterar (amp=1 en X e Y: peso, modos y cortantes)
+│   ├── test_e2k_and_opensees.py      # Pruebas unitarias de importación .e2k, pre-evaluación y Pushover 3D
 │   ├── test_geometry_and_rf.py       # Pruebas unitarias de Random Forest, NSGA-II y geometría Pareto
 │   ├── run_first_trial.py            # Ejecutor individual de un experimento (1 semilla)
 │   └── run_multiseed_vm.py           # Ejecutor por lotes multirréplica para VM con guardado incremental
@@ -94,13 +95,43 @@ Antes de lanzar corridas largas en la VM, verifica en ~1–2 segundos que `OpenS
 python -m unittest discover -s tests -v
 ```
 
-Deben aprobarse los **7 tests** (`OK`).
+Deben aprobarse los **8 tests** (`OK`).
 
 ---
 
 ## 5. Cómo Ejecutar los Ensayos
 
 Todos los comandos se ejecutan desde la raíz del repositorio con el entorno virtual activado.
+
+### 5.0 Paso Previo: Pre-Evaluación Sísmica sin Iterar (`amplificador = 1.0` en X e Y)
+
+Antes de lanzar una campaña de optimización, puedes ejecutar una **evaluación única sin iterar** sobre la semilla `.e2k` con `amplificador = 1.0` en ambas direcciones (`X` e `Y`). Esto te entrega en segundos (en consola y en JSON dentro de `data/results/`) los insumos para calcular tus amplificadores laterales con cualquier norma sísmica (ej. $Z, U, C, S, R$ en Perú E.030, ASCE 7, Eurocódigo 8) sin atar el código a una norma fija:
+
+- **Peso sísmico total $P$** (en `tonf` y `kN`) y desglose por nivel.
+- **Periodos fundamentales traslacionales $T_x, T_y$**, porcentajes de masa participativa y **cortantes basales modales unitarias** (`Sa = 1g` y `Sa = 1 m/s²`, análogas a combinaciones unitarias `DEVX`/`DEVY` en ETABS).
+- **Cortantes basales estáticas unitarias** (`amplificador = 1` $\Rightarrow V_{\text{ref}} = P$).
+- **Capacidad Pushover inicial** en `X` e `Y` ($V_y$, $V_{\max}$, $\Delta_y$, $\Delta_u$, $\mu_x$, $\mu_y$ y $\min(\mu_x, \mu_y)$).
+
+```bash
+# Opción 1: Pre-evaluar indicando el JSON de configuración
+python tests/pre_evaluate.py --config config/exp_4x4_3pisos.json
+
+# Opción 2: Pre-evaluar directamente cualquier archivo .e2k
+python tests/pre_evaluate.py --e2k data/e2k/portico_3d_4x4_2pisos.e2k
+```
+
+Una vez calculadas tus cortantes estáticas normativas $V_{\text{norma},X}$ y $V_{\text{norma},Y}$ (en `tonf`), configura el bloque `"pushover"` en tu archivo JSON (o actualízalo automáticamente con `--update-config`):
+
+```bash
+# Opcional: escribir automáticamente amplifier_x y amplifier_y en el JSON a partir de V_norma [tonf]
+python tests/pre_evaluate.py --config config/exp_4x4_3pisos.json --v-norma-x 53.67 --v-norma-y 53.67 --update-config
+```
+
+- Con `"demand_reference": "weight"` *(por defecto)*: `amplifier_x = V_norma_X / P` y `amplifier_y = V_norma_Y / P` (equivale directamente al coeficiente sísmico basal $C_{s,x}, C_{s,y}$, ej. $\frac{ZUCS}{R}$, y escala dinámicamente con el peso $P(x)$ de cada individuo evaluado).
+- Con `"demand_reference": "modal_1g"`: `amplifier_x = V_norma_X / V_mod_X(1g)` y `amplifier_y = V_norma_Y / V_mod_Y(1g)`.
+- Con `"direction": "BOTH"` y `"enforce_min_base_shear": true`: cada candidato se evalúa en `X` e `Y`, se adopta la ductilidad gobernante $\min(\mu_x, \mu_y)$ y se penalizan los diseños cuya capacidad resistente ($V_y$ o $V_{\max}$ según `"shear_capacity_metric"`) no alcance la cortante basal estática normativa en alguna dirección.
+
+---
 
 ### 5.1 Replicar el ensayo piloto (comparación directa con corrida local)
 
@@ -121,7 +152,9 @@ python tests/run_first_trial.py --config config/exp_4x4_2pisos.json --seed 10074
 - `--e2k`: Ruta alternativa a otro archivo `.e2k`.
 - `--n-initial`: Tamaño de la muestra aleatoria inicial común ($\ge 10$).
 - `--budget`: Presupuesto total máximo de evaluaciones en OpenSeesPy ($B$).
-- `--amplifier`: Amplificador normativo del patrón lateral de cargas Pushover.
+- `--direction`: Dirección Pushover (`X`, `Y` o `BOTH`).
+- `--amp-x` / `--amp-y`: Amplificadores normativos independientes para `X` e `Y`.
+- `--amplifier`: Amplificador normativo único (modo unidireccional legacy).
 - `--periodic-random`: Cada cuántas iteraciones activas insertar un punto exploratorio aleatorio.
 - `--grouping`: Agrupación de variables de decisión (`section`, `story_section` o `frame`).
 - `--seed`: Semilla pseudoaleatoria entera.

@@ -3,12 +3,15 @@
 Características principales:
 1. Construye el modelo estructural en OpenSeesPy para el vector x in R^n.
 2. Ejecuta el estado gravitacional inicial y fija las cargas permanentes.
-3. Calcula el patrón de cargas laterales dependiente de x in R^n, normalizado por
-   la masa sísmica del modelo y escalado por el amplificador normativo ingresado
-   por el cliente, respetando los diafragmas rígidos establecidos en ETABS.
-4. Graba los `recorders` nativos de OpenSeesPy en cada uno de los `m` estados
-   para obtener el vector de salida en R^m (desplazamiento de control y reacciones
-   basales) y deriva la curva de capacidad y la ductilidad global mu(x).
+3. Soporta evaluación unidireccional (`"X"` o `"Y"`) o bidireccional (`"BOTH"`),
+   aplicando los amplificadores independientes `amplifier_x` y `amplifier_y`
+   configurados por el usuario a partir de la pre-evaluación del modelo semilla
+   (sin atar el código a una norma sísmica específica).
+4. En modo bidireccional (`"BOTH"`), adopta la ductilidad crítica `min(mu_x, mu_y)`
+   y verifica (cuando `enforce_min_base_shear=True`) que la capacidad resistente
+   en cada dirección cubra la cortante basal estática normativa inducida por `x`,
+   penalizando suavemente los diseños sub-resistentes.
+5. Graba los `recorders` nativos de OpenSeesPy en cada uno de los `m` estados.
 """
 
 from __future__ import annotations
@@ -21,7 +24,7 @@ from typing import Dict, Optional, Sequence
 import numpy as np
 import openseespy.opensees as ops
 
-from ..importer.e2k_parser import E2KModel
+from ..importer.e2k_parser import E2KModel, GRAVITY_M_S2
 from ..importer.section_catalog import SectionCatalog
 from ..importer.opensees_builder import OpenSeesModelBuilder
 from .capacity_curve import BilinearCapacityResult, idealize_capacity_curve
@@ -29,14 +32,29 @@ from .capacity_curve import BilinearCapacityResult, idealize_capacity_curve
 
 @dataclass
 class PushoverConfig:
-    direction: str = "X"
-    normative_amplifier: float = 1.25
-    height_exponent_k: float = 0.0  # 0.0 = normalizado puramente por masa (por defecto)
+    direction: str = "X"                      # "X", "Y" o "BOTH"
+    normative_amplifier: float = 1.25         # Escalado legacy / unidireccional por defecto
+    amplifier_x: Optional[float] = None       # Amplificador normativo dirección X
+    amplifier_y: Optional[float] = None       # Amplificador normativo dirección Y
+    demand_reference: str = "legacy_unit_n"   # "weight" | "modal_1g" | "legacy_unit_n"
+    enforce_min_base_shear: bool = False      # Exigir V_cap >= V_norma(x) en cada dirección evaluada
+    shear_capacity_metric: str = "v_y"        # "v_y" (fluencia bilineal) o "v_max" (resistencia máxima)
+    modal_unit_shear_ratio_x: float = 1.0     # V_modal_1g_X(x0) / P(x0) cuando demand_reference == "modal_1g"
+    modal_unit_shear_ratio_y: float = 1.0     # V_modal_1g_Y(x0) / P(x0) cuando demand_reference == "modal_1g"
+    height_exponent_k: float = 0.0            # 0.0 = normalizado puramente por masa (por defecto)
     target_drift_ratio: float = 0.065
     num_steps_m: int = 80
     pdelta: bool = True
     keep_recorder_files: bool = False
     recorder_output_dir: Optional[str] = None
+
+    @property
+    def eff_amplifier_x(self) -> float:
+        return float(self.amplifier_x) if self.amplifier_x is not None else float(self.normative_amplifier)
+
+    @property
+    def eff_amplifier_y(self) -> float:
+        return float(self.amplifier_y) if self.amplifier_y is not None else float(self.normative_amplifier)
 
 
 @dataclass
@@ -47,13 +65,25 @@ class PushoverResult:
     ductility_mu: float
     f1_mass_ton: float
     f2_neg_ductility: float
-    states_disp_m: np.ndarray       # Vector en R^m (desplazamientos de techo grabados)
-    states_base_shear_kn: np.ndarray  # Vector en R^m (cortante basal grabado)
+    states_disp_m: np.ndarray         # Vector en R^m (desplazamientos de techo dirección gobernante)
+    states_base_shear_kn: np.ndarray  # Vector en R^m (cortante basal dirección gobernante)
     lateral_load_pattern_n: Dict[int, float]
     bilinear: BilinearCapacityResult
     converged_steps: int
     total_steps_m: int
     elapsed_sec: float
+    converged_numerically: bool = True
+    meets_normative_shear: bool = True
+    shear_capacity_ratio_min: float = 1.0
+    governing_direction: str = "X"
+    ductility_mu_x: float = 0.0
+    ductility_mu_y: float = 0.0
+    v_y_x_kn: float = 0.0
+    v_max_x_kn: float = 0.0
+    v_y_y_kn: float = 0.0
+    v_max_y_kn: float = 0.0
+    demand_shear_x_kn: float = 0.0
+    demand_shear_y_kn: float = 0.0
 
 
 class PushoverRunner:
@@ -76,18 +106,41 @@ class PushoverRunner:
             n_integration_pts=5,
         )
 
-    def evaluate(
+    def _compute_demand_shear_n(
         self,
-        x: Sequence[float] | np.ndarray,
+        total_mass_kg: float,
+        amp_val: float,
+        modal_ratio: float,
+    ) -> float:
+        ref_mode = self.config.demand_reference.lower().strip()
+        weight_n = total_mass_kg * GRAVITY_M_S2
+        if ref_mode == "weight":
+            return amp_val * weight_n
+        if ref_mode == "modal_1g":
+            return amp_val * modal_ratio * weight_n
+        return amp_val
+
+    def _capacity_value_kn(self, bil: BilinearCapacityResult) -> float:
+        if self.config.shear_capacity_metric.lower().strip() == "v_max":
+            return bil.v_max_kn
+        return bil.v_y_kn
+
+    def _evaluate_single_dir(
+        self,
+        x_int: np.ndarray,
+        dir_code: str,
+        amp_val: float,
+        modal_ratio: float,
         eval_id: Optional[str] = None,
-    ) -> PushoverResult:
+        add_dir_suffix: bool = False,
+    ) -> tuple[PushoverResult, float]:
         t0 = time.perf_counter()
-        x_int = self.catalog.sanitize_vector(x)
         info = self.builder.build(x_int)
 
-        # Masa sísmica leída directamente de OpenSeesPy
         total_mass_kg = sum(float(ops.nodeMass(t, 1)) for t in ops.getNodeTags())
         mass_ton = total_mass_kg / 1000.0
+        demand_shear_n = self._compute_demand_shear_n(total_mass_kg, amp_val, modal_ratio)
+        demand_shear_kn = demand_shear_n / 1000.0
 
         # 1. Análisis Gravitacional Estático
         ops.timeSeries("Linear", 1)
@@ -114,11 +167,12 @@ class PushoverRunner:
             ops.algorithm("ModifiedNewton")
             grav_ok = ops.analyze(5)
 
+        m_steps = max(10, int(self.config.num_steps_m))
         if grav_ok != 0:
             ops.wipe()
             elapsed = time.perf_counter() - t0
             empty_vec = np.zeros(0, dtype=float)
-            return PushoverResult(
+            res_fail = PushoverResult(
                 is_valid=False,
                 status="gravity_non_convergence",
                 mass_ton=mass_ton,
@@ -130,20 +184,22 @@ class PushoverRunner:
                 lateral_load_pattern_n={},
                 bilinear=idealize_capacity_curve(empty_vec, empty_vec),
                 converged_steps=0,
-                total_steps_m=self.config.num_steps_m,
+                total_steps_m=m_steps,
                 elapsed_sec=elapsed,
+                converged_numerically=False,
+                meets_normative_shear=False,
+                shear_capacity_ratio_min=0.0,
+                governing_direction=dir_code,
             )
+            return res_fail, demand_shear_kn
 
         ops.loadConst("-time", 0.0)
-        push_dof = 1 if self.config.direction.upper() == "X" else 2
+        push_dof = 1 if dir_code == "X" else 2
         disp_after_grav = float(ops.nodeDisp(info.roof_control_node, push_dof))
 
-        # 2. Vector de cargas laterales dependiente de x in R^n:
-        # Normalizado por masa sísmica * amplificador normativo ingresado por el cliente,
-        # aplicado sobre los maestros de diafragmas rígidos (o nodos libres si no tienen diafragma).
+        # 2. Vector de cargas laterales dependiente de x in R^n
         base_elev = self.model.base_story.elev_m
         k_exp = self.config.height_exponent_k
-        amp = self.config.normative_amplifier
 
         raw_weights: Dict[int, float] = {}
         for st in self.model.stories_bottom_up:
@@ -157,7 +213,6 @@ class PushoverRunner:
                 if m_story > 0.0:
                     m_tag = info.story_master_nodes[st.name]
                     raw_weights[m_tag] = raw_weights.get(m_tag, 0.0) + m_story * h_factor
-                # Nodos libres en ese piso que NO pertenezcan al diafragma rígido
                 for ntag, nd in self.model.nodes.items():
                     if nd.story_name == st.name and nd.diaphragm is None:
                         mn = info.nodal_masses_kg.get(ntag, 0.0)
@@ -176,24 +231,24 @@ class PushoverRunner:
         ops.pattern("Plain", 2, 2)
 
         for ntag, w_val in raw_weights.items():
-            # Vector normalizado por masa fuera del amplificador normativo
-            p_lat = amp * (w_val / max(sum_weights, 1.0e-12))
+            p_lat = demand_shear_n * (w_val / max(sum_weights, 1.0e-12))
             lateral_pattern[ntag] = p_lat
             if push_dof == 1:
                 ops.load(ntag, p_lat, 0.0, 0.0, 0.0, 0.0, 0.0)
             else:
                 ops.load(ntag, 0.0, p_lat, 0.0, 0.0, 0.0, 0.0)
 
-        # 3. Configurar Recorders de OpenSeesPy para grabar los m estados de salida
+        # 3. Configurar Recorders de OpenSeesPy
         temp_ctx = None
         if self.config.keep_recorder_files and self.config.recorder_output_dir:
             rec_dir = Path(self.config.recorder_output_dir)
             rec_dir.mkdir(parents=True, exist_ok=True)
-            tag_suffix = eval_id or f"eval_{int(time.time() * 1000)}"
+            base_tag = eval_id or f"eval_{int(time.time() * 1000)}"
+            tag_suffix = f"{base_tag}_{dir_code}" if add_dir_suffix else base_tag
         else:
             temp_ctx = tempfile.TemporaryDirectory(prefix="ops_rec_")
             rec_dir = Path(temp_ctx.name)
-            tag_suffix = "run"
+            tag_suffix = f"run_{dir_code}"
 
         disp_rec_path = rec_dir / f"roof_disp_{tag_suffix}.txt"
         react_rec_path = rec_dir / f"base_react_{tag_suffix}.txt"
@@ -220,7 +275,6 @@ class PushoverRunner:
         )
 
         # 4. Ejecutar los m estados incrementales con Control de Desplazamiento
-        m_steps = max(10, int(self.config.num_steps_m))
         target_disp = self.config.target_drift_ratio * self.model.total_height_m
         d_incr = target_disp / m_steps
 
@@ -242,7 +296,6 @@ class PushoverRunner:
                 break
             ops.reactions()
             converged_steps += 1
-            # Si el cortante basal ya cayó por debajo del 50% de su pico, detener sin desperdiciar pasos
             if converged_steps >= 10:
                 curr_vb = -sum(
                     float(ops.nodeReaction(btag, push_dof)) for btag in info.base_node_tags
@@ -250,30 +303,46 @@ class PushoverRunner:
                 if curr_vb < 0.0:
                     break
 
-        # Cerrar recorders para volcar buffers a disco y leer R^m
         ops.remove("recorders")
         ops.wipe()
 
         states_disp, states_vb_kn = self._read_recorders(
             disp_rec_path, react_rec_path, disp_after_grav
         )
-
         if temp_ctx is not None:
             temp_ctx.cleanup()
 
         bilinear = idealize_capacity_curve(states_disp, states_vb_kn)
         elapsed = time.perf_counter() - t0
 
-        is_valid = bool(bilinear.is_valid and converged_steps >= max(8, m_steps // 5))
-        mu_val = bilinear.ductility_mu if is_valid else 0.0
+        conv_num = bool(bilinear.is_valid and converged_steps >= max(8, m_steps // 5))
+        mu_val = bilinear.ductility_mu if conv_num else 0.0
 
-        return PushoverResult(
+        cap_kn = self._capacity_value_kn(bilinear) if conv_num else 0.0
+        ratio_shear = (cap_kn / max(demand_shear_kn, 1.0e-9)) if demand_shear_kn > 0.0 else 1.0
+
+        meets_shear = True
+        if self.config.enforce_min_base_shear and ratio_shear < 1.0:
+            meets_shear = False
+
+        is_valid = bool(conv_num and meets_shear)
+        if not conv_num:
+            status = f"incomplete_{bilinear.status}"
+            f2_val = 0.0
+        elif not meets_shear:
+            status = "insufficient_base_shear"
+            f2_val = 0.25 + 5.0 * (1.0 - max(0.0, ratio_shear))
+        else:
+            status = bilinear.status
+            f2_val = -mu_val
+
+        res = PushoverResult(
             is_valid=is_valid,
-            status=bilinear.status if is_valid else f"incomplete_{bilinear.status}",
+            status=status,
             mass_ton=mass_ton,
             ductility_mu=mu_val,
             f1_mass_ton=mass_ton,
-            f2_neg_ductility=-mu_val if is_valid else 0.0,
+            f2_neg_ductility=f2_val,
             states_disp_m=states_disp,
             states_base_shear_kn=states_vb_kn,
             lateral_load_pattern_n=lateral_pattern,
@@ -281,6 +350,128 @@ class PushoverRunner:
             converged_steps=converged_steps,
             total_steps_m=m_steps,
             elapsed_sec=elapsed,
+            converged_numerically=conv_num,
+            meets_normative_shear=meets_shear,
+            shear_capacity_ratio_min=ratio_shear,
+            governing_direction=dir_code,
+            ductility_mu_x=mu_val if dir_code == "X" else 0.0,
+            ductility_mu_y=mu_val if dir_code == "Y" else 0.0,
+            v_y_x_kn=bilinear.v_y_kn if dir_code == "X" else 0.0,
+            v_max_x_kn=bilinear.v_max_kn if dir_code == "X" else 0.0,
+            v_y_y_kn=bilinear.v_y_kn if dir_code == "Y" else 0.0,
+            v_max_y_kn=bilinear.v_max_kn if dir_code == "Y" else 0.0,
+            demand_shear_x_kn=demand_shear_kn if dir_code == "X" else 0.0,
+            demand_shear_y_kn=demand_shear_kn if dir_code == "Y" else 0.0,
+        )
+        return res, demand_shear_kn
+
+    def evaluate(
+        self,
+        x: Sequence[float] | np.ndarray,
+        eval_id: Optional[str] = None,
+    ) -> PushoverResult:
+        x_int = self.catalog.sanitize_vector(x)
+        dir_mode = self.config.direction.upper().strip()
+
+        if dir_mode == "X":
+            res_x, _ = self._evaluate_single_dir(
+                x_int,
+                "X",
+                self.config.eff_amplifier_x,
+                self.config.modal_unit_shear_ratio_x,
+                eval_id=eval_id,
+                add_dir_suffix=False,
+            )
+            return res_x
+
+        if dir_mode == "Y":
+            res_y, _ = self._evaluate_single_dir(
+                x_int,
+                "Y",
+                self.config.eff_amplifier_y,
+                self.config.modal_unit_shear_ratio_y,
+                eval_id=eval_id,
+                add_dir_suffix=False,
+            )
+            return res_y
+
+        # Modo bidireccional ("BOTH"): evalúa X e Y con sus respectivos amplificadores,
+        # adopta min(mu_x, mu_y) y verifica resistencia basal normativa en ambas direcciones.
+        res_x, dem_x_kn = self._evaluate_single_dir(
+            x_int,
+            "X",
+            self.config.eff_amplifier_x,
+            self.config.modal_unit_shear_ratio_x,
+            eval_id=eval_id,
+            add_dir_suffix=True,
+        )
+        res_y, dem_y_kn = self._evaluate_single_dir(
+            x_int,
+            "Y",
+            self.config.eff_amplifier_y,
+            self.config.modal_unit_shear_ratio_y,
+            eval_id=eval_id,
+            add_dir_suffix=True,
+        )
+
+        total_elapsed = res_x.elapsed_sec + res_y.elapsed_sec
+        conv_both = bool(res_x.converged_numerically and res_y.converged_numerically)
+        ratio_min = min(res_x.shear_capacity_ratio_min, res_y.shear_capacity_ratio_min)
+
+        if conv_both:
+            if res_x.ductility_mu <= res_y.ductility_mu:
+                gov_dir = "X"
+                gov_res = res_x
+            else:
+                gov_dir = "Y"
+                gov_res = res_y
+            mu_crit = min(res_x.ductility_mu, res_y.ductility_mu)
+        else:
+            gov_dir = "X" if not res_x.converged_numerically else "Y"
+            gov_res = res_x if gov_dir == "X" else res_y
+            mu_crit = 0.0
+
+        meets_both = True
+        if self.config.enforce_min_base_shear and ratio_min < 1.0:
+            meets_both = False
+
+        is_valid = bool(conv_both and meets_both)
+        if not conv_both:
+            status = f"incomplete_{gov_dir}_{gov_res.status}"
+            f2_val = 0.0
+        elif not meets_both:
+            status = "insufficient_base_shear"
+            f2_val = 0.25 + 5.0 * (1.0 - max(0.0, ratio_min))
+        else:
+            status = "ok"
+            f2_val = -mu_crit
+
+        return PushoverResult(
+            is_valid=is_valid,
+            status=status,
+            mass_ton=res_x.mass_ton,
+            ductility_mu=mu_crit,
+            f1_mass_ton=res_x.mass_ton,
+            f2_neg_ductility=f2_val,
+            states_disp_m=gov_res.states_disp_m,
+            states_base_shear_kn=gov_res.states_base_shear_kn,
+            lateral_load_pattern_n=gov_res.lateral_load_pattern_n,
+            bilinear=gov_res.bilinear,
+            converged_steps=min(res_x.converged_steps, res_y.converged_steps),
+            total_steps_m=res_x.total_steps_m,
+            elapsed_sec=total_elapsed,
+            converged_numerically=conv_both,
+            meets_normative_shear=meets_both,
+            shear_capacity_ratio_min=ratio_min,
+            governing_direction=gov_dir,
+            ductility_mu_x=res_x.ductility_mu,
+            ductility_mu_y=res_y.ductility_mu,
+            v_y_x_kn=res_x.bilinear.v_y_kn,
+            v_max_x_kn=res_x.bilinear.v_max_kn,
+            v_y_y_kn=res_y.bilinear.v_y_kn,
+            v_max_y_kn=res_y.bilinear.v_max_kn,
+            demand_shear_x_kn=dem_x_kn,
+            demand_shear_y_kn=dem_y_kn,
         )
 
     @staticmethod
@@ -300,7 +491,6 @@ class PushoverRunner:
                 ops.integrator("DisplacementControl", control_node, push_dof, d_incr)
                 return 0
 
-        # Subdivisión temporal en 4 sub-incrementos
         sub_d = d_incr / 4.0
         ops.test("NormDispIncr", 5.0e-5, 80)
         ops.algorithm("KrylovNewton")
@@ -331,7 +521,6 @@ class PushoverRunner:
             return np.zeros(0, dtype=float), np.zeros(0, dtype=float)
 
         disp_vec = np.asarray(disp_raw, dtype=float).ravel() - disp_offset
-        # Cortante basal V_b (en kN) = - suma de reacciones horizontales en la base (en N) / 1000
         n_rows = min(disp_vec.size, react_raw.shape[0])
         disp_vec = disp_vec[:n_rows]
         vb_kn = -np.sum(react_raw[:n_rows, :], axis=1) / 1000.0

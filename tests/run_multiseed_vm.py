@@ -49,6 +49,25 @@ def main() -> None:
         help="Sobrescribir opcionalmente el presupuesto máximo de evaluaciones B.",
     )
     parser.add_argument(
+        "--direction",
+        type=str,
+        default=None,
+        choices=["X", "Y", "BOTH"],
+        help="Sobrescribir dirección Pushover ('X', 'Y' o 'BOTH').",
+    )
+    parser.add_argument(
+        "--amp-x",
+        type=float,
+        default=None,
+        help="Sobrescribir amplificador normativo en X (amplifier_x).",
+    )
+    parser.add_argument(
+        "--amp-y",
+        type=float,
+        default=None,
+        help="Sobrescribir amplificador normativo en Y (amplifier_y).",
+    )
+    parser.add_argument(
         "--resume",
         action="store_true",
         help="Omitir semillas que ya cuenten con experiment_summary.json terminado.",
@@ -62,6 +81,12 @@ def main() -> None:
     base_cfg: Dict[str, Any] = json.loads(cfg_path.read_text(encoding="utf-8"))
     if args.budget is not None:
         base_cfg["budget"]["max_evaluations"] = args.budget
+    if args.direction is not None:
+        base_cfg["pushover"]["direction"] = args.direction
+    if args.amp_x is not None:
+        base_cfg["pushover"]["amplifier_x"] = args.amp_x
+    if args.amp_y is not None:
+        base_cfg["pushover"]["amplifier_y"] = args.amp_y
 
     opt_seeds: List[int] = base_cfg.get(
         "recommended_optimal_seeds_10", [base_cfg.get("random_seed", 10074)]

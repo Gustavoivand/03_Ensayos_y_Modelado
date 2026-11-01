@@ -27,6 +27,7 @@ import numpy as np
 
 from ..evaluator.capacity_curve import BilinearCapacityResult
 from ..evaluator.mass_evaluator import MassEvaluator
+from ..evaluator.pre_evaluator import ModelPreEvaluator
 from ..evaluator.pushover_runner import PushoverConfig, PushoverResult, PushoverRunner
 from ..importer.e2k_parser import parse_e2k_file
 from ..importer.opensees_builder import OpenSeesModelBuilder
@@ -57,6 +58,15 @@ class EvaluationRecord:
     converged_steps: int
     opensees_time_sec: float
     overhead_time_sec: float
+    governing_direction: str = "X"
+    ductility_mu_x: float = 0.0
+    ductility_mu_y: float = 0.0
+    v_y_x_kn: float = 0.0
+    v_y_y_kn: float = 0.0
+    demand_shear_x_kn: float = 0.0
+    demand_shear_y_kn: float = 0.0
+    shear_capacity_ratio_min: float = 1.0
+    meets_normative_shear: bool = True
 
 
 @dataclass
@@ -149,13 +159,53 @@ class BenchmarkRunner:
             )
 
         push_cfg_raw = config.get("pushover", {})
+        amp_x_raw = push_cfg_raw.get("amplifier_x")
+        amp_y_raw = push_cfg_raw.get("amplifier_y")
+        amp_x = float(amp_x_raw) if amp_x_raw is not None else None
+        amp_y = float(amp_y_raw) if amp_y_raw is not None else None
+        default_ref = (
+            "weight" if (amp_x is not None or amp_y is not None) else "legacy_unit_n"
+        )
+        demand_ref = str(push_cfg_raw.get("demand_reference", default_ref))
+        height_k = float(push_cfg_raw.get("height_exponent_k", 0.0))
+        target_drift = float(push_cfg_raw.get("target_drift_ratio", 0.065))
+        num_steps = int(push_cfg_raw.get("num_steps_m", 80))
+        pdelta_flag = bool(push_cfg_raw.get("pdelta", True))
+
+        modal_rat_x = 1.0
+        modal_rat_y = 1.0
+        if demand_ref.lower().strip() == "modal_1g":
+            pre_ev = ModelPreEvaluator(
+                model=self.model,
+                catalog=self.catalog,
+                height_exponent_k=height_k,
+                target_drift_ratio=target_drift,
+                num_steps_m=num_steps,
+                pdelta=pdelta_flag,
+            )
+            _, _, modes_init = pre_ev.compute_modal_properties(
+                self.catalog.get_initial_vector()
+            )
+            if modes_init:
+                modal_rat_x = max(m.ux_mass_ratio for m in modes_init)
+                modal_rat_y = max(m.uy_mass_ratio for m in modes_init)
+
         self.push_config = PushoverConfig(
-            direction=push_cfg_raw.get("direction", "X"),
+            direction=str(push_cfg_raw.get("direction", "X")),
             normative_amplifier=float(push_cfg_raw.get("normative_amplifier", 1.25)),
-            height_exponent_k=float(push_cfg_raw.get("height_exponent_k", 0.0)),
-            target_drift_ratio=float(push_cfg_raw.get("target_drift_ratio", 0.065)),
-            num_steps_m=int(push_cfg_raw.get("num_steps_m", 80)),
-            pdelta=bool(push_cfg_raw.get("pdelta", True)),
+            amplifier_x=amp_x,
+            amplifier_y=amp_y,
+            demand_reference=demand_ref,
+            enforce_min_base_shear=bool(
+                push_cfg_raw.get("enforce_min_base_shear", False)
+            ),
+            shear_capacity_metric=str(push_cfg_raw.get("shear_capacity_metric", "v_y")),
+            modal_unit_shear_ratio_x=modal_rat_x,
+            modal_unit_shear_ratio_y=modal_rat_y,
+            height_exponent_k=height_k,
+            target_drift_ratio=target_drift,
+            num_steps_m=num_steps,
+            pdelta=pdelta_flag,
         )
 
         self.push_runner = PushoverRunner(self.model, self.catalog, self.push_config)
@@ -195,6 +245,15 @@ class BenchmarkRunner:
             converged_steps=res.converged_steps,
             opensees_time_sec=res.elapsed_sec,
             overhead_time_sec=overhead_sec,
+            governing_direction=res.governing_direction,
+            ductility_mu_x=res.ductility_mu_x,
+            ductility_mu_y=res.ductility_mu_y,
+            v_y_x_kn=res.v_y_x_kn,
+            v_y_y_kn=res.v_y_y_kn,
+            demand_shear_x_kn=res.demand_shear_x_kn,
+            demand_shear_y_kn=res.demand_shear_y_kn,
+            shear_capacity_ratio_min=res.shear_capacity_ratio_min,
+            meets_normative_shear=res.meets_normative_shear,
         )
 
     def run(self, output_subdir: Optional[str] = None) -> ExperimentSummary:
@@ -214,6 +273,11 @@ class BenchmarkRunner:
         print(
             f"Muestra inicial común n_0={self.n_initial} | Presupuesto total B={self.max_evals}"
         )
+        print(
+            f"Pushover: dir={self.push_config.direction} | "
+            f"amp_X={self.push_config.eff_amplifier_x:.4f}, amp_Y={self.push_config.eff_amplifier_y:.4f} | "
+            f"ref={self.push_config.demand_reference} | enforce_Vmin={self.push_config.enforce_min_base_shear}"
+        )
 
         # 1. Generar y evaluar la muestra inicial común S_0 (exactamente igual para los 3 métodos)
         X_init = self.catalog.sample_random(self.n_initial, master_rng)
@@ -223,7 +287,8 @@ class BenchmarkRunner:
             init_results.append(r)
             print(
                 f"  [Init {idx+1:02d}/{self.n_initial:02d}] x={list(X_init[idx])} -> "
-                f"M={r.mass_ton:.2f}t, mu={r.ductility_mu:.3f} ({r.status}, {r.elapsed_sec:.2f}s)"
+                f"M={r.mass_ton:.2f}t, mu={r.ductility_mu:.3f}, "
+                f"Vcap/Vreq={r.shear_capacity_ratio_min:.2f} ({r.status}, {r.elapsed_sec:.2f}s)"
             )
 
         # Semillas independientes emparejadas para las decisiones internas de cada método
@@ -330,9 +395,13 @@ class BenchmarkRunner:
                 and (step % self.periodic_random_interval == 0)
             )
 
-            valid_recs = [r for r in records if r.is_valid]
+            trainable_recs = [
+                r
+                for r in records
+                if r.is_valid or r.status == "insufficient_base_shear"
+            ]
 
-            if is_periodic_rand or len(valid_recs) < 4:
+            if is_periodic_rand or len(trainable_recs) < 4:
                 t_g0 = time.perf_counter()
                 x_next = self.catalog.sample_random(1, rng, exclude_keys=evaluated_keys)[0]
                 t_geom_step = time.perf_counter() - t_g0
@@ -370,14 +439,16 @@ class BenchmarkRunner:
                 )
                 print(
                     f"  [M1 {eval_idx:02d}/{self.max_evals:02d} | {src_tag}] "
-                    f"x={list(x_next)} -> M={res.mass_ton:.2f}t, mu={res.ductility_mu:.3f}"
+                    f"x={list(x_next)} -> M={res.mass_ton:.2f}t, mu={res.ductility_mu:.3f} ({res.status})"
                 )
                 continue
 
-            # a) Entrenar Random Forest con el 70% de las pruebas ejecutadas válidas
+            # a) Entrenar Random Forest con el 70% de las pruebas convergidas (incluyendo gradiente de penalización basal)
             t_rf0 = time.perf_counter()
-            X_valid = np.array([r.x_vector for r in valid_recs], dtype=float)
-            y_valid = np.array([r.f2_neg_ductility for r in valid_recs], dtype=float)
+            X_train_pool = np.array([r.x_vector for r in trainable_recs], dtype=float)
+            y_train_pool = np.array(
+                [r.f2_neg_ductility for r in trainable_recs], dtype=float
+            )
 
             rf = RandomForestRegressorScratch(
                 n_estimators=int(surr_cfg.get("n_estimators", 60)),
@@ -386,20 +457,25 @@ class BenchmarkRunner:
                 min_samples_leaf=int(surr_cfg.get("min_samples_leaf", 1)),
                 train_fraction=float(surr_cfg.get("train_fraction", 0.70)),
             )
-            fit_metrics = rf.fit_with_validation_split(X_valid, y_valid, rng)
+            fit_metrics = rf.fit_with_validation_split(X_train_pool, y_train_pool, rng)
             t_rf_step = time.perf_counter() - t_rf0
             t_rf_total += t_rf_step
 
-            # Función objetivo aproximada (Función sencilla exacta + Surrogate RF)
+            # Función objetivo aproximada con dominancia por factibilidad (Deb, 2002)
             def eval_surrogate_biobj(X_cand: np.ndarray) -> np.ndarray:
-                f1_mass = self.mass_evaluator.evaluate_batch_ton(X_cand)
-                f2_hat = rf.predict(X_cand)
+                f1_mass = self.mass_evaluator.evaluate_batch_ton(X_cand).copy()
+                f2_hat = rf.predict(X_cand).copy()
+                infeas = f2_hat > 0.0
+                if np.any(infeas):
+                    pen = 1.0e4 + 1.0e3 * f2_hat[infeas]
+                    f1_mass[infeas] += pen
+                    f2_hat[infeas] += pen
                 return np.column_stack([f1_mass, f2_hat])
 
             # b) Optimización biobjetivo NSGA-II sobre el surrogate
             t_ns0 = time.perf_counter()
             nsga_res = nsga_opt.optimize_batch_function(
-                eval_surrogate_biobj, rng, initial_X=X_valid.astype(int)
+                eval_surrogate_biobj, rng, initial_X=X_train_pool.astype(int)
             )
             t_ns_step = time.perf_counter() - t_ns0
             t_nsga_total += t_ns_step
@@ -422,6 +498,8 @@ class BenchmarkRunner:
             t_geom_total += t_gm_step
 
             x_next = geom_res.selected_x
+            pred_f1_phys = self.mass_evaluator.evaluate_fast_ton(x_next)
+            pred_f2_raw = float(rf.predict(x_next.reshape(1, -1))[0])
             overhead = t_rf_step + t_ns_step + t_gm_step
 
             # d) Evaluar en OpenSeesPy para corregir al surrogate en la siguiente iteración
@@ -451,8 +529,8 @@ class BenchmarkRunner:
                     surrogate_train_rmse=fit_metrics.train_rmse,
                     surrogate_val_rmse=fit_metrics.val_rmse,
                     surrogate_val_r2=fit_metrics.val_r2,
-                    predicted_f1_mass=float(geom_res.selected_pred_y_raw[0]),
-                    predicted_f2_neg_mu=float(geom_res.selected_pred_y_raw[1]),
+                    predicted_f1_mass=pred_f1_phys,
+                    predicted_f2_neg_mu=pred_f2_raw,
                     true_f1_mass=res.f1_mass_ton,
                     true_f2_neg_mu=res.f2_neg_ductility,
                     inverse_dist_norm=geom_res.inverse_distance_norm,
@@ -464,8 +542,8 @@ class BenchmarkRunner:
             print(
                 f"  [M1 {eval_idx:02d}/{self.max_evals:02d} | {geom_res.branch_selected} | "
                 f"d_nc={geom_res.delta_nonconvexity:.4f} | RMSE_val={fit_metrics.val_rmse:.3f}] "
-                f"x={list(x_next)} -> pred_mu={-geom_res.selected_pred_y_raw[1]:.3f}, "
-                f"real_mu={res.ductility_mu:.3f}, M={res.mass_ton:.2f}t"
+                f"x={list(x_next)} -> pred_mu={-pred_f2_raw:.3f}, "
+                f"real_mu={res.ductility_mu:.3f}, M={res.mass_ton:.2f}t ({res.status})"
             )
 
         return MethodRunData(
@@ -529,6 +607,16 @@ class BenchmarkRunner:
             total_wall_sec=t_ops_total + t_search_total,
         )
 
+    @staticmethod
+    def _evolutionary_objectives(r: PushoverResult) -> Tuple[float, float]:
+        """Objetivos con dominancia por factibilidad (Deb, 2002) para NSGA-II directo."""
+        if r.is_valid:
+            return r.f1_mass_ton, r.f2_neg_ductility
+        if r.status == "insufficient_base_shear":
+            pen = 1.0e4 + 1.0e3 * max(0.0, r.f2_neg_ductility)
+            return r.f1_mass_ton + pen, r.f2_neg_ductility + pen
+        return r.f1_mass_ton + 5.0e4, 5.0e4
+
     def _run_direct_nsga2_method(
         self,
         X_init: np.ndarray,
@@ -553,9 +641,7 @@ class BenchmarkRunner:
             )
             evaluated_keys.add(self.catalog.vector_key(X_init[idx]))
             t_ops_total += r.elapsed_sec
-            # Penalizar diseños no convergentes solo para selección evolutiva interna
-            Y_pop[idx, 0] = r.f1_mass_ton
-            Y_pop[idx, 1] = r.f2_neg_ductility if r.is_valid else 10.0
+            Y_pop[idx, 0], Y_pop[idx, 1] = self._evolutionary_objectives(r)
 
         low_b, high_b = self.catalog.bounds_int
         nsga_cfg_raw = self.config.get("nsga2_surrogate", {})
@@ -592,8 +678,7 @@ class BenchmarkRunner:
                 res = self.push_runner.evaluate(x_child, eval_id=f"m3_{budget_used}")
                 t_ops_total += res.elapsed_sec
 
-                Y_off[c_i, 0] = res.f1_mass_ton
-                Y_off[c_i, 1] = res.f2_neg_ductility if res.is_valid else 10.0
+                Y_off[c_i, 0], Y_off[c_i, 1] = self._evolutionary_objectives(res)
 
                 records.append(
                     self._make_record(
@@ -607,7 +692,7 @@ class BenchmarkRunner:
                 )
                 print(
                     f"  [M3 {budget_used:02d}/{self.max_evals:02d} | nsga2_gen_{gen_num}] "
-                    f"x={list(x_child)} -> M={res.mass_ton:.2f}t, mu={res.ductility_mu:.3f}"
+                    f"x={list(x_child)} -> M={res.mass_ton:.2f}t, mu={res.ductility_mu:.3f} ({res.status})"
                 )
 
             t_sel0 = time.perf_counter()
@@ -638,7 +723,11 @@ class BenchmarkRunner:
                     all_valid_X.append(rec.x_vector)
 
         if not all_valid_Y:
-            raise RuntimeError("Ninguno de los 3 métodos produjo evaluaciones válidas.")
+            raise RuntimeError(
+                "Ninguno de los 3 métodos produjo evaluaciones válidas que cumplan convergencia y "
+                "cortante basal mínima. Verifica `amplifier_x` y `amplifier_y` ejecutando "
+                "`python tests/pre_evaluate.py --config <tu_config.json>`."
+            )
 
         Y_global = np.asarray(all_valid_Y, dtype=float)
         X_global = np.asarray(all_valid_X, dtype=int)
@@ -717,10 +806,19 @@ class BenchmarkRunner:
                     "source_tag",
                     "is_valid",
                     "status",
+                    "meets_normative_shear",
+                    "governing_direction",
                     "mass_ton",
                     "ductility_mu",
+                    "ductility_mu_x",
+                    "ductility_mu_y",
                     "f1_mass_ton",
                     "f2_neg_ductility",
+                    "v_y_x_kn",
+                    "v_y_y_kn",
+                    "demand_shear_x_kn",
+                    "demand_shear_y_kn",
+                    "shear_capacity_ratio_min",
                     "v_max_kn",
                     "delta_y_m",
                     "delta_u_m",
@@ -738,10 +836,19 @@ class BenchmarkRunner:
                             rec.source_tag,
                             rec.is_valid,
                             rec.status,
+                            rec.meets_normative_shear,
+                            rec.governing_direction,
                             f"{rec.mass_ton:.4f}",
                             f"{rec.ductility_mu:.4f}",
+                            f"{rec.ductility_mu_x:.4f}",
+                            f"{rec.ductility_mu_y:.4f}",
                             f"{rec.f1_mass_ton:.4f}",
                             f"{rec.f2_neg_ductility:.4f}",
+                            f"{rec.v_y_x_kn:.2f}",
+                            f"{rec.v_y_y_kn:.2f}",
+                            f"{rec.demand_shear_x_kn:.2f}",
+                            f"{rec.demand_shear_y_kn:.2f}",
+                            f"{rec.shear_capacity_ratio_min:.4f}",
                             f"{rec.v_max_kn:.2f}",
                             f"{rec.delta_y_m:.5f}",
                             f"{rec.delta_u_m:.5f}",
