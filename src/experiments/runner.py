@@ -1467,6 +1467,13 @@ def compute_multiseed_common_reference_stats(
 
     return {
         "common_reference": {
+            "defined_by_seeds": [r["seed"] for r in per_seed_common],
+            "defined_by_n_valid_records": int(Y_all.shape[0]),
+            "note": (
+                "La caja de normalización y el frente empírico se reconstruyen con TODAS las semillas "
+                "completadas hasta el momento: el agregado parcial cambia al añadir semillas; "
+                "solo el agregado final (todas las semillas) es comparable entre campañas."
+            ),
             "a_global_raw": a_global.tolist(),
             "b_global_raw": b_global.tolist(),
             "ref_point_norm": ref_norm.tolist(),

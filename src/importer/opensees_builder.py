@@ -229,7 +229,10 @@ class OpenSeesModelBuilder:
             c_mat = self.model.materials[sec.material_name]
             s_tag = steel_tag_map.get(sec.long_rebar_mat, default_steel_tag)
 
-            # Concreto no confinado (recubrimiento): epsc0 calibrado a -2*fc/E para reproducir E exacto en Concrete01
+            # Concreto no confinado (recubrimiento): epsc0 calibrado SIEMPRE a -2*fc/E para reproducir E exacto
+            # en Concrete01 (rigidez inicial = 2*fc/|epsc0|). Se prioriza E sobre STRAINATFC: el parser lee
+            # `eps_c0` del .e2k pero el constructor NO lo usa, porque en Concrete01 ambos parámetros están
+            # vinculados y no pueden preservarse simultáneamente.
             cov_tag = mat_tag_counter
             mat_tag_counter += 1
             fc = c_mat.fc_pa
