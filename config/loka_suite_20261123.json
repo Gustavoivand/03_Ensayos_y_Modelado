@@ -1,0 +1,24 @@
+{
+  "name": "loka_suite_20261123",
+  "description": "BNH/SRN de Loka et al. (2024): n0 = 11d+1 por Halton rotado, B = 100 evaluaciones costosas, 10 repeticiones. f1/g1 baratos y f2/g2 costosos (supuesto: el artículo no lo especifica).",
+  "problems": ["BNH", "SRN"],
+  "swap_objectives": false,
+  "methods": ["random", "mix_A", "mix_C", "mix_C_local", "mix_C_anchor", "CHVEI_C"],
+  "seeds": [1977633108, 252291880, 1861620254, 705686611, 2844248360, 4179277509, 4016514241, 3431524529, 3586883496, 1830165532],
+  "n_initial": null,
+  "budget": 100,
+  "candidate_count": 2048,
+  "rf": {"n_estimators": 60, "max_depth": 10},
+  "gp_lengths": [0.05, 0.1, 0.2, 0.35, 0.55, 0.8, 1.2, 2.0, 4.0],
+  "mix_c_local_weights": [0.625, 0.375],
+  "mix_c_anchor": {
+    "weights": [0.625, 0.375],
+    "initial_fraction": 0.25,
+    "max_fraction": 0.5,
+    "expand": 2.0,
+    "contract": 0.5,
+    "contract_below": 0.25,
+    "min_eligible": 3
+  },
+  "reference_grid_per_axis": 2000
+}

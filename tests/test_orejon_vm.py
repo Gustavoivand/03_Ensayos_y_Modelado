@@ -33,7 +33,7 @@ class TestOrejonVM(unittest.TestCase):
             reference_bounds=dict(f1_min=500,f1_max=1000,f2_min=-30,f2_max=-1))
         self.counter={'completed':0,'attempts':0,'stop_after':None}
 
-    def run_fake(self,folder,resume=False):
+    def run_fake(self,folder,resume=False,full=False):
         store=CheckpointStore(folder,{'fixture':'deterministic-v1'},resume)
         problem=PersistentOrejonProblem('A',self.building,self.profile,store=store)
         # Predictor sintético sólo para probar persistencia; no es evidencia estructural.
@@ -58,13 +58,51 @@ class TestOrejonVM(unittest.TestCase):
         with patch.object(OrejonProblem,'make_runner',make_current):
             runner=PersistentBenchmarkRunner(self.cfg,ROOT,problem=problem,store=store,
                 initial_pool=problem.catalog.sample_random(200,np.random.default_rng(123)))
-        # No exportar figuras en esta prueba de trayectoria: ejercita los tres métodos reales.
+        if full:
+            summary=runner.run(output_subdir=str(folder/'export'),allow_overwrite=resume)
+            return runner,store,list(summary.methods.values())
+        # No exportar figuras en esta prueba de trayectoria.
         initial=runner._initial_designs(np.random.default_rng(123))
         initial_results=[runner._evaluate_and_store(x,f'init_{i}') for i,x in enumerate(initial,1)]
-        methods=[runner._run_active_geometry_method(initial,initial_results,np.random.default_rng(224)),
-                 runner._run_pure_random_method(initial,initial_results,np.random.default_rng(325)),
-                 runner._run_direct_nsga2_method(initial,initial_results,np.random.default_rng(426))]
+        methods=list(runner._run_methods(initial,initial_results,123).values())
         return runner,store,methods
+
+    def test_four_selectors_resume_and_export_without_checkpoint_collisions(self):
+        self.cfg['active_policies']=['conditional_geometry','gap_only','knee_only','random_front']
+        with tempfile.TemporaryDirectory() as tmp:
+            folder=Path(tmp)/'selectors'
+            self.counter['stop_after']=10 # Dentro de gap_only; condicional ya comprometido.
+            with self.assertRaises(KeyboardInterrupt):
+                self.run_fake(folder)
+            self.counter['stop_after']=None
+            runner,store,methods=self.run_fake(folder,True,full=True)
+            self.assertEqual(self.counter['completed'],17) # 5 comunes + 4*3 adicionales.
+            self.assertEqual(store.computed,7)
+            self.assertEqual(len({m.method_name for m in methods}),4)
+            self.assertEqual(len(runner._curves_store),17)
+            for method in methods:
+                self.assertEqual(len(method.records),8)
+                self.assertEqual(len({tuple(r.x_vector) for r in method.records}),8)
+                self.assertEqual([r.x_vector for r in method.records[:5]],
+                                 [r.x_vector for r in methods[0].records[:5]])
+                self.assertEqual(len(method.active_diagnostics),3)
+            # Antes de adquirir el primer dato, mismos RF y frente predicho.
+            self.assertTrue(all(m.active_diagnostics[0].front_size_q==methods[0].active_diagnostics[0].front_size_q
+                                for m in methods))
+            self.assertTrue(all(m.active_diagnostics[0].surrogate_val_rmse==methods[0].active_diagnostics[0].surrogate_val_rmse
+                                for m in methods))
+            before=self.counter['completed']
+            _,again,cached=self.run_fake(folder,True)
+            self.assertEqual(self.counter['completed'],before)
+            self.assertEqual(again.computed,0)
+            for a,b in zip(methods,cached):
+                self.assertEqual([r.x_vector for r in a.records],[r.x_vector for r in b.records])
+                self.assertEqual(a.total_wall_sec,b.total_wall_sec)
+            summary=json.loads((folder/'export/experiment_summary.json').read_text(encoding='utf-8'))
+            self.assertEqual(len(summary['methods']),4)
+            from src.experiments.runner import compute_multiseed_common_reference_stats
+            aggregate=compute_multiseed_common_reference_stats([summary])
+            self.assertEqual(len(aggregate['paired_differences_global_hv']),3)
 
     def test_interruption_replays_without_new_simulations_for_committed_points(self):
         with tempfile.TemporaryDirectory() as tmp:

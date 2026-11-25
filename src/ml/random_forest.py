@@ -237,6 +237,19 @@ class RandomForestRegressorScratch:
         self.last_metrics = metrics
         return metrics
 
+    def fit_all(self, X: np.ndarray, y: np.ndarray, rng: np.random.Generator):
+        """Ajuste con todas las respuestas conocidas; evaluar error prospectivamente."""
+        X = np.asarray(X, dtype=float)
+        y = np.asarray(y, dtype=float).ravel()
+        if X.ndim != 2 or len(X) != len(y) or len(y) < 2:
+            raise ValueError("Se requieren al menos dos pares X/y.")
+        if not np.isfinite(X).all() or not np.isfinite(y).all():
+            raise ValueError("Datos no finitos.")
+        self._fit_forest(X, y, rng)
+        self.last_metrics = None  # No confundir error de ajuste con validación.
+        self.n_training_samples_ = len(y)
+        return self
+
     def _fit_forest(
         self,
         X_train: np.ndarray,

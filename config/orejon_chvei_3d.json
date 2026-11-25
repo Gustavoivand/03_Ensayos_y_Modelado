@@ -1,0 +1,12 @@
+{
+  "name": "orejon_chvei_3d",
+  "physical_profile": "config/orejon_vm_20261101/B50.json",
+  "buildings": ["A", "B", "C", "D"],
+  "n_initial": 10,
+  "budget": 100,
+  "seeds": [956222175, 4207264831, 146922193, 4122500680, 101587375, 1971946659, 3197925340, 2298964263, 3977178607, 910051236],
+  "candidate_count": 8192,
+  "rf": {"n_estimators": 60, "max_depth": 10},
+  "gp_lengths": [0.05, 0.1, 0.2, 0.35, 0.55, 0.8, 1.2, 2.0, 4.0],
+  "reference": [1.1, 0.0]
+}

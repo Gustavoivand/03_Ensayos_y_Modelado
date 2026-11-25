@@ -120,6 +120,8 @@ def compute_problem_fingerprint(config: Dict[str, Any], base_dir: Path) -> Dict[
         "geometry": config.get("geometry", {}),
         "problem": config.get("problem", {}),
     }
+    if "active_policies" in config:
+        canonical_payload["active_policies"] = config["active_policies"]
     raw_bytes = json.dumps(canonical_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     prob_sha = hashlib.sha256(raw_bytes).hexdigest()
     return {
@@ -504,19 +506,7 @@ class BenchmarkRunner:
                 f"Vcap/Vreq={r.shear_capacity_ratio_min:.2f} ({r.status}, {r.elapsed_sec:.2f}s)"
             )
 
-        rng_m1 = np.random.default_rng(seed + 101)
-        rng_m2 = np.random.default_rng(seed + 202)
-        rng_m3 = np.random.default_rng(seed + 303)
-
-        m1_data = self._run_active_geometry_method(X_init, init_results, rng_m1)
-        m2_data = self._run_pure_random_method(X_init, init_results, rng_m2)
-        m3_data = self._run_direct_nsga2_method(X_init, init_results, rng_m3)
-
-        methods_map = {
-            "Active_Pareto_Geometry": m1_data,
-            "Pure_Random_Search": m2_data,
-            "Direct_NSGA2": m3_data,
-        }
+        methods_map = self._run_methods(X_init, init_results, seed)
 
         common_a, common_b, ref_norm, ref_raw = self._compute_comparative_metrics(
             methods_map
@@ -573,13 +563,46 @@ class BenchmarkRunner:
         self._export_artifacts_and_plots(summary, out_dir)
         return summary
 
+    def _run_methods(self, X_init, init_results, seed):
+        policies = self.config.get("active_policies")
+        if policies is None:
+            return {
+                "Active_Pareto_Geometry": self._run_active_geometry_method(X_init, init_results, np.random.default_rng(seed + 101)),
+                "Pure_Random_Search": self._run_pure_random_method(X_init, init_results, np.random.default_rng(seed + 202)),
+                "Direct_NSGA2": self._run_direct_nsga2_method(X_init, init_results, np.random.default_rng(seed + 303)),
+            }
+        available = {
+            "conditional_geometry": "Active_Pareto_Geometry",
+            "gap_only": "Active_Gap_Only",
+            "knee_only": "Active_Knee_Only",
+            "random_front": "Active_Random_Front",
+        }
+        if not policies or len(set(policies)) != len(policies) or any(p not in available for p in policies):
+            raise ValueError("active_policies debe contener políticas válidas distintas.")
+        methods = {}
+        try:
+            for policy in policies:
+                self._active_method_name = available[policy]
+                self._active_policy = policy
+                # Flujo de selección separado: elegir un objetivo aleatorio no
+                # consume sorteos destinados a entrenar RF o a la búsqueda inversa.
+                self._target_rng = np.random.default_rng(seed + 404)
+                methods[self._active_method_name] = self._run_active_geometry_method(
+                    X_init, init_results, np.random.default_rng(seed + 101))
+        finally:
+            for attr in ("_active_method_name", "_active_policy", "_target_rng"):
+                if hasattr(self, attr):
+                    delattr(self, attr)
+        return methods
+
     def _run_active_geometry_method(
         self,
         X_init: np.ndarray,
         init_results: List[PushoverResult],
         rng: np.random.Generator,
     ) -> MethodRunData:
-        method_name = "Active_Pareto_Geometry"
+        method_name = getattr(self, "_active_method_name", "Active_Pareto_Geometry")
+        eval_prefix = "m1" if method_name == "Active_Pareto_Geometry" else method_name
         print(f"\n--- Ejecutando Método 1: {method_name} ---")
         records: List[EvaluationRecord] = []
         diagnostics: List[ActiveStepDiagnostic] = []
@@ -601,7 +624,7 @@ class BenchmarkRunner:
         surr_cfg = self.config.get("surrogate", {})
         nsga_cfg_raw = self.config.get("nsga2_surrogate", {})
         geom_cfg = self.config.get("geometry", {})
-        geom_policy = str(geom_cfg.get("policy", "conditional_geometry"))
+        geom_policy = getattr(self, "_active_policy", str(geom_cfg.get("policy", "conditional_geometry")))
 
         low_b, high_b = self.catalog.bounds_int
         nsga_opt = NSGA2Optimizer(
@@ -636,7 +659,7 @@ class BenchmarkRunner:
                 t_geom_step = time.perf_counter() - t_g0
                 t_geom_total += t_geom_step
 
-                res = self._evaluate_and_store(x_next, eval_id=f"m1_{eval_idx}")
+                res = self._evaluate_and_store(x_next, eval_id=f"{eval_prefix}_{eval_idx}")
                 t_ops_total += res.elapsed_sec
                 evaluated_keys.add(self.catalog.vector_key(x_next))
 
@@ -745,6 +768,7 @@ class BenchmarkRunner:
                 policy=geom_policy,
                 cv_archive=nsga_res.cv_archive,
                 eval_cv_batch_fn=eval_cv_fn,
+                target_rng=getattr(self, "_target_rng", None),
             )
             t_gm_step = time.perf_counter() - t_gm0
             t_geom_total += t_gm_step
@@ -755,7 +779,7 @@ class BenchmarkRunner:
             overhead = t_rf_step + t_ns_step + t_gm_step
 
             # d) Evaluar en OpenSeesPy para corregir al surrogate en la siguiente iteración
-            res = self._evaluate_and_store(x_next, eval_id=f"m1_{eval_idx}")
+            res = self._evaluate_and_store(x_next, eval_id=f"{eval_prefix}_{eval_idx}")
             t_ops_total += res.elapsed_sec
             evaluated_keys.add(self.catalog.vector_key(x_next))
 
@@ -1231,6 +1255,9 @@ class BenchmarkRunner:
             "Active_Pareto_Geometry": ("#0B6E4F", "o", "Propuesto (Geometría Pareto + RF 70%)"),
             "Pure_Random_Search": ("#D95D39", "s", "Control 100% Aleatorio"),
             "Direct_NSGA2": ("#2B59C3", "^", "NSGA-II Directo (sin Surrogate)"),
+            "Active_Gap_Only": ("#A23B72", "s", "Gap puro + RF"),
+            "Active_Knee_Only": ("#D97706", "^", "Rodilla pura + RF"),
+            "Active_Random_Front": ("#2B59C3", "D", "Aleatorio en frente + RF"),
         }
 
         ax0 = axes[0]
@@ -1298,8 +1325,8 @@ class BenchmarkRunner:
         fig2, axes2 = plt.subplots(1, 2, figsize=(13.0, 5.0), dpi=160)
 
         ax_t = axes2[0]
-        names_short = ["Propuesto\n(Geometría + RF)", "Control\n100% Aleatorio", "NSGA-II\nDirecto"]
-        keys_order = ["Active_Pareto_Geometry", "Pure_Random_Search", "Direct_NSGA2"]
+        keys_order = list(summary.methods)
+        names_short = [palette[k][2] for k in keys_order]
         ops_times = [summary.methods[k].total_opensees_sec for k in keys_order]
         ovh_times = [
             summary.methods[k].total_wall_sec - summary.methods[k].total_opensees_sec
@@ -1338,12 +1365,10 @@ class BenchmarkRunner:
         ax_t.legend(loc="best", fontsize=8.5)
 
         ax_s = axes2[1]
-        active_diags = [
-            d
-            for d in summary.methods["Active_Pareto_Geometry"].active_diagnostics
-            if d.acquisition_mode == "active_geometry"
-        ]
-        if active_diags:
+        for method_name, method_data in summary.methods.items():
+            active_diags = [d for d in method_data.active_diagnostics if d.acquisition_mode == "active_geometry"]
+            if not active_diags:
+                continue
             ev_ids = [d.eval_index for d in active_diags]
             val_rmses = [d.surrogate_val_rmse for d in active_diags]
             tr_rmses = [d.surrogate_train_rmse for d in active_diags]
@@ -1351,18 +1376,18 @@ class BenchmarkRunner:
                 ev_ids,
                 val_rmses,
                 marker="o",
-                color="#C1121F",
+                color=palette[method_name][0],
                 linewidth=1.8,
-                label="RMSE Validación interna (30% holdout)",
+                label=palette[method_name][2] + " (validación)",
             )
             ax_s.plot(
                 ev_ids,
                 tr_rmses,
                 marker="s",
                 linestyle="--",
-                color="#003049",
+                color=palette[method_name][0],
                 linewidth=1.5,
-                label="RMSE Entrenamiento (70% train)",
+                label=palette[method_name][2] + " (entrenamiento)",
             )
         ax_s.set_title("Desempeño del Surrogate Random Forest en Ductilidad ($\\mu$)")
         ax_s.set_xlabel("Evaluación Activa $t$")
@@ -1560,7 +1585,7 @@ def compute_multiseed_common_reference_stats(
 
     paired_global: Dict[str, Any] = {}
     if "Active_Pareto_Geometry" in method_names:
-        for ctrl in ("Pure_Random_Search", "Direct_NSGA2"):
+        for ctrl in (m for m in method_names if m != "Active_Pareto_Geometry"):
             if ctrl in method_names:
                 diffs = [
                     r["methods"]["Active_Pareto_Geometry"]["hv_global_norm"]

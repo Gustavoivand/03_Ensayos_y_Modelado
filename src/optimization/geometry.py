@@ -13,6 +13,8 @@ política activa condicional completa como modos de ablación (`policy`):
 - `"knee_only"`: selecciona siempre el Knee Point (ablación H11).
 - `"convex_gap_only"`: selecciona siempre el bolsillo de máxima brecha convexa
   si existe (`delta_nc > 0`), o el Knee Point en caso degenerado (ablación H11).
+- `"gap_only"`: brecha máxima; si no existe brecha, punto aleatorio del frente.
+- `"random_front"`: punto uniforme entre los vectores objetivo únicos del frente.
 """
 
 from __future__ import annotations
@@ -134,6 +136,7 @@ def analyze_pareto_geometry_and_select(
     policy: str = "conditional_geometry",
     cv_archive: Optional[np.ndarray] = None,
     eval_cv_batch_fn: Optional[Callable[[np.ndarray], np.ndarray]] = None,
+    target_rng: Optional[np.random.Generator] = None,
 ) -> ParetoGeometryAnalysis:
     """Analiza la geometría del frente estimado y obtiene el punto de evaluación x* in R^n."""
     order = np.argsort(Y_front[:, 0])
@@ -143,6 +146,10 @@ def analyze_pareto_geometry_and_select(
 
     Y_norm, a_bound, b_bound = normalize_objectives(Yf)
     pol = policy.lower().strip()
+    if pol not in {"conditional_geometry", "knee_only", "convex_gap_only", "random_front", "gap_only"}:
+        raise ValueError(f"Política geométrica desconocida: {policy}")
+    if q == 0:
+        raise ValueError("El frente estimado está vacío.")
 
     if q == 1:
         hull_idx = np.array([0], dtype=int)
@@ -193,8 +200,8 @@ def analyze_pareto_geometry_and_select(
             y_target_raw = Yf[target_idx]
             y_target_norm = Y_norm[target_idx]
             ref_x = Xf[target_idx]
-        elif pol == "convex_gap_only":
-            branch = "ablation_convex_gap_only"
+        elif pol in {"convex_gap_only", "gap_only"}:
+            branch = "ablation_gap_only" if pol == "gap_only" else "ablation_convex_gap_only"
             idx_max_gap = int(np.argmax(gap_dists))
             pocket_left, pocket_right = 0, q - 1
             for m in range(hull_idx.size - 1):
@@ -244,6 +251,19 @@ def analyze_pareto_geometry_and_select(
             y_target_raw = Yf[target_idx]
             y_target_norm = Y_norm[target_idx]
             ref_x = Xf[target_idx]
+
+    # La nueva ablación gap_only no introduce una rodilla si no existe brecha.
+    # convex_gap_only conserva su comportamiento histórico para reproducibilidad.
+    if pol == "random_front" or (pol == "gap_only" and delta_nc <= 1.0e-12):
+        chooser = target_rng if target_rng is not None else rng
+        # Uniformidad sobre vectores objetivo únicos, no sobre longitud de arco.
+        _, unique_indices = np.unique(Yf, axis=0, return_index=True)
+        target_idx = int(chooser.choice(np.sort(unique_indices)))
+        branch = "random_front" if pol == "random_front" else "gap_unavailable_random_front"
+        y_target_raw = Yf[target_idx]
+        y_target_norm = Y_norm[target_idx]
+        ref_x = Xf[target_idx]
+        chord_s, chord_e = Yf[0], Yf[-1]
 
     sel_x, sel_pred_y, inv_dist = _solve_inverse_design(
         y_target_norm=y_target_norm,

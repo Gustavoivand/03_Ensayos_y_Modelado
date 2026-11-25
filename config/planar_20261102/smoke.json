@@ -1,0 +1,164 @@
+{
+  "campaign_name": "planar_20261102_smoke",
+  "profile_name": "PLANAR_SMOKE",
+  "purpose": "Benchmark RC 2D: minimizar masa total tributaria y maximizar ductilidad hasta estado limite operativo",
+  "seed_selection": {
+    "entropy": [
+      20261102,
+      2,
+      50
+    ],
+    "generator": "numpy.SeedSequence.generate_state",
+    "uses_responses": false
+  },
+  "replicates": [
+    {
+      "index": 1,
+      "seed": 2748203414,
+      "path": "data/seeds/planar_20261102/seed_01_2748203414.json",
+      "sha256": "57ee0bd8bccd0d2fd048bc1a734dcaf209693f6915e5ead467dbe89e21cf4f2b"
+    },
+    {
+      "index": 2,
+      "seed": 2025633721,
+      "path": "data/seeds/planar_20261102/seed_02_2025633721.json",
+      "sha256": "a1aaaf50c21c777b87634dcdc9194d4c94cac0915e719ec9d6ceb87c39a0e6fb"
+    },
+    {
+      "index": 3,
+      "seed": 2390285348,
+      "path": "data/seeds/planar_20261102/seed_03_2390285348.json",
+      "sha256": "f66f61e64f065f99a0375e9522de1daf4af0d9ba6ed17ba2de0c24f7f9874788"
+    },
+    {
+      "index": 4,
+      "seed": 2315202817,
+      "path": "data/seeds/planar_20261102/seed_04_2315202817.json",
+      "sha256": "730d34c6557c57baf1d06008e7c4685dfa5be8b69da1bfe543f3a7b1ac61d8dc"
+    },
+    {
+      "index": 5,
+      "seed": 1809247870,
+      "path": "data/seeds/planar_20261102/seed_05_1809247870.json",
+      "sha256": "5108986178483effd2a4849b387c5183064c1cae3f04b6d1cc581f42e9605147"
+    },
+    {
+      "index": 6,
+      "seed": 3827221915,
+      "path": "data/seeds/planar_20261102/seed_06_3827221915.json",
+      "sha256": "530ae893dc618a4cb61f91d0c91bb96ed8b6cd590a6c09afb4bb2171a5b03bf3"
+    },
+    {
+      "index": 7,
+      "seed": 2882226183,
+      "path": "data/seeds/planar_20261102/seed_07_2882226183.json",
+      "sha256": "73d0f9ad4f8eb660290b7610cd458200b723ec61f34bc8e6a2a184d293633a6c"
+    },
+    {
+      "index": 8,
+      "seed": 2908407636,
+      "path": "data/seeds/planar_20261102/seed_08_2908407636.json",
+      "sha256": "6e835e5fe06682fe6c4125a658ede9c82e86bb8a8a5a2bb8f69e41caababf47c"
+    },
+    {
+      "index": 9,
+      "seed": 1416679816,
+      "path": "data/seeds/planar_20261102/seed_09_1416679816.json",
+      "sha256": "524aeecdbe4bb16dd83c999c271fa39ee6eab8240735da861b2e933fe4da5996"
+    },
+    {
+      "index": 10,
+      "seed": 1160915255,
+      "path": "data/seeds/planar_20261102/seed_10_1160915255.json",
+      "sha256": "53f79e2bd36dded5aca3e4d2abdbec2c0debca8bfabeb92e4d6123b195e32649"
+    }
+  ],
+  "initial_pool_prefix": 8,
+  "profile": {
+    "kind": "planar2d",
+    "reference_geometry": "config/planar_20261102/frames.json",
+    "density_kg_m3": 2400.0,
+    "floor_mass_kg_m2": 500.0,
+    "fc_pa": 24000000.0,
+    "fy_pa": 420000000.0,
+    "cover_m": 0.04,
+    "column_steel_ratio": 0.02,
+    "beam_steel_ratio": 0.012,
+    "pushover": {
+      "direction": "X",
+      "capacity_idealization": "bilinear_endpoint",
+      "ultimate_drop_ratio": 0.85,
+      "n_integration_pts": 5,
+      "fiber_mesh_scale": 1,
+      "pdelta": true,
+      "demand_reference": "weight",
+      "enforce_min_base_shear": false,
+      "normative_amplifier": 1.0,
+      "target_drift_ratio": 0.12,
+      "num_steps_m": 240,
+      "story_drift_limit_x": 0.03,
+      "accept_capped_ductility": false,
+      "keep_recorder_files": false
+    }
+  },
+  "geometry_sha256": "d0119a08c3e057f30177887e6c1f779a841ee517a56a64732c07c8f89023a6f6",
+  "budget": {
+    "n_initial": 8,
+    "max_evaluations": 12,
+    "periodic_random_interval": 0
+  },
+  "milestones": [
+    8,
+    12
+  ],
+  "surrogate": {
+    "train_fraction": 0.7,
+    "n_estimators": 60,
+    "max_depth": 10,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1
+  },
+  "nsga2_surrogate": {
+    "pop_size": 60,
+    "n_generations": 35,
+    "crossover_prob": 0.9,
+    "mutation_prob": 0.2
+  },
+  "geometry": {
+    "convexity_tol": 0.001,
+    "inverse_candidates_extra": 300,
+    "policy": "conditional_geometry"
+  },
+  "reference_bounds": {
+    "A": {
+      "f1_min": 15.24,
+      "f1_max": 20.232,
+      "f2_min": -30.0,
+      "f2_max": -1.0
+    },
+    "B": {
+      "f1_min": 29.58,
+      "f1_max": 37.548,
+      "f2_min": -30.0,
+      "f2_max": -1.0
+    },
+    "C": {
+      "f1_min": 43.92,
+      "f1_max": 54.864,
+      "f2_min": -30.0,
+      "f2_max": -1.0
+    },
+    "D": {
+      "f1_min": 29.715,
+      "f1_max": 37.9854,
+      "f2_min": -30.0,
+      "f2_max": -1.0
+    }
+  },
+  "active_policies": [
+    "conditional_geometry",
+    "gap_only",
+    "knee_only",
+    "random_front"
+  ]
+}

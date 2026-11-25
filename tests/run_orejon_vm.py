@@ -16,7 +16,7 @@ import numpy as np
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from src.experiments.checkpointing import (CheckpointStore, PersistentOrejonProblem,
+from src.experiments.checkpointing import (CheckpointStore, PersistentOrejonProblem, PersistentPlanarProblem,
     PersistentBenchmarkRunner, atomic_json, sha256, input_text_matches_sha256, execution_identity)
 from src.experiments.runner import compute_multiseed_common_reference_stats, collect_environment_versions, compute_code_fingerprint
 from src.optimization.metrics import hypervolume_2d
@@ -41,7 +41,16 @@ def exclusive_job(path):
         stream.close() # El SO libera también el bloqueo si el proceso termina abruptamente.
 
 
+def problem_type(config):
+    return PersistentPlanarProblem if config['profile'].get('kind')=='planar2d' else PersistentOrejonProblem
+
+
 def validate_config(config):
+    if 'active_policies' in config:
+        policies=config['active_policies']
+        if (len(policies)!=4 or set(policies)!={'gap_only','knee_only','random_front','conditional_geometry'}
+                or config['budget'].get('periodic_random_interval')!=0):
+            raise ValueError('La ablación exige cuatro selectores distintos y exploración periódica desactivada.')
     n0=config['budget']['n_initial'];budget=config['budget']['max_evaluations']
     if not 2<=n0<budget: raise ValueError('Se exige 2 <= n_initial < max_evaluations.')
     if any(not n0<=n<=budget for n in config['milestones']): raise ValueError('Corte fuera del presupuesto.')
@@ -60,7 +69,7 @@ def validate_config(config):
         pool=json.loads(path.read_text(encoding='utf-8'))
         if pool['seed']!=seed or len(pool['indices'])<n0: raise ValueError('Pool/semilla incompatible.')
         for key,b in buildings.items():
-            problem=PersistentOrejonProblem(key,b,config['profile'],store=None)
+            problem=problem_type(config)(key,b,config['profile'],store=None)
             expected=problem.catalog.sample_random(n0,np.random.default_rng(seed))
             if not np.array_equal(expected,np.asarray(pool['indices'][:n0])):
                 raise ValueError('Pool inicial incompatible con RNG/dominio.')
@@ -68,12 +77,14 @@ def validate_config(config):
 
 
 def case_config(config,key,replicate):
-    return dict(experiment_name=f"{config['campaign_name']}_{key}_s{replicate['seed']}",
+    result=dict(experiment_name=f"{config['campaign_name']}_{key}_s{replicate['seed']}",
         problem_source_path=config['profile']['reference_geometry'],
-        problem=dict(kind='orejon_independent',building=key,profile=config['profile']),
-        grouping_mode='14_discrete_dimensions',pushover=copy.deepcopy(config['profile']['pushover']),
+        problem=dict(kind=config['profile'].get('kind','orejon_independent'),building=key,profile=config['profile']),
+        grouping_mode='planar_sections_per_floor' if config['profile'].get('kind')=='planar2d' else '14_discrete_dimensions',pushover=copy.deepcopy(config['profile']['pushover']),
         budget=config['budget'],random_seed=replicate['seed'],surrogate=config['surrogate'],
         nsga2_surrogate=config['nsga2_surrogate'],geometry=config['geometry'],reference_bounds=config['reference_bounds'][key])
+    if 'active_policies' in config: result['active_policies']=config['active_policies']
+    return result
 
 
 def milestones(summary,levels):
@@ -119,7 +130,7 @@ def worker(config,key,replicate,folder,resume):
         atomic_json(session,dict(state='running',started_epoch=time.time()))
         try:
             pool=json.loads((ROOT/replicate['path']).read_text(encoding='utf-8'))['indices']
-            problem=PersistentOrejonProblem(key,buildings[key],config['profile'],store=store)
+            problem=problem_type(config)(key,buildings[key],config['profile'],store=store)
             runner=PersistentBenchmarkRunner(cfg,ROOT,problem=problem,store=store,initial_pool=pool)
             result=runner.run(output_subdir=str(folder.relative_to(ROOT/'data/results')),allow_overwrite=True)
             if any(len(m.records)!=config['budget']['max_evaluations'] for m in result.methods.values()):
@@ -192,7 +203,8 @@ def main():
     root=ROOT/'data/results'/f"{config['campaign_name']}_{args.output_tag}"
     if args.check_only:
         n0=config['budget']['n_initial'];budget=config['budget']['max_evaluations']
-        calls=3*budget-2*n0
+        count=len(config.get('active_policies',[])) or 3
+        calls=n0+count*(budget-n0)
         print(json.dumps(dict(state='ready',profile=config['profile_name'],n_initial=n0,budget=budget,
             seeds=args.num_seeds,buildings=args.buildings,physical_calls_per_seed_building=calls,
             estimated_serial_hours_at_25_seconds_per_call=calls*len(args.buildings)*args.num_seeds*25/3600,

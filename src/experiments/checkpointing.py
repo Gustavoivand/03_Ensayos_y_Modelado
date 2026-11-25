@@ -11,6 +11,7 @@ import numpy as np
 from .runner import (BenchmarkRunner, EvaluationRecord, ActiveStepDiagnostic,
                      MethodRunData, compute_code_fingerprint, collect_environment_versions)
 from .orejon_problem import OrejonProblem
+from .planar_problem import PlanarProblem
 from ..evaluator.pushover_runner import PushoverResult
 from ..evaluator.capacity_curve import BilinearCapacityResult
 
@@ -145,6 +146,10 @@ class PersistentOrejonProblem(OrejonProblem):
         return Runner()
 
 
+class PersistentPlanarProblem(PersistentOrejonProblem, PlanarProblem):
+    """El envoltorio persistente delega al evaluador 2D mediante super/MRO."""
+
+
 class PersistentBenchmarkRunner(BenchmarkRunner):
     def __init__(self,*args,store,initial_pool,**kwargs):
         super().__init__(*args,**kwargs)
@@ -161,13 +166,16 @@ class PersistentBenchmarkRunner(BenchmarkRunner):
 
     def _make_record(self,*args,**kwargs):
         record=super()._make_record(*args,**kwargs)
-        if record.method_name=='Active_Pareto_Geometry': self.pending_records[record.eval_index]=record
+        if record.method_name.startswith('Active_'):
+            self.pending_records[(record.method_name,record.eval_index)]=record
         return record
 
     def _finalize_active_diagnostic(self,diagnostic):
-        record=self.pending_records[diagnostic.eval_index]
+        method=getattr(self,'_active_method_name','Active_Pareto_Geometry')
+        record=self.pending_records[(method,diagnostic.eval_index)]
         payload=dict(record=asdict(record),diagnostic=asdict(diagnostic))
-        saved=self.store.json_value('active_steps',str(diagnostic.eval_index),payload)
+        key=str(diagnostic.eval_index) if method=='Active_Pareto_Geometry' else f'{method}_{diagnostic.eval_index}'
+        saved=self.store.json_value('active_steps',key,payload)
         # La selección, predicción y respuesta deben ser reproducibles; sólo varían los relojes.
         def without_times(value):
             return {k:v for k,v in value.items() if k not in
@@ -188,7 +196,7 @@ class PersistentBenchmarkRunner(BenchmarkRunner):
                 'active_diagnostics':[ActiveStepDiagnostic(**d) for d in saved['active_diagnostics']]})
             if len(result.records)!=self.max_evals or not np.array_equal([r.x_vector for r in result.records[:self.n_initial]],X_init):
                 raise ValueError('Método guardado incompatible con presupuesto/inicialización.')
-            prefix={'Active_Pareto_Geometry':'m1','Pure_Random_Search':'m2','Direct_NSGA2':'m3'}[name]
+            prefix={'Active_Pareto_Geometry':'m1','Pure_Random_Search':'m2','Direct_NSGA2':'m3'}.get(name,name)
             for r in result.records[self.n_initial:]:
                 key=f'{prefix}_{r.eval_index}'
                 curve=self.store.load_result(key,r.x_vector)
@@ -196,7 +204,7 @@ class PersistentBenchmarkRunner(BenchmarkRunner):
                 self._curves_store[key]=(r.x_vector,curve)
             return result
         result=implementation(X_init,init_results,rng)
-        if name=='Active_Pareto_Geometry':
+        if name.startswith('Active_'):
             result.total_surrogate_sec=sum(d.rf_time_sec for d in result.active_diagnostics)
             result.total_search_sec=sum(d.nsga2_time_sec for d in result.active_diagnostics)
             result.total_geometry_sec=sum(d.geometry_time_sec for d in result.active_diagnostics)
@@ -205,7 +213,7 @@ class PersistentBenchmarkRunner(BenchmarkRunner):
         return result
 
     def _run_active_geometry_method(self,X_init,init_results,rng):
-        return self._method('Active_Pareto_Geometry',super()._run_active_geometry_method,X_init,init_results,rng)
+        return self._method(getattr(self,'_active_method_name','Active_Pareto_Geometry'),super()._run_active_geometry_method,X_init,init_results,rng)
 
     def _run_pure_random_method(self,X_init,init_results,rng):
         return self._method('Pure_Random_Search',super()._run_pure_random_method,X_init,init_results,rng)

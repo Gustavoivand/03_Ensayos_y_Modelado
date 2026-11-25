@@ -64,6 +64,8 @@ class PushoverConfig:
     story_drift_limit_y: Optional[float] = None
     keep_recorder_files: bool = False
     recorder_output_dir: Optional[str] = None
+    extension_steps: int = 0
+    max_roof_drift_ratio: Optional[float] = None
 
     def __post_init__(self):
         if self.ductility_aggregation not in ("minimum", "mean"):
@@ -76,6 +78,16 @@ class PushoverConfig:
             raise ValueError("Lobatto admite de 2 a 10 puntos en este flujo.")
         if int(self.fiber_mesh_scale) != self.fiber_mesh_scale or self.fiber_mesh_scale < 1:
             raise ValueError("fiber_mesh_scale debe ser entero >= 1.")
+        if type(self.extension_steps) is not int or self.extension_steps < 0:
+            raise ValueError("extension_steps debe ser un entero no negativo.")
+        if bool(self.extension_steps) != (self.max_roof_drift_ratio is not None):
+            raise ValueError("Configurar juntos extension_steps y max_roof_drift_ratio.")
+        if self.extension_steps and (
+            not np.isfinite(self.target_drift_ratio) or self.target_drift_ratio <= 0
+            or not np.isfinite(self.max_roof_drift_ratio)
+            or self.max_roof_drift_ratio <= self.target_drift_ratio
+        ):
+            raise ValueError("El tope de resguardo debe superar el primer tramo, con valores positivos finitos.")
 
     def story_drift_limit(self, dir_code: str) -> Optional[float]:
         lim = self.story_drift_limit_x if dir_code.upper() == "X" else self.story_drift_limit_y
@@ -394,12 +406,15 @@ class PushoverRunner:
         disp_rec_path = rec_dir / f"roof_disp_{tag_suffix}.txt"
         react_rec_path = rec_dir / f"base_react_{tag_suffix}.txt"
         story_rec_path = rec_dir / f"story_disp_{tag_suffix}.txt"
+        extension_steps = self.config.extension_steps
+        precision_args = ("-precision", 15) if extension_steps else ()
 
         if drift_available:
             ops.recorder(
                 "Node",
                 "-file",
                 str(story_rec_path),
+                *precision_args,
                 "-node",
                 *story_tags,
                 "-dof",
@@ -410,6 +425,7 @@ class PushoverRunner:
             "Node",
             "-file",
             str(disp_rec_path),
+            *precision_args,
             "-node",
             info.roof_control_node,
             "-dof",
@@ -420,6 +436,7 @@ class PushoverRunner:
             "Node",
             "-file",
             str(react_rec_path),
+            *precision_args,
             "-node",
             *info.base_node_tags,
             "-dof",
@@ -430,6 +447,11 @@ class PushoverRunner:
         # 4. Ejecutar los m estados incrementales con Control de Desplazamiento
         target_disp = self.config.target_drift_ratio * self.model.total_height_m
         d_incr = target_disp / m_steps
+        planned_steps = m_steps
+        if extension_steps:
+            max_disp = self.config.max_roof_drift_ratio * self.model.total_height_m
+            m_steps = int(np.floor(max_disp / d_incr + 1e-10))
+            target_disp = m_steps * d_incr
 
         ops.wipeAnalysis()
         ops.constraints("Transformation")
@@ -442,15 +464,34 @@ class PushoverRunner:
 
         converged_steps = 0
         solver_aborted = False
-        for _ in range(m_steps):
+        peak_vb = 0.0
+        online_drop = False
+        extensions_used = 0
+
+        def observe_resistance():
+            nonlocal peak_vb, online_drop
+            ops.reactions()
+            shear = -sum(float(ops.nodeReaction(tag, push_dof)) for tag in info.base_node_tags)
+            peak_vb = max(peak_vb, shear)
+            online_drop = peak_vb > 1.0 and shear <= self.config.ultimate_drop_ratio * peak_vb
+            return online_drop
+
+        while converged_steps < planned_steps:
             ok = ops.analyze(1)
             if ok != 0:
-                ok = self._fallback_step(info.roof_control_node, push_dof, d_incr)
+                if extension_steps:
+                    ok = self._fallback_step(info.roof_control_node, push_dof, d_incr, observe_resistance)
+                else:
+                    ok = self._fallback_step(info.roof_control_node, push_dof, d_incr)
             if ok != 0:
                 solver_aborted = True
                 break
-            ops.reactions()
             converged_steps += 1
+            if extension_steps:
+                if online_drop or observe_resistance():
+                    break
+            else:
+                ops.reactions()
             # Criterio B: detener el análisis al alcanzar la deriva de entrepiso límite del eje
             if drift_limit is not None:
                 u_now = np.array(
@@ -464,6 +505,9 @@ class PushoverRunner:
                 )
                 if curr_vb < 0.0:
                     break
+            if extension_steps and converged_steps == planned_steps < m_steps:
+                planned_steps = min(planned_steps + extension_steps, m_steps)
+                extensions_used += 1
 
         ops.remove("recorders")
         ops.wipe()
@@ -656,6 +700,12 @@ class PushoverRunner:
                 "delta_u_m": bilinear.delta_u_m, "max_story_drift_ratio": max_drift,
                 "story_drift_profile": drift_profile,
                 "endpoint_censored": bool(not bilinear.limit_state_reached and reached_target_disp),
+                **({
+                    "extension_chunks": extensions_used,
+                    "online_strength_drop": online_drop,
+                    "nominal_increment_m": d_incr,
+                    "roof_guard_m": target_disp,
+                } if extension_steps else {}),
                 "bilinear_area_residual_rel": bilinear.area_residual_rel,
                 "bilinear_idealization": self.config.capacity_idealization,
             }},
@@ -830,7 +880,7 @@ class PushoverRunner:
         return np.abs(u2 - prev) / np.asarray(heights, dtype=float).reshape(1, -1)
 
     @staticmethod
-    def _fallback_step(control_node: int, push_dof: int, d_incr: float) -> int:
+    def _fallback_step(control_node: int, push_dof: int, d_incr: float, after_substep=None) -> int:
         """Estrategia escalonada de convergencia numérica para estados altamente inelásticos."""
         for algo, tol in (
             ("NewtonLineSearch", 1.0e-5),
@@ -854,6 +904,8 @@ class PushoverRunner:
         for _ in range(4):
             sub_ok = ops.analyze(1)
             if sub_ok != 0:
+                break
+            if after_substep is not None and after_substep():
                 break
         ops.test("NormDispIncr", 1.0e-6, 40)
         ops.algorithm("Newton")

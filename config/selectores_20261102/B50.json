@@ -1,0 +1,219 @@
+{
+  "campaign_name": "selectores_20261102_B50",
+  "profile_name": "SELECTORES_B50",
+  "purpose": "Ablacion de adquisicion: mismo RF, NSGA-II, evaluador y presupuesto; cuatro selectores",
+  "seed_selection": {
+    "entropy": [
+      20261102,
+      4,
+      50
+    ],
+    "generator": "numpy.SeedSequence.generate_state",
+    "uses_responses": false
+  },
+  "replicates": [
+    {
+      "index": 1,
+      "seed": 59545673,
+      "path": "data/seeds/selectores_20261102/seed_01_59545673.json",
+      "sha256": "76a2df6f3e1b2a8fee8b1483bc1a148aa02d35a223eca6ad3a7ca93341b6e044"
+    },
+    {
+      "index": 2,
+      "seed": 1665243445,
+      "path": "data/seeds/selectores_20261102/seed_02_1665243445.json",
+      "sha256": "7c3a6c66b0d6c64582f23d6df5615963da37738f66dbca211b92773349d5bfb4"
+    },
+    {
+      "index": 3,
+      "seed": 1783556234,
+      "path": "data/seeds/selectores_20261102/seed_03_1783556234.json",
+      "sha256": "87c28b102196308fe0f72e96301e864955297a718afeb4b0da193e19775874e5"
+    },
+    {
+      "index": 4,
+      "seed": 1624948706,
+      "path": "data/seeds/selectores_20261102/seed_04_1624948706.json",
+      "sha256": "d5a8e80ca990d286ae8932f02b784dec9d7b3c3b30a85f5d612105fddd692a97"
+    },
+    {
+      "index": 5,
+      "seed": 533132227,
+      "path": "data/seeds/selectores_20261102/seed_05_533132227.json",
+      "sha256": "40e5edc595e5ef423306a81f735bb6c206a919992ac4d7893a8051307bf9a344"
+    },
+    {
+      "index": 6,
+      "seed": 1374831126,
+      "path": "data/seeds/selectores_20261102/seed_06_1374831126.json",
+      "sha256": "195e5c0e053ff7e82e074aba3a4e797159823ba5180fe55dd518ceed5bbe91bc"
+    },
+    {
+      "index": 7,
+      "seed": 17963462,
+      "path": "data/seeds/selectores_20261102/seed_07_17963462.json",
+      "sha256": "4d6a5f7e74cf2c8df67ccec3ae3e826ad72513ad263b7779a9bebd038a5d1e50"
+    },
+    {
+      "index": 8,
+      "seed": 2652349951,
+      "path": "data/seeds/selectores_20261102/seed_08_2652349951.json",
+      "sha256": "9f8d6b08c7218320284386c1be849c5cb17bb5dcaddf87c61eb21fc20714e6dc"
+    },
+    {
+      "index": 9,
+      "seed": 3364777099,
+      "path": "data/seeds/selectores_20261102/seed_09_3364777099.json",
+      "sha256": "43d2cc99a5f76565aa376dc935dedb34201a399f4e7342d110997c37b33442b5"
+    },
+    {
+      "index": 10,
+      "seed": 3805931661,
+      "path": "data/seeds/selectores_20261102/seed_10_3805931661.json",
+      "sha256": "d52669b158c3c401d979ab516099c12fc5c686ec39bcbf800206571ba235f0f6"
+    }
+  ],
+  "initial_pool_prefix": 20,
+  "profile": {
+    "description": "Reconstrucción independiente A-D. Geometrías/dimensiones del PDF; acero y modelo constitutivo son decisiones propias, sin diseño normativo automático.",
+    "reference_geometry": "data/referencias/orejon/reconstruccion_peso_ABCD.json",
+    "reference_cases": "data/referencias/orejon/contraste_pesos_ABCD.csv",
+    "materials": {
+      "concrete_fc_kgf_cm2": 210.0,
+      "concrete_E_pa": 21300000000.0,
+      "concrete_density_kg_m3": 2400.0,
+      "steel_fy_kgf_cm2": 4200.0,
+      "steel_E_pa": 200000000000.0
+    },
+    "reinforcement_assumptions": {
+      "column_gross_ratio": 0.02,
+      "column_bars": 8,
+      "beam_top_gross_ratio": 0.006,
+      "beam_bottom_gross_ratio": 0.006,
+      "cover_to_bar_centroid_m": 0.04,
+      "tie_area_m2": 7.1e-05,
+      "tie_spacing_m": 0.1,
+      "note": "Áreas equivalentes por cuantía, no despiece comercial ni acero recuperado del original. Editar y evaluar sensibilidad antes de interpretar diferencias de mu."
+    },
+    "loads": {
+      "permanent_kgf_m2": 400.0,
+      "live_floor_kgf_m2": 300.0,
+      "live_roof_kgf_m2": 100.0,
+      "live_fraction_for_mass_and_gravity": 0.25,
+      "distribution": "one-way Y beams by tributary rectangular cells"
+    },
+    "demand_drift_check": {
+      "limit": 0.007,
+      "status": "not_implemented_in_this_reconstruction",
+      "note": "No se usa como parada del pushover. Sin esta verificación y el diseño E060 no se acredita factibilidad normativa."
+    },
+    "pushover": {
+      "direction": "BOTH",
+      "ductility_aggregation": "mean",
+      "capacity_idealization": "bilinear_endpoint",
+      "ultimate_drop_ratio": 0.85,
+      "normative_amplifier": 0.15,
+      "demand_reference": "weight",
+      "enforce_min_base_shear": false,
+      "height_exponent_k": 1.0,
+      "target_drift_ratio": 0.065,
+      "num_steps_m": 160,
+      "pdelta": true,
+      "accept_capped_ductility": true,
+      "story_drift_limit_x": null,
+      "story_drift_limit_y": null,
+      "n_integration_pts": 7,
+      "fiber_mesh_scale": 1,
+      "keep_recorder_files": true
+    },
+    "sensitivity": {
+      "relative_tolerance": 0.05,
+      "profiles": {
+        "adopted": {},
+        "base": {
+          "n_integration_pts": 5
+        },
+        "fibers2": {
+          "fiber_mesh_scale": 2,
+          "n_integration_pts": 5
+        },
+        "fibers3": {
+          "fiber_mesh_scale": 3,
+          "n_integration_pts": 5
+        },
+        "steps2": {
+          "num_steps_m": 320,
+          "n_integration_pts": 5
+        },
+        "lobatto7": {
+          "n_integration_pts": 7
+        },
+        "lobatto9": {
+          "n_integration_pts": 9
+        }
+      }
+    }
+  },
+  "geometry_sha256": "439adbc335a349a7569aa7b6748c0be8be11b34b5901b341694ca4fb9e836b9b",
+  "budget": {
+    "n_initial": 20,
+    "max_evaluations": 50,
+    "periodic_random_interval": 0
+  },
+  "milestones": [
+    20,
+    30,
+    40,
+    50
+  ],
+  "surrogate": {
+    "train_fraction": 0.7,
+    "n_estimators": 60,
+    "max_depth": 10,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1
+  },
+  "nsga2_surrogate": {
+    "pop_size": 60,
+    "n_generations": 35,
+    "crossover_prob": 0.9,
+    "mutation_prob": 0.2
+  },
+  "geometry": {
+    "convexity_tol": 0.001,
+    "inverse_candidates_extra": 300,
+    "policy": "conditional_geometry"
+  },
+  "reference_bounds": {
+    "A": {
+      "f1_min": 552.6,
+      "f1_max": 829.344,
+      "f2_min": -30.0,
+      "f2_max": -1.0
+    },
+    "B": {
+      "f1_min": 582.966,
+      "f1_max": 906.4559999999999,
+      "f2_min": -30.0,
+      "f2_max": -1.0
+    },
+    "C": {
+      "f1_min": 668.15,
+      "f1_max": 1009.85,
+      "f2_min": -30.0,
+      "f2_max": -1.0
+    },
+    "D": {
+      "f1_min": 465.28,
+      "f1_max": 709.7248,
+      "f2_min": -30.0,
+      "f2_max": -1.0
+    }
+  },
+  "active_policies": [
+    "conditional_geometry",
+    "gap_only",
+    "knee_only",
+    "random_front"
+  ]
+}
