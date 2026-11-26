@@ -297,29 +297,39 @@ def analyze(cfg, out_dir, frames, seeds):
         out["means"][f"{a}@{b}"] = {m: float(np.mean([curves[(f, s, a)][m][b - 1] for f in frames for s in seeds]))
                                     for m in metrics}
     pre = cfg["preregistered"]
-    res = [contrast(curves, c["a"], c["b"], pre["metric"], 50, 50, seeds, frames, gen) for c in pre["contrasts"]]
+    focus = pre.get("focus", "win_adapt")
+    res = [contrast(curves, c["a"], c["b"], pre["metric"], 50, c.get("b_budget", 50), seeds, frames, gen)
+           for c in pre["contrasts"]]
     adj = holm([r["p_block_perm"] for r in res])
     for c, r, p in zip(pre["contrasts"], res, adj):
         r["p_holm_block_perm"] = p
-        out["preregistered"][c["name"]] = dict(a=c["a"], b=c["b"], **r)
-    # Secundarias: todas las métricas para los mismos contrastes y frente a NSGA-II.
-    sec_pairs = [(c["a"], c["b"], 50) for c in pre["contrasts"]] + [
+        out["preregistered"][c["name"]] = dict(a=c["a"], b=f"{c['b']}@{c.get('b_budget', 50)}", **r)
+    # Secundarias: todas las métricas para los contrastes declarados en la configuración.
+    default_pairs = [(c["a"], c["b"], c.get("b_budget", 50)) for c in pre["contrasts"]] + [
         ("win_adapt", "NSGA2", 50), ("win_adapt", "NSGA2", cfg["arms"]["NSGA2"]["budget"]),
         ("win_adapt", "random", 50)]
+    sec_pairs = [tuple(p) for p in cfg.get("secondary_pairs", default_pairs)]
     for a, b, bb in sec_pairs:
         out["secondary"][f"{a}@50 - {b}@{bb}"] = {m: contrast(curves, a, b, m, 50, bb, seeds, frames, gen)
                                                   for m in metrics}
     for f in frames:
         out["by_frame"][f] = {}
-        rs = [contrast(curves, c["a"], c["b"], pre["metric"], 50, 50, seeds, [f], gen) for c in pre["contrasts"]]
+        rs = [contrast(curves, c["a"], c["b"], pre["metric"], 50, c.get("b_budget", 50), seeds, [f], gen)
+              for c in pre["contrasts"]]
         for c, r in zip(pre["contrasts"], rs):
             out["by_frame"][f][c["name"]] = r
-    out["evals_to_match"] = {m: evals_to_match(curves, "win_adapt", m, seeds, frames, cfg["n_initial"])
+    out["evals_to_match"] = {m: evals_to_match(curves, focus, m, seeds, frames, cfg["n_initial"])
                              for m in metrics}
-    # Regla de decisión fijada en la configuración.
-    p1, p2 = out["preregistered"]["P1"], out["preregistered"]["P2"]
-    law = all(p["mean"] > 0 and p["ci95_block"][0] > 0 and p["p_holm_block_perm"] < 0.05 for p in (p1, p2))
-    out["decision"] = ("ley_de_radio_respaldada" if law else "ley_de_radio_no_respaldada")
+    # Regla de decisión fijada en la configuración: todos los contrastes listados deben ser
+    # positivos, con IC por bloques sobre cero y p de Holm < 0,05.
+    rule = pre.get("decision", dict(contrasts=["P1", "P2"],
+                                    labels=["ley_de_radio_respaldada", "ley_de_radio_no_respaldada"]))
+    ok = all(out["preregistered"][n]["mean"] > 0 and out["preregistered"][n]["ci95_block"][0] > 0
+             and out["preregistered"][n]["p_holm_block_perm"] < 0.05 for n in rule["contrasts"])
+    out["decision"] = rule["labels"][0] if ok else rule["labels"][1]
+    out["decision_by_contrast"] = {
+        n: bool(out["preregistered"][n]["mean"] > 0 and out["preregistered"][n]["ci95_block"][0] > 0
+                and out["preregistered"][n]["p_holm_block_perm"] < 0.05) for n in out["preregistered"]}
     lines.append(f"Ablación de ventana 2D ({len(frames)} pórticos x {len(seeds)} semillas)")
     lines.append(f"{'brazo':<20}" + "".join(f"{m:>16}" for m in metrics))
     for name, row in out["means"].items():
@@ -341,7 +351,8 @@ def analyze(cfg, out_dir, frames, seeds):
         lines.append("  " + f + ": " + "; ".join(
             f"{n} {r['mean']:+.2f} [{r['ci95_block'][0]:+.2f}; {r['ci95_block'][1]:+.2f}] p_Wilc={r['p_wilcoxon']:.3f}"
             for n, r in row.items()))
-    lines.append("\nNSGA-II: evaluaciones para igualar a win_adapt@50 (mediana de supervivencia; cruce de curvas medias):")
+    lines.append(f"Contrastes que superan el criterio: {out['decision_by_contrast']}")
+    lines.append(f"\nNSGA-II: evaluaciones para igualar a {focus}@50 (mediana de supervivencia; cruce de curvas medias):")
     for m, r in out["evals_to_match"].items():
         lines.append(f"  {m:<16} {r['median_survival']} ({r['reached']}/{r['total']} alcanzan); cruce {r['mean_curve_crossing']}")
     (Path(out_dir) / "summary.json").write_text(json.dumps(out, indent=2, ensure_ascii=False, default=str),
