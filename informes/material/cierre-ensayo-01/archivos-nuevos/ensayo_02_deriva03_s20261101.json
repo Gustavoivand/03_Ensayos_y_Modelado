@@ -1,0 +1,45 @@
+{
+  "experiment_name": "ensayo_02_portico_3pisos_deriva03_s20261101",
+  "e2k_path": "data/e2k/portico_prueba_var.e2k",
+  "grouping_mode": "section",
+  "pushover": {
+    "direction": "BOTH",
+    "normative_amplifier": 1.25,
+    "amplifier_x": 0.15,
+    "amplifier_y": 0.15,
+    "demand_reference": "weight",
+    "enforce_min_base_shear": true,
+    "shear_capacity_metric": "v_y",
+    "height_exponent_k": 0.0,
+    "target_drift_ratio": 0.065,
+    "num_steps_m": 160,
+    "pdelta": true,
+    "story_drift_limit_x": 0.03,
+    "story_drift_limit_y": 0.03,
+    "accept_capped_ductility": false
+  },
+  "budget": {
+    "n_initial": 10,
+    "max_evaluations": 30,
+    "periodic_random_interval": 0
+  },
+  "surrogate": {
+    "train_fraction": 0.7,
+    "n_estimators": 60,
+    "max_depth": 10,
+    "min_samples_split": 2,
+    "min_samples_leaf": 1
+  },
+  "nsga2_surrogate": {
+    "pop_size": 60,
+    "n_generations": 35,
+    "crossover_prob": 0.9,
+    "mutation_prob": 0.2
+  },
+  "geometry": {
+    "convexity_tol": 0.001,
+    "inverse_candidates_extra": 300,
+    "policy": "conditional_geometry"
+  },
+  "random_seed": 20261101
+}

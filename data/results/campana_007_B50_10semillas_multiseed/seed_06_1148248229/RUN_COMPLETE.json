@@ -1,0 +1,15 @@
+{
+  "completed": true,
+  "experiment_name": "campana_007_B50_10semillas_s1148248229",
+  "problem_fingerprint_sha256": "0f154f266f0493bb7d92b179071786ab3360bab0d7998fc3179eabfa462be4ec",
+  "e2k_sha256": "a864729041d775c92da010ce9b3f5fa11be6fdcf3ee781aaf5cd9ab739a59323",
+  "code_sha256": "ecc6431037ea74bad6a876b329e46e9c34a6a47b4109cec9d4253fb68aa0327d",
+  "seed": 1148248229,
+  "artifacts": [
+    "experiment_summary.json",
+    "evaluations_log.csv",
+    "capacity_curves.npz",
+    "pareto_and_hv_comparison.png",
+    "timing_and_surrogate_diagnostics.png"
+  ]
+}

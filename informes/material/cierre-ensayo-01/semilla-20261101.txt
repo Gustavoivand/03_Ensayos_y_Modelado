@@ -1,0 +1,92 @@
+=== Iniciando Experimento: ensayo_02_portico_3pisos_deriva03_s20261101 ===
+Dimensi�n R^n: n=6 | Universo VAR: 262,144 combinaciones
+Muestra inicial com�n n_0=10 | Presupuesto total B=30
+Pushover: dir=BOTH | amp_X=0.1500, amp_Y=0.1500 | ref=weight | enforce_Vmin=True
+Criterio B (deriva de entrepiso l�mite): X=0.0300 | Y=0.0300
+  [Init 01/10] x=[np.int64(4), np.int64(4), np.int64(6), np.int64(2), np.int64(3), np.int64(3)] -> M=173.92t, mu=1.762, Vcap/Vreq=3.43 (ok_at_story_drift_limit, 0.86s)
+  [Init 02/10] x=[np.int64(0), np.int64(7), np.int64(1), np.int64(1), np.int64(7), np.int64(0)] -> M=174.18t, mu=1.903, Vcap/Vreq=1.54 (ok_at_story_drift_limit, 0.58s)
+  [Init 03/10] x=[np.int64(3), np.int64(4), np.int64(1), np.int64(2), np.int64(3), np.int64(3)] -> M=168.92t, mu=1.878, Vcap/Vreq=2.78 (ok_at_story_drift_limit, 0.78s)
+  [Init 04/10] x=[np.int64(1), np.int64(3), np.int64(2), np.int64(1), np.int64(3), np.int64(2)] -> M=166.87t, mu=1.741, Vcap/Vreq=2.10 (ok_at_story_drift_limit, 0.56s)
+  [Init 05/10] x=[np.int64(4), np.int64(2), np.int64(3), np.int64(5), np.int64(4), np.int64(7)] -> M=177.50t, mu=2.005, Vcap/Vreq=3.20 (ok_at_story_drift_limit, 0.72s)
+  [Init 06/10] x=[np.int64(0), np.int64(4), np.int64(4), np.int64(6), np.int64(6), np.int64(0)] -> M=174.00t, mu=1.960, Vcap/Vreq=1.56 (ok_at_story_drift_limit, 0.50s)
+  [Init 07/10] x=[np.int64(7), np.int64(5), np.int64(2), np.int64(6), np.int64(2), np.int64(4)] -> M=176.05t, mu=1.546, Vcap/Vreq=4.30 (ok_at_story_drift_limit, 0.56s)
+  [Init 08/10] x=[np.int64(7), np.int64(5), np.int64(0), np.int64(4), np.int64(1), np.int64(1)] -> M=170.18t, mu=1.568, Vcap/Vreq=2.89 (ok_at_story_drift_limit, 0.49s)
+  [Init 09/10] x=[np.int64(7), np.int64(5), np.int64(4), np.int64(3), np.int64(6), np.int64(6)] -> M=180.81t, mu=1.560, Vcap/Vreq=5.06 (ok_at_story_drift_limit, 0.66s)
+  [Init 10/10] x=[np.int64(4), np.int64(3), np.int64(0), np.int64(6), np.int64(3), np.int64(2)] -> M=170.32t, mu=1.570, Vcap/Vreq=2.68 (ok_at_story_drift_limit, 0.51s)
+
+--- Ejecutando M�todo 1: Active_Pareto_Geometry ---
+  [M1 11/30 | nonconvex_knee_convex_gap_chord | d_nc=0.0598 | RMSE_val=0.247] x=[np.int64(0), np.int64(0), np.int64(1), np.int64(2), np.int64(3), np.int64(0)] -> pred_mu=1.860, real_mu=1.851, M=163.04t (ok_at_story_drift_limit)
+  [M1 12/30 | nonconvex_knee_convex_gap_chord | d_nc=0.0664 | RMSE_val=0.220] x=[np.int64(0), np.int64(4), np.int64(1), np.int64(2), np.int64(0), np.int64(0)] -> pred_mu=1.854, real_mu=1.833, M=163.38t (ok_at_story_drift_limit)
+  [M1 13/30 | nonconvex_knee_convex_gap_chord | d_nc=0.0900 | RMSE_val=0.145] x=[np.int64(0), np.int64(0), np.int64(3), np.int64(0), np.int64(5), np.int64(0)] -> pred_mu=1.891, real_mu=1.843, M=165.18t (ok_at_story_drift_limit)
+  [M1 14/30 | nonconvex_knee_convex_gap_chord | d_nc=0.1350 | RMSE_val=0.136] x=[np.int64(0), np.int64(0), np.int64(0), np.int64(1), np.int64(4), np.int64(0)] -> pred_mu=1.834, real_mu=1.840, M=162.61t (ok_at_story_drift_limit)
+  [M1 15/30 | nonconvex_knee_convex_gap_chord | d_nc=0.1626 | RMSE_val=0.221] x=[np.int64(0), np.int64(0), np.int64(4), np.int64(0), np.int64(2), np.int64(0)] -> pred_mu=1.851, real_mu=1.820, M=163.45t (ok_at_story_drift_limit)
+  [M1 16/30 | nonconvex_knee_convex_gap_chord | d_nc=0.0790 | RMSE_val=0.085] x=[np.int64(2), np.int64(0), np.int64(3), np.int64(0), np.int64(0), np.int64(0)] -> pred_mu=1.859, real_mu=1.791, M=161.85t (ok_at_story_drift_limit)
+  [M1 17/30 | nonconvex_knee_convex_gap_chord | d_nc=0.0916 | RMSE_val=0.138] x=[np.int64(0), np.int64(0), np.int64(1), np.int64(2), np.int64(4), np.int64(0)] -> pred_mu=1.847, real_mu=1.860, M=163.96t (ok_at_story_drift_limit)
+  [M1 18/30 | nonconvex_knee_convex_gap_chord | d_nc=0.1472 | RMSE_val=0.202] x=[np.int64(4), np.int64(0), np.int64(1), np.int64(0), np.int64(0), np.int64(0)] -> pred_mu=1.839, real_mu=1.703, M=161.18t (ok_at_story_drift_limit)
+  [M1 19/30 | nonconvex_knee_convex_gap_chord | d_nc=0.0405 | RMSE_val=0.164] x=[np.int64(0), np.int64(0), np.int64(1), np.int64(5), np.int64(2), np.int64(0)] -> pred_mu=1.895, real_mu=1.847, M=164.35t (ok_at_story_drift_limit)
+  [M1 20/30 | nonconvex_knee_convex_gap_chord | d_nc=0.0503 | RMSE_val=0.099] x=[np.int64(0), np.int64(0), np.int64(2), np.int64(2), np.int64(4), np.int64(4)] -> pred_mu=1.863, real_mu=1.896, M=167.41t (ok_at_story_drift_limit)
+  [M1 21/30 | nonconvex_knee_convex_gap_chord | d_nc=0.0852 | RMSE_val=0.166] x=[np.int64(0), np.int64(0), np.int64(0), np.int64(0), np.int64(6), np.int64(0)] -> pred_mu=1.857, real_mu=1.816, M=163.91t (ok_at_story_drift_limit)
+  [M1 22/30 | nonconvex_knee_convex_gap_chord | d_nc=0.0559 | RMSE_val=0.086] x=[np.int64(0), np.int64(0), np.int64(2), np.int64(3), np.int64(0), np.int64(0)] -> pred_mu=1.834, real_mu=1.857, M=162.21t (ok_at_story_drift_limit)
+  [M1 23/30 | nonconvex_knee_convex_gap_chord | d_nc=0.0371 | RMSE_val=0.083] x=[np.int64(0), np.int64(0), np.int64(0), np.int64(2), np.int64(2), np.int64(0)] -> pred_mu=1.814, real_mu=1.833, M=161.54t (ok_at_story_drift_limit)
+  [M1 24/30 | nonconvex_knee_convex_gap_chord | d_nc=0.0396 | RMSE_val=0.138] x=[np.int64(0), np.int64(0), np.int64(0), np.int64(2), np.int64(0), np.int64(0)] -> pred_mu=1.828, real_mu=1.813, M=160.05t (ok_at_story_drift_limit)
+  [M1 25/30 | nonconvex_knee_convex_gap_chord | d_nc=0.0659 | RMSE_val=0.159] x=[np.int64(0), np.int64(0), np.int64(1), np.int64(2), np.int64(0), np.int64(0)] -> pred_mu=1.831, real_mu=1.825, M=160.74t (ok_at_story_drift_limit)
+  [M1 26/30 | nonconvex_knee_convex_gap_chord | d_nc=0.0892 | RMSE_val=0.154] x=[np.int64(0), np.int64(0), np.int64(1), np.int64(5), np.int64(0), np.int64(0)] -> pred_mu=1.902, real_mu=1.827, M=162.85t (ok_at_story_drift_limit)
+  [M1 27/30 | nonconvex_knee_convex_gap_chord | d_nc=0.0702 | RMSE_val=0.136] x=[np.int64(0), np.int64(0), np.int64(1), np.int64(0), np.int64(4), np.int64(0)] -> pred_mu=1.846, real_mu=1.809, M=162.64t (ok_at_story_drift_limit)
+  [M1 28/30 | nonconvex_knee_convex_gap_chord | d_nc=0.0514 | RMSE_val=0.125] x=[np.int64(0), np.int64(0), np.int64(1), np.int64(2), np.int64(2), np.int64(0)] -> pred_mu=1.847, real_mu=1.845, M=162.24t (ok_at_story_drift_limit)
+  [M1 29/30 | nonconvex_knee_convex_gap_chord | d_nc=0.0635 | RMSE_val=0.046] x=[np.int64(0), np.int64(0), np.int64(2), np.int64(2), np.int64(0), np.int64(1)] -> pred_mu=1.850, real_mu=1.847, M=162.21t (ok_at_story_drift_limit)
+  [M1 30/30 | nonconvex_knee_convex_gap_chord | d_nc=0.0489 | RMSE_val=0.127] x=[np.int64(1), np.int64(0), np.int64(0), np.int64(1), np.int64(0), np.int64(6)] -> pred_mu=1.866, real_mu=1.730, M=163.99t (ok_at_story_drift_limit)
+
+--- Ejecutando M�todo 2: Pure_Random_Search ---
+  [M2 11/30 | uniform_random] x=[np.int64(2), np.int64(3), np.int64(2), np.int64(2), np.int64(1), np.int64(4)] -> M=167.68t, mu=1.894 (ok_at_story_drift_limit)
+  [M2 12/30 | uniform_random] x=[np.int64(5), np.int64(4), np.int64(4), np.int64(3), np.int64(6), np.int64(4)] -> M=176.67t, mu=1.997 (ok_at_story_drift_limit)
+  [M2 13/30 | uniform_random] x=[np.int64(3), np.int64(4), np.int64(2), np.int64(7), np.int64(1), np.int64(6)] -> M=175.77t, mu=1.939 (ok_at_story_drift_limit)
+  [M2 14/30 | uniform_random] x=[np.int64(3), np.int64(5), np.int64(0), np.int64(3), np.int64(5), np.int64(0)] -> M=169.55t, mu=1.732 (ok_at_story_drift_limit)
+  [M2 15/30 | uniform_random] x=[np.int64(6), np.int64(1), np.int64(7), np.int64(1), np.int64(0), np.int64(3)] -> M=172.24t, mu=2.069 (ok_at_story_drift_limit)
+  [M2 16/30 | uniform_random] x=[np.int64(6), np.int64(0), np.int64(4), np.int64(1), np.int64(7), np.int64(3)] -> M=174.80t, mu=1.799 (ok_at_story_drift_limit)
+  [M2 17/30 | uniform_random] x=[np.int64(6), np.int64(6), np.int64(3), np.int64(2), np.int64(0), np.int64(2)] -> M=170.73t, mu=1.667 (ok_at_story_drift_limit)
+  [M2 18/30 | uniform_random] x=[np.int64(3), np.int64(0), np.int64(0), np.int64(1), np.int64(6), np.int64(6)] -> M=170.06t, mu=1.666 (ok_at_story_drift_limit)
+  [M2 19/30 | uniform_random] x=[np.int64(5), np.int64(3), np.int64(3), np.int64(4), np.int64(0), np.int64(0)] -> M=167.92t, mu=1.842 (ok_at_story_drift_limit)
+  [M2 20/30 | uniform_random] x=[np.int64(1), np.int64(6), np.int64(7), np.int64(6), np.int64(1), np.int64(4)] -> M=178.26t, mu=1.757 (ok_at_story_drift_limit)
+  [M2 21/30 | uniform_random] x=[np.int64(2), np.int64(3), np.int64(2), np.int64(5), np.int64(5), np.int64(4)] -> M=173.24t, mu=1.989 (ok_at_story_drift_limit)
+  [M2 22/30 | uniform_random] x=[np.int64(1), np.int64(7), np.int64(7), np.int64(7), np.int64(7), np.int64(5)] -> M=190.75t, mu=1.801 (ok_at_story_drift_limit)
+  [M2 23/30 | uniform_random] x=[np.int64(6), np.int64(6), np.int64(3), np.int64(7), np.int64(5), np.int64(6)] -> M=183.19t, mu=1.755 (ok_at_story_drift_limit)
+  [M2 24/30 | uniform_random] x=[np.int64(5), np.int64(5), np.int64(3), np.int64(1), np.int64(0), np.int64(0)] -> M=167.39t, mu=1.656 (ok_at_story_drift_limit)
+  [M2 25/30 | uniform_random] x=[np.int64(5), np.int64(1), np.int64(7), np.int64(1), np.int64(6), np.int64(3)] -> M=176.85t, mu=2.196 (ok_at_story_drift_limit)
+  [M2 26/30 | uniform_random] x=[np.int64(3), np.int64(3), np.int64(2), np.int64(3), np.int64(4), np.int64(1)] -> M=169.33t, mu=1.904 (ok_at_story_drift_limit)
+  [M2 27/30 | uniform_random] x=[np.int64(4), np.int64(3), np.int64(4), np.int64(1), np.int64(3), np.int64(5)] -> M=172.09t, mu=1.798 (ok_at_story_drift_limit)
+  [M2 28/30 | uniform_random] x=[np.int64(5), np.int64(5), np.int64(5), np.int64(2), np.int64(5), np.int64(3)] -> M=176.02t, mu=1.850 (ok_at_story_drift_limit)
+  [M2 29/30 | uniform_random] x=[np.int64(6), np.int64(7), np.int64(3), np.int64(5), np.int64(3), np.int64(4)] -> M=178.97t, mu=1.679 (ok_at_story_drift_limit)
+  [M2 30/30 | uniform_random] x=[np.int64(0), np.int64(6), np.int64(2), np.int64(0), np.int64(2), np.int64(0)] -> M=165.95t, mu=1.894 (ok_at_story_drift_limit)
+
+--- Ejecutando M�todo 3: Direct_NSGA2 ---
+  [M3 11/30 | nsga2_gen_1] x=[np.int64(2), np.int64(4), np.int64(2), np.int64(3), np.int64(4), np.int64(2)] -> M=170.21t, mu=1.954 (ok_at_story_drift_limit)
+  [M3 12/30 | nsga2_gen_1] x=[np.int64(5), np.int64(4), np.int64(6), np.int64(3), np.int64(2), np.int64(4)] -> M=174.94t, mu=1.925 (ok_at_story_drift_limit)
+  [M3 13/30 | nsga2_gen_1] x=[np.int64(0), np.int64(6), np.int64(3), np.int64(3), np.int64(6), np.int64(7)] -> M=179.15t, mu=1.943 (ok_at_story_drift_limit)
+  [M3 14/30 | nsga2_gen_1] x=[np.int64(2), np.int64(4), np.int64(2), np.int64(1), np.int64(3), np.int64(3)] -> M=168.63t, mu=1.887 (ok_at_story_drift_limit)
+  [M3 15/30 | nsga2_gen_1] x=[np.int64(0), np.int64(1), np.int64(4), np.int64(4), np.int64(1), np.int64(1)] -> M=166.60t, mu=1.901 (ok_at_story_drift_limit)
+  [M3 16/30 | nsga2_gen_1] x=[np.int64(0), np.int64(7), np.int64(1), np.int64(1), np.int64(3), np.int64(0)] -> M=169.11t, mu=1.875 (ok_at_story_drift_limit)
+  [M3 17/30 | nsga2_gen_1] x=[np.int64(2), np.int64(3), np.int64(1), np.int64(6), np.int64(3), np.int64(2)] -> M=170.07t, mu=1.982 (ok_at_story_drift_limit)
+  [M3 18/30 | nsga2_gen_1] x=[np.int64(0), np.int64(3), np.int64(4), np.int64(2), np.int64(0), np.int64(2)] -> M=166.57t, mu=1.895 (ok_at_story_drift_limit)
+  [M3 19/30 | nsga2_gen_1] x=[np.int64(3), np.int64(4), np.int64(3), np.int64(2), np.int64(3), np.int64(3)] -> M=170.54t, mu=1.813 (ok_at_story_drift_limit)
+  [M3 20/30 | nsga2_gen_1] x=[np.int64(7), np.int64(4), np.int64(2), np.int64(2), np.int64(2), np.int64(1)] -> M=170.37t, mu=1.542 (ok_at_story_drift_limit)
+  [M3 21/30 | nsga2_gen_2] x=[np.int64(2), np.int64(6), np.int64(4), np.int64(6), np.int64(4), np.int64(2)] -> M=175.77t, mu=1.921 (ok_at_story_drift_limit)
+  [M3 22/30 | nsga2_gen_2] x=[np.int64(0), np.int64(3), np.int64(3), np.int64(2), np.int64(1), np.int64(2)] -> M=166.34t, mu=1.887 (ok_at_story_drift_limit)
+  [M3 23/30 | nsga2_gen_2] x=[np.int64(1), np.int64(2), np.int64(3), np.int64(0), np.int64(4), np.int64(7)] -> M=172.69t, mu=1.749 (ok_at_story_drift_limit)
+  [M3 24/30 | nsga2_gen_2] x=[np.int64(0), np.int64(3), np.int64(4), np.int64(1), np.int64(3), np.int64(2)] -> M=168.22t, mu=1.928 (ok_at_story_drift_limit)
+  [M3 25/30 | nsga2_gen_2] x=[np.int64(0), np.int64(3), np.int64(4), np.int64(3), np.int64(0), np.int64(2)] -> M=167.23t, mu=1.896 (ok_at_story_drift_limit)
+  [M3 26/30 | nsga2_gen_2] x=[np.int64(4), np.int64(2), np.int64(2), np.int64(5), np.int64(3), np.int64(7)] -> M=175.78t, mu=1.952 (ok_at_story_drift_limit)
+  [M3 27/30 | nsga2_gen_2] x=[np.int64(2), np.int64(3), np.int64(2), np.int64(4), np.int64(6), np.int64(3)] -> M=172.83t, mu=1.985 (ok_at_story_drift_limit)
+  [M3 28/30 | nsga2_gen_2] x=[np.int64(0), np.int64(1), np.int64(2), np.int64(1), np.int64(3), np.int64(3)] -> M=165.83t, mu=1.889 (ok_at_story_drift_limit)
+  [M3 29/30 | nsga2_gen_2] x=[np.int64(2), np.int64(5), np.int64(2), np.int64(3), np.int64(6), np.int64(1)] -> M=172.30t, mu=1.985 (ok_at_story_drift_limit)
+  [M3 30/30 | nsga2_gen_2] x=[np.int64(2), np.int64(4), np.int64(2), np.int64(6), np.int64(3), np.int64(0)] -> M=170.21t, mu=1.974 (ok_at_story_drift_limit)
+
+==================================================================================
+RESUMEN COMPARATIVO FINAL (SOLUCIONES REALMENTE VERIFICADAS EN OPENSEESPY)
+==================================================================================
+M�todo                     | V�lidas |  |PF| |  HV_norm |   AUC_HV | IGD+_emp | T_OpenSees |   T_Instr
+------------------------------------------------------------------------------------------------------
+Active_Pareto_Geometry     |      30 |     8 |   0.7877 |   0.6942 |   0.0612 |     18.29s |    25.03s
+Pure_Random_Search         |      30 |     5 |   0.8764 |   0.6934 |   0.0639 |     19.54s |    19.54s
+Direct_NSGA2               |      30 |     7 |   0.7089 |   0.6455 |   0.0847 |     18.22s |    18.22s
+==================================================================================
+Resultados, curvas (.npz) y gr�ficas guardados en: D:\02.Estudios\1.UNI\2026-II\TESIS\03_Ensayos_y_Modelado\data\results\ensayo_02_portico_3pisos_deriva03_s20261101

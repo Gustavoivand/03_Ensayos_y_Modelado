@@ -1,0 +1,395 @@
+{
+  "A": {
+    "common_reference": {
+      "defined_by_seeds": [
+        2748203414
+      ],
+      "defined_by_n_valid_records": 200,
+      "note": "La caja de normalización y el frente empírico se reconstruyen con TODAS las semillas completadas hasta el momento: el agregado parcial cambia al añadir semillas; solo el agregado final (todas las semillas) es comparable entre campañas.",
+      "a_global_raw": [
+        15.24,
+        -30.0
+      ],
+      "b_global_raw": [
+        20.232,
+        -1.0
+      ],
+      "ref_point_norm": [
+        1.1,
+        1.1
+      ],
+      "ref_point_raw_global": [
+        20.731199999999998,
+        1.9000000000000004
+      ],
+      "empirical_global_front_size": 14,
+      "empirical_global_front_raw": [
+        [
+          15.24,
+          -2.0467339987989854
+        ],
+        [
+          15.36,
+          -2.066030303028969
+        ],
+        [
+          15.48,
+          -2.1562995544124623
+        ],
+        [
+          15.6,
+          -2.244516527392288
+        ],
+        [
+          15.636,
+          -2.4912868990146007
+        ],
+        [
+          15.996,
+          -2.5119547430083347
+        ],
+        [
+          16.236,
+          -2.687209935702562
+        ],
+        [
+          16.5,
+          -3.114730700360517
+        ],
+        [
+          16.62,
+          -3.1586661668093337
+        ],
+        [
+          17.04,
+          -3.2068259917981696
+        ],
+        [
+          17.328,
+          -3.317783157345818
+        ],
+        [
+          17.448,
+          -3.486915172686069
+        ],
+        [
+          17.868,
+          -3.6466081441781415
+        ],
+        [
+          17.988,
+          -3.7973642457861
+        ]
+      ]
+    },
+    "global_common_reference_by_method": {
+      "Active_Pareto_Geometry": {
+        "n_runs": 1,
+        "n_runs_with_valid_front": 1,
+        "hv_global_norm": {
+          "mean": 0.1776338727692353,
+          "std": 0.0,
+          "median": 0.1776338727692353,
+          "iqr": 0.0,
+          "min": 0.1776338727692353,
+          "max": 0.1776338727692353
+        },
+        "auc_hv_global_norm": {
+          "mean": 0.16759261309450518,
+          "std": 0.0,
+          "median": 0.16759261309450518,
+          "iqr": 0.0,
+          "min": 0.16759261309450518,
+          "max": 0.16759261309450518
+        },
+        "igd_plus_empirical_global_norm": {
+          "mean": 0.02415230461874002,
+          "std": 0.0,
+          "median": 0.02415230461874002,
+          "iqr": 0.0,
+          "min": 0.02415230461874002,
+          "max": 0.02415230461874002
+        },
+        "instrumented_wall_sec_mean": 19.190374300349504,
+        "opensees_sec_mean": 1.7594606003258377
+      },
+      "Active_Gap_Only": {
+        "n_runs": 1,
+        "n_runs_with_valid_front": 1,
+        "hv_global_norm": {
+          "mean": 0.18393443327226533,
+          "std": 0.0,
+          "median": 0.18393443327226533,
+          "iqr": 0.0,
+          "min": 0.18393443327226533,
+          "max": 0.18393443327226533
+        },
+        "auc_hv_global_norm": {
+          "mean": 0.1680245318882805,
+          "std": 0.0,
+          "median": 0.1680245318882805,
+          "iqr": 0.0,
+          "min": 0.1680245318882805,
+          "max": 0.1680245318882805
+        },
+        "igd_plus_empirical_global_norm": {
+          "mean": 0.015868602348623702,
+          "std": 0.0,
+          "median": 0.015868602348623702,
+          "iqr": 0.0,
+          "min": 0.015868602348623702,
+          "max": 0.015868602348623702
+        },
+        "instrumented_wall_sec_mean": 18.78109600028256,
+        "opensees_sec_mean": 1.7371854000375606
+      },
+      "Active_Knee_Only": {
+        "n_runs": 1,
+        "n_runs_with_valid_front": 1,
+        "hv_global_norm": {
+          "mean": 0.19457058754653214,
+          "std": 0.0,
+          "median": 0.19457058754653214,
+          "iqr": 0.0,
+          "min": 0.19457058754653214,
+          "max": 0.19457058754653214
+        },
+        "auc_hv_global_norm": {
+          "mean": 0.17564420749376844,
+          "std": 0.0,
+          "median": 0.17564420749376844,
+          "iqr": 0.0,
+          "min": 0.17564420749376844,
+          "max": 0.17564420749376844
+        },
+        "igd_plus_empirical_global_norm": {
+          "mean": 0.0037263033583638757,
+          "std": 0.0,
+          "median": 0.0037263033583638757,
+          "iqr": 0.0,
+          "min": 0.0037263033583638757,
+          "max": 0.0037263033583638757
+        },
+        "instrumented_wall_sec_mean": 20.602694799308665,
+        "opensees_sec_mean": 2.434684399922844
+      },
+      "Active_Random_Front": {
+        "n_runs": 1,
+        "n_runs_with_valid_front": 1,
+        "hv_global_norm": {
+          "mean": 0.1963741683084966,
+          "std": 0.0,
+          "median": 0.1963741683084966,
+          "iqr": 0.0,
+          "min": 0.1963741683084966,
+          "max": 0.1963741683084966
+        },
+        "auc_hv_global_norm": {
+          "mean": 0.1761469980844611,
+          "std": 0.0,
+          "median": 0.1761469980844611,
+          "iqr": 0.0,
+          "min": 0.1761469980844611,
+          "max": 0.1761469980844611
+        },
+        "igd_plus_empirical_global_norm": {
+          "mean": 0.003411827893037511,
+          "std": 0.0,
+          "median": 0.003411827893037511,
+          "iqr": 0.0,
+          "min": 0.003411827893037511,
+          "max": 0.003411827893037511
+        },
+        "instrumented_wall_sec_mean": 20.338039400056005,
+        "opensees_sec_mean": 2.248917299963068
+      }
+    },
+    "paired_differences_global_hv": {
+      "geom_minus_active_gap_only": {
+        "values": [
+          -0.006300560503030017
+        ],
+        "wins": 0,
+        "ties": 0,
+        "losses": 1,
+        "stats": {
+          "mean": -0.006300560503030017,
+          "std": 0.0,
+          "median": -0.006300560503030017,
+          "iqr": 0.0,
+          "min": -0.006300560503030017,
+          "max": -0.006300560503030017
+        }
+      },
+      "geom_minus_active_knee_only": {
+        "values": [
+          -0.01693671477729683
+        ],
+        "wins": 0,
+        "ties": 0,
+        "losses": 1,
+        "stats": {
+          "mean": -0.01693671477729683,
+          "std": 0.0,
+          "median": -0.01693671477729683,
+          "iqr": 0.0,
+          "min": -0.01693671477729683,
+          "max": -0.01693671477729683
+        }
+      },
+      "geom_minus_active_random_front": {
+        "values": [
+          -0.018740295539261292
+        ],
+        "wins": 0,
+        "ties": 0,
+        "losses": 1,
+        "stats": {
+          "mean": -0.018740295539261292,
+          "std": 0.0,
+          "median": -0.018740295539261292,
+          "iqr": 0.0,
+          "min": -0.018740295539261292,
+          "max": -0.018740295539261292
+        }
+      }
+    },
+    "within_seed_relative_by_method": {
+      "Active_Pareto_Geometry": {
+        "note": "Normalización interna relativa a cada semilla individual (no comparable directamente entre escalas distintas).",
+        "hv_within_seed_norm": {
+          "mean": 0.1776338727692353,
+          "std": 0.0,
+          "median": 0.1776338727692353,
+          "iqr": 0.0,
+          "min": 0.1776338727692353,
+          "max": 0.1776338727692353
+        },
+        "igd_plus_empirical_within_seed_norm": {
+          "mean": 0.02415230461874002,
+          "std": 0.0,
+          "median": 0.02415230461874002,
+          "iqr": 0.0,
+          "min": 0.02415230461874002,
+          "max": 0.02415230461874002
+        }
+      },
+      "Active_Gap_Only": {
+        "note": "Normalización interna relativa a cada semilla individual (no comparable directamente entre escalas distintas).",
+        "hv_within_seed_norm": {
+          "mean": 0.18393443327226533,
+          "std": 0.0,
+          "median": 0.18393443327226533,
+          "iqr": 0.0,
+          "min": 0.18393443327226533,
+          "max": 0.18393443327226533
+        },
+        "igd_plus_empirical_within_seed_norm": {
+          "mean": 0.015868602348623702,
+          "std": 0.0,
+          "median": 0.015868602348623702,
+          "iqr": 0.0,
+          "min": 0.015868602348623702,
+          "max": 0.015868602348623702
+        }
+      },
+      "Active_Knee_Only": {
+        "note": "Normalización interna relativa a cada semilla individual (no comparable directamente entre escalas distintas).",
+        "hv_within_seed_norm": {
+          "mean": 0.19457058754653214,
+          "std": 0.0,
+          "median": 0.19457058754653214,
+          "iqr": 0.0,
+          "min": 0.19457058754653214,
+          "max": 0.19457058754653214
+        },
+        "igd_plus_empirical_within_seed_norm": {
+          "mean": 0.0037263033583638757,
+          "std": 0.0,
+          "median": 0.0037263033583638757,
+          "iqr": 0.0,
+          "min": 0.0037263033583638757,
+          "max": 0.0037263033583638757
+        }
+      },
+      "Active_Random_Front": {
+        "note": "Normalización interna relativa a cada semilla individual (no comparable directamente entre escalas distintas).",
+        "hv_within_seed_norm": {
+          "mean": 0.1963741683084966,
+          "std": 0.0,
+          "median": 0.1963741683084966,
+          "iqr": 0.0,
+          "min": 0.1963741683084966,
+          "max": 0.1963741683084966
+        },
+        "igd_plus_empirical_within_seed_norm": {
+          "mean": 0.003411827893037511,
+          "std": 0.0,
+          "median": 0.003411827893037511,
+          "iqr": 0.0,
+          "min": 0.003411827893037511,
+          "max": 0.003411827893037511
+        }
+      }
+    },
+    "per_seed_runs": [
+      {
+        "seed": 2748203414,
+        "methods": {
+          "Active_Pareto_Geometry": {
+            "has_valid_front": true,
+            "n_valid_evals": 50,
+            "pareto_size": 12,
+            "hv_global_norm": 0.1776338727692353,
+            "hv_global_raw": 25.715700493056637,
+            "auc_hv_global_norm": 0.16759261309450518,
+            "igd_plus_empirical_global_norm": 0.02415230461874002,
+            "within_seed_hv_norm": 0.1776338727692353,
+            "within_seed_igd_plus_norm": 0.02415230461874002,
+            "total_opensees_sec": 1.7594606003258377,
+            "total_wall_sec": 19.190374300349504
+          },
+          "Active_Gap_Only": {
+            "has_valid_front": true,
+            "n_valid_evals": 50,
+            "pareto_size": 11,
+            "hv_global_norm": 0.18393443327226533,
+            "hv_global_raw": 26.627820035959292,
+            "auc_hv_global_norm": 0.1680245318882805,
+            "igd_plus_empirical_global_norm": 0.015868602348623702,
+            "within_seed_hv_norm": 0.18393443327226533,
+            "within_seed_igd_plus_norm": 0.015868602348623702,
+            "total_opensees_sec": 1.7371854000375606,
+            "total_wall_sec": 18.78109600028256
+          },
+          "Active_Knee_Only": {
+            "has_valid_front": true,
+            "n_valid_evals": 50,
+            "pareto_size": 11,
+            "hv_global_norm": 0.19457058754653214,
+            "hv_global_raw": 28.16759481793634,
+            "auc_hv_global_norm": 0.17564420749376844,
+            "igd_plus_empirical_global_norm": 0.0037263033583638757,
+            "within_seed_hv_norm": 0.19457058754653214,
+            "within_seed_igd_plus_norm": 0.0037263033583638757,
+            "total_opensees_sec": 2.434684399922844,
+            "total_wall_sec": 20.602694799308665
+          },
+          "Active_Random_Front": {
+            "has_valid_front": true,
+            "n_valid_evals": 50,
+            "pareto_size": 14,
+            "hv_global_norm": 0.1963741683084966,
+            "hv_global_raw": 28.4286955976844,
+            "auc_hv_global_norm": 0.1761469980844611,
+            "igd_plus_empirical_global_norm": 0.003411827893037511,
+            "within_seed_hv_norm": 0.1963741683084966,
+            "within_seed_igd_plus_norm": 0.003411827893037511,
+            "total_opensees_sec": 2.248917299963068,
+            "total_wall_sec": 20.338039400056005
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "config_sha256": "9612230bc2e946ecaf6d66ec771f6cbca1aa5236a276c9ea0f22069d090b6522",
+  "fingerprints": {
+    "e2k_sha256": "a864729041d775c92da010ce9b3f5fa11be6fdcf3ee781aaf5cd9ab739a59323",
+    "code_sha256": "ecc6431037ea74bad6a876b329e46e9c34a6a47b4109cec9d4253fb68aa0327d",
+    "problem_fingerprint_sha256": "0f154f266f0493bb7d92b179071786ab3360bab0d7998fc3179eabfa462be4ec"
+  },
+  "seeds": [
+    3796957675,
+    4004685319,
+    940791985,
+    3241202259,
+    2406599690,
+    1148248229,
+    4032636751,
+    3539702168,
+    3045073403,
+    1682651326
+  ],
+  "fixed_reference_bounds": {
+    "f1_min": 158.72740000000002,
+    "f1_max": 197.701,
+    "f2_min": -2.0,
+    "f2_max": -1.0
+  },
+  "normalized_reference": [
+    1.1,
+    1.1
+  ],
+  "mu_bounds_rationale": "[1,2] fixed before campaign; conservative reporting box informed by prior calibration, not a proven physical bound; no clipping of outliers.",
+  "primary_comparison": "paired final HV geometric minus random at B=50",
+  "secondary": [
+    "paired HV geometric minus direct NSGA-II",
+    "AUC_HV",
+    "validity",
+    "instrumented time"
+  ],
+  "uncertainty": "95% percentile bootstrap CI of paired mean and median (20000 resamples); exact paired sign-flip test of mean under symmetric null, exploratory.",
+  "calibration_seed_excluded_from_inference": 20261101,
+  "budget_includes_failed_queries": true,
+  "n_initial_shared": 10,
+  "no_parameter_changes_or_seed_replacement_after_results": true
+}

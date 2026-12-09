@@ -1,0 +1,586 @@
+{
+  "BNH": {
+    "knee": [
+      36.144139103068284,
+      16.52477914795317
+    ],
+    "knee_norm": [
+      0.2657657286990315,
+      0.27227780756419934
+    ],
+    "eps": 0.01,
+    "rho": 0.1,
+    "puntos": {
+      "n_seeds": 10,
+      "primary": {
+        "CHVEI_C": {
+          "mean": 12.7,
+          "median": 13.0,
+          "min": 11.0,
+          "max": 15.0,
+          "paired_focus_minus_method": {
+            "mean": 2.7,
+            "ci95": [
+              1.9,
+              3.5
+            ],
+            "wins": 9,
+            "ties": 1,
+            "losses": 0
+          }
+        },
+        "mix_A_gp": {
+          "mean": 14.4,
+          "median": 14.5,
+          "min": 9.0,
+          "max": 20.0,
+          "paired_focus_minus_method": {
+            "mean": 1.0,
+            "ci95": [
+              -1.2,
+              3.4
+            ],
+            "wins": 5,
+            "ties": 1,
+            "losses": 4
+          }
+        },
+        "anchor_CHVEI": {
+          "mean": 47.4,
+          "median": 48.0,
+          "min": 40.0,
+          "max": 53.0,
+          "paired_focus_minus_method": {
+            "mean": -32.0,
+            "ci95": [
+              -33.802499999999995,
+              -29.9
+            ],
+            "wins": 0,
+            "ties": 0,
+            "losses": 10
+          }
+        },
+        "anchor_CHVEI_f10": {
+          "mean": 27.8,
+          "median": 28.5,
+          "min": 23.0,
+          "max": 32.0,
+          "paired_focus_minus_method": {
+            "mean": -12.4,
+            "ci95": [
+              -13.6,
+              -11.0
+            ],
+            "wins": 0,
+            "ties": 0,
+            "losses": 10
+          }
+        },
+        "anchor_CHVEI_f20": {
+          "mean": 15.4,
+          "median": 15.5,
+          "min": 14.0,
+          "max": 18.0
+        }
+      },
+      "sensitivity": {
+        "eps=0.005,rho=0.05": {
+          "CHVEI_C": 6.3,
+          "mix_A_gp": 5.8,
+          "anchor_CHVEI": 36.6,
+          "anchor_CHVEI_f10": 13.7,
+          "anchor_CHVEI_f20": 7.6
+        },
+        "eps=0.005,rho=0.1": {
+          "CHVEI_C": 12.7,
+          "mix_A_gp": 14.1,
+          "anchor_CHVEI": 47.4,
+          "anchor_CHVEI_f10": 27.8,
+          "anchor_CHVEI_f20": 15.4
+        },
+        "eps=0.005,rho=0.2": {
+          "CHVEI_C": 25.3,
+          "mix_A_gp": 28.1,
+          "anchor_CHVEI": 53.1,
+          "anchor_CHVEI_f10": 49.4,
+          "anchor_CHVEI_f20": 30.5
+        },
+        "eps=0.01,rho=0.05": {
+          "CHVEI_C": 6.3,
+          "mix_A_gp": 6.0,
+          "anchor_CHVEI": 36.6,
+          "anchor_CHVEI_f10": 13.7,
+          "anchor_CHVEI_f20": 7.6
+        },
+        "eps=0.01,rho=0.1": {
+          "CHVEI_C": 12.7,
+          "mix_A_gp": 14.4,
+          "anchor_CHVEI": 47.4,
+          "anchor_CHVEI_f10": 27.8,
+          "anchor_CHVEI_f20": 15.4
+        },
+        "eps=0.01,rho=0.2": {
+          "CHVEI_C": 25.3,
+          "mix_A_gp": 28.6,
+          "anchor_CHVEI": 53.1,
+          "anchor_CHVEI_f10": 49.5,
+          "anchor_CHVEI_f20": 30.5
+        },
+        "eps=0.02,rho=0.05": {
+          "CHVEI_C": 6.3,
+          "mix_A_gp": 6.0,
+          "anchor_CHVEI": 36.6,
+          "anchor_CHVEI_f10": 13.7,
+          "anchor_CHVEI_f20": 7.6
+        },
+        "eps=0.02,rho=0.1": {
+          "CHVEI_C": 12.7,
+          "mix_A_gp": 14.4,
+          "anchor_CHVEI": 47.4,
+          "anchor_CHVEI_f10": 27.8,
+          "anchor_CHVEI_f20": 15.4
+        },
+        "eps=0.02,rho=0.2": {
+          "CHVEI_C": 25.3,
+          "mix_A_gp": 28.6,
+          "anchor_CHVEI": 53.1,
+          "anchor_CHVEI_f10": 49.5,
+          "anchor_CHVEI_f20": 30.5
+        }
+      }
+    },
+    "cobertura_pct": {
+      "n_seeds": 10,
+      "primary": {
+        "CHVEI_C": {
+          "mean": 94.79627989371124,
+          "median": 96.74490699734278,
+          "min": 86.31532329495128,
+          "max": 99.91142604074402,
+          "paired_focus_minus_method": {
+            "mean": 3.312666076173605,
+            "ci95": [
+              1.355181576616475,
+              5.487156775907882
+            ],
+            "wins": 9,
+            "ties": 0,
+            "losses": 1
+          }
+        },
+        "mix_A_gp": {
+          "mean": 73.26395039858282,
+          "median": 74.00354295837025,
+          "min": 54.65013286093888,
+          "max": 91.2754650132861,
+          "paired_focus_minus_method": {
+            "mean": 24.844995571302036,
+            "ci95": [
+              18.427590788308233,
+              31.510296722763506
+            ],
+            "wins": 10,
+            "ties": 0,
+            "losses": 0
+          }
+        },
+        "anchor_CHVEI": {
+          "mean": 93.01151461470327,
+          "median": 94.79627989371124,
+          "min": 79.84942426926483,
+          "max": 100.0,
+          "paired_focus_minus_method": {
+            "mean": 5.097431355181575,
+            "ci95": [
+              0.7749114260407424,
+              9.561558901682904
+            ],
+            "wins": 5,
+            "ties": 2,
+            "losses": 3
+          }
+        },
+        "anchor_CHVEI_f10": {
+          "mean": 100.0,
+          "median": 100.0,
+          "min": 100.0,
+          "max": 100.0,
+          "paired_focus_minus_method": {
+            "mean": -1.8910540301151486,
+            "ci95": [
+              -3.2240921169176304,
+              -0.6953055801594331
+            ],
+            "wins": 0,
+            "ties": 4,
+            "losses": 6
+          }
+        },
+        "anchor_CHVEI_f20": {
+          "mean": 98.10894596988484,
+          "median": 98.78210806023029,
+          "min": 94.1098317094774,
+          "max": 100.0
+        }
+      },
+      "sensitivity": {
+        "eps=0.005,rho=0.05": {
+          "CHVEI_C": 63.106194690265475,
+          "mix_A_gp": 41.65486725663717,
+          "anchor_CHVEI": 99.9203539823009,
+          "anchor_CHVEI_f10": 97.20353982300885,
+          "anchor_CHVEI_f20": 73.39823008849558
+        },
+        "eps=0.005,rho=0.1": {
+          "CHVEI_C": 63.05137289636847,
+          "mix_A_gp": 48.94596988485385,
+          "anchor_CHVEI": 84.40655447298495,
+          "anchor_CHVEI_f10": 97.59521700620017,
+          "anchor_CHVEI_f20": 74.82285208148805
+        },
+        "eps=0.005,rho=0.2": {
+          "CHVEI_C": 62.60453736654804,
+          "mix_A_gp": 48.79670818505338,
+          "anchor_CHVEI": 56.42793594306049,
+          "anchor_CHVEI_f10": 88.4096975088968,
+          "anchor_CHVEI_f20": 74.44395017793595
+        },
+        "eps=0.01,rho=0.05": {
+          "CHVEI_C": 94.09734513274336,
+          "mix_A_gp": 64.23893805309736,
+          "anchor_CHVEI": 100.0,
+          "anchor_CHVEI_f10": 100.0,
+          "anchor_CHVEI_f20": 97.41592920353983
+        },
+        "eps=0.01,rho=0.1": {
+          "CHVEI_C": 94.79627989371124,
+          "mix_A_gp": 73.26395039858282,
+          "anchor_CHVEI": 93.01151461470327,
+          "anchor_CHVEI_f10": 100.0,
+          "anchor_CHVEI_f20": 98.10894596988484
+        },
+        "eps=0.01,rho=0.2": {
+          "CHVEI_C": 95.08896797153025,
+          "mix_A_gp": 74.644128113879,
+          "anchor_CHVEI": 74.30160142348754,
+          "anchor_CHVEI_f10": 96.46129893238435,
+          "anchor_CHVEI_f20": 98.36743772241994
+        },
+        "eps=0.02,rho=0.05": {
+          "CHVEI_C": 99.98230088495575,
+          "mix_A_gp": 88.21238938053098,
+          "anchor_CHVEI": 100.0,
+          "anchor_CHVEI_f10": 100.0,
+          "anchor_CHVEI_f20": 100.0
+        },
+        "eps=0.02,rho=0.1": {
+          "CHVEI_C": 99.9911426040744,
+          "mix_A_gp": 93.51195748449956,
+          "anchor_CHVEI": 97.79893711248893,
+          "anchor_CHVEI_f10": 100.0,
+          "anchor_CHVEI_f20": 100.0
+        },
+        "eps=0.02,rho=0.2": {
+          "CHVEI_C": 99.9688612099644,
+          "mix_A_gp": 92.77135231316727,
+          "anchor_CHVEI": 92.9782028469751,
+          "anchor_CHVEI_f10": 99.40391459074735,
+          "anchor_CHVEI_f20": 100.0
+        }
+      }
+    }
+  },
+  "SRN": {
+    "knee": [
+      23.51371959116125,
+      -23.747126439658047
+    ],
+    "knee_norm": [
+      0.06273771954533268,
+      0.8812457052972957
+    ],
+    "eps": 0.01,
+    "rho": 0.1,
+    "puntos": {
+      "n_seeds": 10,
+      "primary": {
+        "CHVEI_C": {
+          "mean": 10.6,
+          "median": 10.5,
+          "min": 9.0,
+          "max": 12.0,
+          "paired_focus_minus_method": {
+            "mean": 1.3,
+            "ci95": [
+              0.0,
+              2.6
+            ],
+            "wins": 6,
+            "ties": 1,
+            "losses": 3
+          }
+        },
+        "mix_A_gp": {
+          "mean": 12.1,
+          "median": 12.0,
+          "min": 8.0,
+          "max": 18.0,
+          "paired_focus_minus_method": {
+            "mean": -0.2,
+            "ci95": [
+              -2.3,
+              1.7
+            ],
+            "wins": 5,
+            "ties": 2,
+            "losses": 3
+          }
+        },
+        "anchor_CHVEI": {
+          "mean": 18.4,
+          "median": 18.0,
+          "min": 13.0,
+          "max": 25.0,
+          "paired_focus_minus_method": {
+            "mean": -6.5,
+            "ci95": [
+              -8.1,
+              -5.0
+            ],
+            "wins": 0,
+            "ties": 0,
+            "losses": 10
+          }
+        },
+        "anchor_CHVEI_f10": {
+          "mean": 14.0,
+          "median": 14.5,
+          "min": 10.0,
+          "max": 16.0,
+          "paired_focus_minus_method": {
+            "mean": -2.1,
+            "ci95": [
+              -3.0,
+              -1.2
+            ],
+            "wins": 0,
+            "ties": 2,
+            "losses": 8
+          }
+        },
+        "anchor_CHVEI_f20": {
+          "mean": 11.9,
+          "median": 12.0,
+          "min": 9.0,
+          "max": 15.0
+        }
+      },
+      "sensitivity": {
+        "eps=0.005,rho=0.05": {
+          "CHVEI_C": 5.0,
+          "mix_A_gp": 5.2,
+          "anchor_CHVEI": 10.9,
+          "anchor_CHVEI_f10": 7.4,
+          "anchor_CHVEI_f20": 6.1
+        },
+        "eps=0.005,rho=0.1": {
+          "CHVEI_C": 10.3,
+          "mix_A_gp": 9.5,
+          "anchor_CHVEI": 17.9,
+          "anchor_CHVEI_f10": 13.7,
+          "anchor_CHVEI_f20": 11.7
+        },
+        "eps=0.005,rho=0.2": {
+          "CHVEI_C": 17.5,
+          "mix_A_gp": 16.0,
+          "anchor_CHVEI": 26.1,
+          "anchor_CHVEI_f10": 23.2,
+          "anchor_CHVEI_f20": 20.0
+        },
+        "eps=0.01,rho=0.05": {
+          "CHVEI_C": 5.2,
+          "mix_A_gp": 6.5,
+          "anchor_CHVEI": 11.2,
+          "anchor_CHVEI_f10": 7.5,
+          "anchor_CHVEI_f20": 6.3
+        },
+        "eps=0.01,rho=0.1": {
+          "CHVEI_C": 10.6,
+          "mix_A_gp": 12.1,
+          "anchor_CHVEI": 18.4,
+          "anchor_CHVEI_f10": 14.0,
+          "anchor_CHVEI_f20": 11.9
+        },
+        "eps=0.01,rho=0.2": {
+          "CHVEI_C": 18.5,
+          "mix_A_gp": 20.5,
+          "anchor_CHVEI": 27.0,
+          "anchor_CHVEI_f10": 24.0,
+          "anchor_CHVEI_f20": 20.5
+        },
+        "eps=0.02,rho=0.05": {
+          "CHVEI_C": 5.3,
+          "mix_A_gp": 7.5,
+          "anchor_CHVEI": 11.2,
+          "anchor_CHVEI_f10": 7.5,
+          "anchor_CHVEI_f20": 6.3
+        },
+        "eps=0.02,rho=0.1": {
+          "CHVEI_C": 10.7,
+          "mix_A_gp": 13.6,
+          "anchor_CHVEI": 18.4,
+          "anchor_CHVEI_f10": 14.1,
+          "anchor_CHVEI_f20": 11.9
+        },
+        "eps=0.02,rho=0.2": {
+          "CHVEI_C": 18.6,
+          "mix_A_gp": 22.8,
+          "anchor_CHVEI": 27.7,
+          "anchor_CHVEI_f10": 24.5,
+          "anchor_CHVEI_f20": 21.0
+        }
+      }
+    },
+    "cobertura_pct": {
+      "n_seeds": 10,
+      "primary": {
+        "CHVEI_C": {
+          "mean": 89.6895922093731,
+          "median": 90.4138770541692,
+          "min": 82.22763237979306,
+          "max": 96.10468654899574,
+          "paired_focus_minus_method": {
+            "mean": 2.1545952525867333,
+            "ci95": [
+              -1.7041996348143584,
+              6.038040170419967
+            ],
+            "wins": 7,
+            "ties": 0,
+            "losses": 3
+          }
+        },
+        "mix_A_gp": {
+          "mean": 74.02921485088254,
+          "median": 74.8934875228241,
+          "min": 61.655508216676814,
+          "max": 93.24406573341449,
+          "paired_focus_minus_method": {
+            "mean": 17.814972611077298,
+            "ci95": [
+              12.714546561168596,
+              22.118076688983564
+            ],
+            "wins": 10,
+            "ties": 0,
+            "losses": 0
+          }
+        },
+        "anchor_CHVEI": {
+          "mean": 97.38892270237372,
+          "median": 97.90018259281801,
+          "min": 94.64394400486914,
+          "max": 98.78271454656117,
+          "paired_focus_minus_method": {
+            "mean": -5.544735240413873,
+            "ci95": [
+              -8.368989653073639,
+              -2.9640900791235465
+            ],
+            "wins": 1,
+            "ties": 0,
+            "losses": 9
+          }
+        },
+        "anchor_CHVEI_f10": {
+          "mean": 95.79427875836885,
+          "median": 98.44796104686549,
+          "min": 84.05356055995131,
+          "max": 99.87827145465612,
+          "paired_focus_minus_method": {
+            "mean": -3.950091296409005,
+            "ci95": [
+              -5.79427875836883,
+              -1.8807060255629922
+            ],
+            "wins": 2,
+            "ties": 0,
+            "losses": 8
+          }
+        },
+        "anchor_CHVEI_f20": {
+          "mean": 91.84418746195982,
+          "median": 92.84844796104687,
+          "min": 83.38405356055996,
+          "max": 98.90444309190505
+        }
+      },
+      "sensitivity": {
+        "eps=0.005,rho=0.05": {
+          "CHVEI_C": 48.81799163179916,
+          "mix_A_gp": 40.24058577405857,
+          "anchor_CHVEI": 80.26150627615063,
+          "anchor_CHVEI_f10": 65.40794979079499,
+          "anchor_CHVEI_f20": 58.93305439330544
+        },
+        "eps=0.005,rho=0.1": {
+          "CHVEI_C": 50.23737066342057,
+          "mix_A_gp": 42.87888009738284,
+          "anchor_CHVEI": 74.2665855143031,
+          "anchor_CHVEI_f10": 63.92574558734024,
+          "anchor_CHVEI_f20": 57.6141205112599
+        },
+        "eps=0.005,rho=0.2": {
+          "CHVEI_C": 49.236832676460054,
+          "mix_A_gp": 41.852382658545324,
+          "anchor_CHVEI": 66.67502687208885,
+          "anchor_CHVEI_f10": 63.99498387674667,
+          "anchor_CHVEI_f20": 59.061268362594056
+        },
+        "eps=0.01,rho=0.05": {
+          "CHVEI_C": 87.81380753138076,
+          "mix_A_gp": 73.17991631799163,
+          "anchor_CHVEI": 99.39330543933053,
+          "anchor_CHVEI_f10": 95.88912133891213,
+          "anchor_CHVEI_f20": 91.34937238493724
+        },
+        "eps=0.01,rho=0.1": {
+          "CHVEI_C": 89.6895922093731,
+          "mix_A_gp": 74.02921485088254,
+          "anchor_CHVEI": 97.38892270237372,
+          "anchor_CHVEI_f10": 95.79427875836885,
+          "anchor_CHVEI_f20": 91.84418746195982
+        },
+        "eps=0.01,rho=0.2": {
+          "CHVEI_C": 89.61304192045861,
+          "mix_A_gp": 76.09100680759585,
+          "anchor_CHVEI": 94.89430311716231,
+          "anchor_CHVEI_f10": 95.3278394840559,
+          "anchor_CHVEI_f20": 92.90576854174132
+        },
+        "eps=0.02,rho=0.05": {
+          "CHVEI_C": 100.0,
+          "mix_A_gp": 97.85564853556484,
+          "anchor_CHVEI": 100.0,
+          "anchor_CHVEI_f10": 100.0,
+          "anchor_CHVEI_f20": 100.0
+        },
+        "eps=0.02,rho=0.1": {
+          "CHVEI_C": 99.96348143639685,
+          "mix_A_gp": 96.94461351186854,
+          "anchor_CHVEI": 99.98174071819842,
+          "anchor_CHVEI_f10": 100.0,
+          "anchor_CHVEI_f20": 99.96956786366403
+        },
+        "eps=0.02,rho=0.2": {
+          "CHVEI_C": 99.97850232891437,
+          "mix_A_gp": 96.71802221426012,
+          "anchor_CHVEI": 99.86743102830528,
+          "anchor_CHVEI_f10": 99.99283410963812,
+          "anchor_CHVEI_f20": 99.94983876746686
+        }
+      }
+    }
+  }
+}

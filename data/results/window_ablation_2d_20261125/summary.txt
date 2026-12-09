@@ -1,0 +1,74 @@
+Ablación de ventana 2D (4 pórticos x 30 semillas)
+brazo                             hv        interior  knee_chord_0.1  knee_chord_0.2 knee_utopia_0.1 knee_utopia_0.2
+random@50                      86.21            2.26            8.25            7.45            8.26            8.24
+CHVEI_ard@50                   94.57            8.12           26.29           27.07           21.32           24.09
+win_adapt@50                   90.41            7.21           28.54           29.32           28.12           30.04
+win_fixed25@50                 92.71            8.25           30.04           31.16           24.47           28.12
+win_fixed10@50                 89.94            7.35           27.92           29.84           28.29           31.17
+NSGA2@50                       86.64            2.95            8.92            9.01           11.36           10.77
+NSGA2@125                      94.34           10.02           38.25           34.72           38.92           35.69
+
+Contrastes prerregistrados (knee_chord_0.1 a B=50; Holm sobre permutación por bloques):
+  P1: win_adapt - win_fixed25@50: -1.50 [-6.42; +3.33] p_bloq=0.5697 p_Holm=1.0000 p_Wilc=0.8930 p_signos=0.9050 G/E/P=34/50/36
+  P2: win_adapt - win_fixed10@50: +0.62 [-4.17; +5.46] p_bloq=0.8170 p_Holm=1.0000 p_Wilc=0.9505 p_signos=0.9036 G/E/P=35/52/33
+  P3: win_adapt - CHVEI_ard@50: +2.25 [-2.42; +7.00] p_bloq=0.3759 p_Holm=1.0000 p_Wilc=0.2686 p_signos=0.7982 G/E/P=32/59/29
+Decisión según la regla prerregistrada: ley_de_radio_no_respaldada
+
+Secundarias (media [IC95 bloques] G/E/P):
+  win_adapt@50 - win_fixed25@50
+    hv                  -2.29 [-2.79; -1.84] 20/0/100 p_Wilc=0.0000
+    interior            -1.04 [-1.56; -0.54] 36/15/69 p_Wilc=0.0002
+    knee_chord_0.1      -1.50 [-6.54; +3.42] 34/50/36 p_Wilc=0.8930
+    knee_chord_0.2      -1.84 [-5.84; +1.92] 39/31/50 p_Wilc=0.4992
+    knee_utopia_0.1     +3.65 [-0.61; +7.93] 41/55/24 p_Wilc=0.1021
+    knee_utopia_0.2     +1.91 [-1.59; +5.37] 51/31/38 p_Wilc=0.3118
+  win_adapt@50 - win_fixed10@50
+    hv                  +0.48 [-0.03; +1.01] 75/0/45 p_Wilc=0.0254
+    interior            -0.14 [-0.52; +0.25] 45/15/60 p_Wilc=0.3530
+    knee_chord_0.1      +0.62 [-4.12; +5.50] 35/52/33 p_Wilc=0.9505
+    knee_chord_0.2      -0.52 [-3.60; +2.59] 43/36/41 p_Wilc=0.7530
+    knee_utopia_0.1     -0.17 [-3.62; +3.18] 33/50/37 p_Wilc=0.9179
+    knee_utopia_0.2     -1.13 [-3.97; +1.58] 40/25/55 p_Wilc=0.5624
+  win_adapt@50 - CHVEI_ard@50
+    hv                  -4.15 [-4.71; -3.61] 9/0/111 p_Wilc=0.0000
+    interior            -0.92 [-1.53; -0.33] 44/13/63 p_Wilc=0.0024
+    knee_chord_0.1      +2.25 [-2.46; +7.04] 32/59/29 p_Wilc=0.2686
+    knee_chord_0.2      +2.25 [-1.25; +5.84] 44/41/35 p_Wilc=0.1858
+    knee_utopia_0.1     +6.81 [+2.18; +11.42] 50/47/23 p_Wilc=0.0034
+    knee_utopia_0.2     +5.94 [+2.80; +9.34] 61/28/31 p_Wilc=0.0009
+  win_adapt@50 - NSGA2@50
+    hv                  +3.78 [+3.25; +4.32] 101/0/19 p_Wilc=0.0000
+    interior            +4.26 [+3.71; +4.83] 105/6/9 p_Wilc=0.0000
+    knee_chord_0.1     +19.62 [+13.92; +25.58] 62/46/12 p_Wilc=0.0000
+    knee_chord_0.2     +20.31 [+16.11; +24.50] 87/25/8 p_Wilc=0.0000
+    knee_utopia_0.1    +16.76 [+12.75; +20.82] 66/41/13 p_Wilc=0.0000
+    knee_utopia_0.2    +19.27 [+15.55; +22.94] 87/21/12 p_Wilc=0.0000
+  win_adapt@50 - NSGA2@125
+    hv                  -3.93 [-4.59; -3.30] 16/0/104 p_Wilc=0.0000
+    interior            -2.81 [-3.46; -2.13] 22/11/87 p_Wilc=0.0000
+    knee_chord_0.1      -9.71 [-15.29; -4.12] 29/39/52 p_Wilc=0.0024
+    knee_chord_0.2      -5.41 [-9.79; -1.13] 39/24/57 p_Wilc=0.0191
+    knee_utopia_0.1    -10.79 [-15.36; -6.06] 23/37/60 p_Wilc=0.0001
+    knee_utopia_0.2     -5.66 [-9.85; -1.40] 33/27/60 p_Wilc=0.0097
+  win_adapt@50 - random@50
+    hv                  +4.21 [+3.42; +5.01] 105/0/15 p_Wilc=0.0000
+    interior            +4.95 [+4.41; +5.53] 111/5/4 p_Wilc=0.0000
+    knee_chord_0.1     +20.29 [+14.62; +25.96] 62/46/12 p_Wilc=0.0000
+    knee_chord_0.2     +21.87 [+17.91; +26.02] 91/20/9 p_Wilc=0.0000
+    knee_utopia_0.1    +19.86 [+16.17; +23.43] 77/36/7 p_Wilc=0.0000
+    knee_utopia_0.2    +21.79 [+18.75; +25.12] 92/22/6 p_Wilc=0.0000
+
+Por pórtico (métrica principal):
+  A: P1 +8.33 [+0.83; +15.83] p_Wilc=0.046; P2 +2.50 [-5.00; +10.00] p_Wilc=0.539; P3 +8.33 [+2.50; +14.17] p_Wilc=0.020
+  B: P1 -9.17 [-20.83; +2.50] p_Wilc=0.130; P2 +3.33 [-6.67; +14.17] p_Wilc=0.657; P3 -5.83 [-15.00; +2.50] p_Wilc=0.216
+  C: P1 -2.67 [-8.67; +3.33] p_Wilc=0.397; P2 +3.33 [-6.00; +12.67] p_Wilc=0.636; P3 +0.67 [-5.33; +6.67] p_Wilc=0.830
+  D: P1 -2.50 [-15.83; +10.00] p_Wilc=0.908; P2 -6.67 [-18.33; +5.00] p_Wilc=0.336; P3 +5.83 [-5.83; +18.33] p_Wilc=0.280
+Contrastes que superan el criterio: {'P1': False, 'P2': False, 'P3': False}
+
+NSGA-II: evaluaciones para igualar a win_adapt@50 (mediana de supervivencia; cruce de curvas medias):
+  hv               78.5 (104/120 alcanzan); cruce 73
+  interior         85.0 (98/120 alcanzan); cruce 96
+  knee_chord_0.1   59.0 (91/120 alcanzan); cruce 103
+  knee_chord_0.2   102.0 (81/120 alcanzan); cruce 113
+  knee_utopia_0.1  62.0 (97/120 alcanzan); cruce 97
+  knee_utopia_0.2  86.5 (87/120 alcanzan); cruce 108

@@ -1,0 +1,72 @@
+
+BNH [puntos]: rodilla verdadera f=(36.144, 16.525); eps=0.01, rho=0.1; post-inicial, 10 semillas
+método             media  mediana    mín    máx   anchor_CHVEI_f20 - método [IC95] (G/E/P)
+CHVEI_C            12.70     13.0   11.0   15.0   +2.70 [+1.90; +3.50] (9/1/0)
+mix_A_gp           14.40     14.5    9.0   20.0   +1.00 [-1.20; +3.40] (5/1/4)
+anchor_CHVEI       47.40     48.0   40.0   53.0   -32.00 [-33.80; -29.90] (0/0/10)
+anchor_CHVEI_f10   27.80     28.5   23.0   32.0   -12.40 [-13.60; -11.00] (0/0/10)
+anchor_CHVEI_f20   15.40     15.5   14.0   18.0   
+Sensibilidad (media por método):
+  eps=0.005,rho=0.05 CHVEI_C=6.3  mix_A_gp=5.8  anchor_CHVEI=36.6  anchor_CHVEI_f10=13.7  anchor_CHVEI_f20=7.6
+  eps=0.005,rho=0.1  CHVEI_C=12.7  mix_A_gp=14.1  anchor_CHVEI=47.4  anchor_CHVEI_f10=27.8  anchor_CHVEI_f20=15.4
+  eps=0.005,rho=0.2  CHVEI_C=25.3  mix_A_gp=28.1  anchor_CHVEI=53.1  anchor_CHVEI_f10=49.4  anchor_CHVEI_f20=30.5
+  eps=0.01,rho=0.05  CHVEI_C=6.3  mix_A_gp=6.0  anchor_CHVEI=36.6  anchor_CHVEI_f10=13.7  anchor_CHVEI_f20=7.6
+  eps=0.01,rho=0.1   CHVEI_C=12.7  mix_A_gp=14.4  anchor_CHVEI=47.4  anchor_CHVEI_f10=27.8  anchor_CHVEI_f20=15.4
+  eps=0.01,rho=0.2   CHVEI_C=25.3  mix_A_gp=28.6  anchor_CHVEI=53.1  anchor_CHVEI_f10=49.5  anchor_CHVEI_f20=30.5
+  eps=0.02,rho=0.05  CHVEI_C=6.3  mix_A_gp=6.0  anchor_CHVEI=36.6  anchor_CHVEI_f10=13.7  anchor_CHVEI_f20=7.6
+  eps=0.02,rho=0.1   CHVEI_C=12.7  mix_A_gp=14.4  anchor_CHVEI=47.4  anchor_CHVEI_f10=27.8  anchor_CHVEI_f20=15.4
+  eps=0.02,rho=0.2   CHVEI_C=25.3  mix_A_gp=28.6  anchor_CHVEI=53.1  anchor_CHVEI_f10=49.5  anchor_CHVEI_f20=30.5
+
+BNH [cobertura_pct]: rodilla verdadera f=(36.144, 16.525); eps=0.01, rho=0.1; post-inicial, 10 semillas
+método             media  mediana    mín    máx   anchor_CHVEI_f20 - método [IC95] (G/E/P)
+CHVEI_C            94.80     96.7   86.3   99.9   +3.31 [+1.36; +5.49] (9/0/1)
+mix_A_gp           73.26     74.0   54.7   91.3   +24.84 [+18.43; +31.51] (10/0/0)
+anchor_CHVEI       93.01     94.8   79.8  100.0   +5.10 [+0.77; +9.56] (5/2/3)
+anchor_CHVEI_f10  100.00    100.0  100.0  100.0   -1.89 [-3.22; -0.70] (0/4/6)
+anchor_CHVEI_f20   98.11     98.8   94.1  100.0   
+Sensibilidad (media por método):
+  eps=0.005,rho=0.05 CHVEI_C=63.1  mix_A_gp=41.7  anchor_CHVEI=99.9  anchor_CHVEI_f10=97.2  anchor_CHVEI_f20=73.4
+  eps=0.005,rho=0.1  CHVEI_C=63.1  mix_A_gp=48.9  anchor_CHVEI=84.4  anchor_CHVEI_f10=97.6  anchor_CHVEI_f20=74.8
+  eps=0.005,rho=0.2  CHVEI_C=62.6  mix_A_gp=48.8  anchor_CHVEI=56.4  anchor_CHVEI_f10=88.4  anchor_CHVEI_f20=74.4
+  eps=0.01,rho=0.05  CHVEI_C=94.1  mix_A_gp=64.2  anchor_CHVEI=100.0  anchor_CHVEI_f10=100.0  anchor_CHVEI_f20=97.4
+  eps=0.01,rho=0.1   CHVEI_C=94.8  mix_A_gp=73.3  anchor_CHVEI=93.0  anchor_CHVEI_f10=100.0  anchor_CHVEI_f20=98.1
+  eps=0.01,rho=0.2   CHVEI_C=95.1  mix_A_gp=74.6  anchor_CHVEI=74.3  anchor_CHVEI_f10=96.5  anchor_CHVEI_f20=98.4
+  eps=0.02,rho=0.05  CHVEI_C=100.0  mix_A_gp=88.2  anchor_CHVEI=100.0  anchor_CHVEI_f10=100.0  anchor_CHVEI_f20=100.0
+  eps=0.02,rho=0.1   CHVEI_C=100.0  mix_A_gp=93.5  anchor_CHVEI=97.8  anchor_CHVEI_f10=100.0  anchor_CHVEI_f20=100.0
+  eps=0.02,rho=0.2   CHVEI_C=100.0  mix_A_gp=92.8  anchor_CHVEI=93.0  anchor_CHVEI_f10=99.4  anchor_CHVEI_f20=100.0
+
+SRN [puntos]: rodilla verdadera f=(23.514, -23.747); eps=0.01, rho=0.1; post-inicial, 10 semillas
+método             media  mediana    mín    máx   anchor_CHVEI_f20 - método [IC95] (G/E/P)
+CHVEI_C            10.60     10.5    9.0   12.0   +1.30 [+0.00; +2.60] (6/1/3)
+mix_A_gp           12.10     12.0    8.0   18.0   -0.20 [-2.30; +1.70] (5/2/3)
+anchor_CHVEI       18.40     18.0   13.0   25.0   -6.50 [-8.10; -5.00] (0/0/10)
+anchor_CHVEI_f10   14.00     14.5   10.0   16.0   -2.10 [-3.00; -1.20] (0/2/8)
+anchor_CHVEI_f20   11.90     12.0    9.0   15.0   
+Sensibilidad (media por método):
+  eps=0.005,rho=0.05 CHVEI_C=5.0  mix_A_gp=5.2  anchor_CHVEI=10.9  anchor_CHVEI_f10=7.4  anchor_CHVEI_f20=6.1
+  eps=0.005,rho=0.1  CHVEI_C=10.3  mix_A_gp=9.5  anchor_CHVEI=17.9  anchor_CHVEI_f10=13.7  anchor_CHVEI_f20=11.7
+  eps=0.005,rho=0.2  CHVEI_C=17.5  mix_A_gp=16.0  anchor_CHVEI=26.1  anchor_CHVEI_f10=23.2  anchor_CHVEI_f20=20.0
+  eps=0.01,rho=0.05  CHVEI_C=5.2  mix_A_gp=6.5  anchor_CHVEI=11.2  anchor_CHVEI_f10=7.5  anchor_CHVEI_f20=6.3
+  eps=0.01,rho=0.1   CHVEI_C=10.6  mix_A_gp=12.1  anchor_CHVEI=18.4  anchor_CHVEI_f10=14.0  anchor_CHVEI_f20=11.9
+  eps=0.01,rho=0.2   CHVEI_C=18.5  mix_A_gp=20.5  anchor_CHVEI=27.0  anchor_CHVEI_f10=24.0  anchor_CHVEI_f20=20.5
+  eps=0.02,rho=0.05  CHVEI_C=5.3  mix_A_gp=7.5  anchor_CHVEI=11.2  anchor_CHVEI_f10=7.5  anchor_CHVEI_f20=6.3
+  eps=0.02,rho=0.1   CHVEI_C=10.7  mix_A_gp=13.6  anchor_CHVEI=18.4  anchor_CHVEI_f10=14.1  anchor_CHVEI_f20=11.9
+  eps=0.02,rho=0.2   CHVEI_C=18.6  mix_A_gp=22.8  anchor_CHVEI=27.7  anchor_CHVEI_f10=24.5  anchor_CHVEI_f20=21.0
+
+SRN [cobertura_pct]: rodilla verdadera f=(23.514, -23.747); eps=0.01, rho=0.1; post-inicial, 10 semillas
+método             media  mediana    mín    máx   anchor_CHVEI_f20 - método [IC95] (G/E/P)
+CHVEI_C            89.69     90.4   82.2   96.1   +2.15 [-1.70; +6.04] (7/0/3)
+mix_A_gp           74.03     74.9   61.7   93.2   +17.81 [+12.71; +22.12] (10/0/0)
+anchor_CHVEI       97.39     97.9   94.6   98.8   -5.54 [-8.37; -2.96] (1/0/9)
+anchor_CHVEI_f10   95.79     98.4   84.1   99.9   -3.95 [-5.79; -1.88] (2/0/8)
+anchor_CHVEI_f20   91.84     92.8   83.4   98.9   
+Sensibilidad (media por método):
+  eps=0.005,rho=0.05 CHVEI_C=48.8  mix_A_gp=40.2  anchor_CHVEI=80.3  anchor_CHVEI_f10=65.4  anchor_CHVEI_f20=58.9
+  eps=0.005,rho=0.1  CHVEI_C=50.2  mix_A_gp=42.9  anchor_CHVEI=74.3  anchor_CHVEI_f10=63.9  anchor_CHVEI_f20=57.6
+  eps=0.005,rho=0.2  CHVEI_C=49.2  mix_A_gp=41.9  anchor_CHVEI=66.7  anchor_CHVEI_f10=64.0  anchor_CHVEI_f20=59.1
+  eps=0.01,rho=0.05  CHVEI_C=87.8  mix_A_gp=73.2  anchor_CHVEI=99.4  anchor_CHVEI_f10=95.9  anchor_CHVEI_f20=91.3
+  eps=0.01,rho=0.1   CHVEI_C=89.7  mix_A_gp=74.0  anchor_CHVEI=97.4  anchor_CHVEI_f10=95.8  anchor_CHVEI_f20=91.8
+  eps=0.01,rho=0.2   CHVEI_C=89.6  mix_A_gp=76.1  anchor_CHVEI=94.9  anchor_CHVEI_f10=95.3  anchor_CHVEI_f20=92.9
+  eps=0.02,rho=0.05  CHVEI_C=100.0  mix_A_gp=97.9  anchor_CHVEI=100.0  anchor_CHVEI_f10=100.0  anchor_CHVEI_f20=100.0
+  eps=0.02,rho=0.1   CHVEI_C=100.0  mix_A_gp=96.9  anchor_CHVEI=100.0  anchor_CHVEI_f10=100.0  anchor_CHVEI_f20=100.0
+  eps=0.02,rho=0.2   CHVEI_C=100.0  mix_A_gp=96.7  anchor_CHVEI=99.9  anchor_CHVEI_f10=100.0  anchor_CHVEI_f20=99.9

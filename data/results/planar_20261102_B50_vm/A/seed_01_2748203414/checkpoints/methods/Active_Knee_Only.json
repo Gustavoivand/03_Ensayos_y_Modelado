@@ -1,0 +1,4366 @@
+{
+  "payload": {
+    "method_name": "Active_Knee_Only",
+    "records": [
+      {
+        "eval_index": 1,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          0,
+          2,
+          4,
+          4
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.250x0.250",
+          "P1_Beam": "0.250x0.400",
+          "P2_Column": "0.450x0.450",
+          "P2_Beam": "0.250x0.500"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 17.976,
+        "ductility_mu": 2.881755549116267,
+        "f1_mass_ton": 17.976,
+        "f2_neg_ductility": -2.881755549116267,
+        "v_max_kn": 73.60145332449373,
+        "delta_y_m": 0.03399380080875525,
+        "delta_u_m": 0.09796182411618348,
+        "converged_steps": 33,
+        "opensees_time_sec": 0.04043570003705099,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.881755549116267,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.508826640088134e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.0026539413720611618
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 3.386699506617846e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 2,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          1,
+          0,
+          4,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.300",
+          "P2_Column": "0.450x0.450",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 17.652,
+        "ductility_mu": 3.262577442865742,
+        "f1_mass_ton": 17.652,
+        "f2_neg_ductility": -3.262577442865742,
+        "v_max_kn": 107.1361585946304,
+        "delta_y_m": 0.054328806453972464,
+        "delta_u_m": 0.1772519384345493,
+        "converged_steps": 60,
+        "opensees_time_sec": 0.044175000046379864,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 3.262577442865742,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.029083979478183104,
+          0.03
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 3.490666640377815e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 3,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          1,
+          4,
+          4,
+          3
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.500",
+          "P2_Column": "0.450x0.450",
+          "P2_Beam": "0.250x0.450"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 18.492,
+        "ductility_mu": 3.1406761274183865,
+        "f1_mass_ton": 18.492,
+        "f2_neg_ductility": -3.1406761274183865,
+        "v_max_kn": 132.62494076415317,
+        "delta_y_m": 0.032355238160157895,
+        "delta_u_m": 0.1016173240865443,
+        "converged_steps": 34,
+        "opensees_time_sec": 0.028475600003730506,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 3.1406761274183865,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 3.1847502223909506e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.0038724413621814328
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 6.652689481392554e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 4,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          0,
+          2,
+          0,
+          4
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.250x0.250",
+          "P1_Beam": "0.250x0.400",
+          "P2_Column": "0.250x0.250",
+          "P2_Beam": "0.250x0.500"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 15.96,
+        "ductility_mu": 2.2536896376137534,
+        "f1_mass_ton": 15.96,
+        "f2_neg_ductility": -2.2536896376137534,
+        "v_max_kn": 72.7866317417888,
+        "delta_y_m": 0.05011438831055265,
+        "delta_u_m": 0.11294227763084433,
+        "converged_steps": 38,
+        "opensees_time_sec": 0.03188690001843497,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.2536896376137534,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.39819510194424e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.007647425876948111
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 3.8269049357178826e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 5,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          4,
+          4,
+          0,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.450x0.450",
+          "P1_Beam": "0.250x0.500",
+          "P2_Column": "0.250x0.250",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 17.736,
+        "ductility_mu": 2.433562928817119,
+        "f1_mass_ton": 17.736,
+        "f2_neg_ductility": -2.433562928817119,
+        "v_max_kn": 114.16809616704612,
+        "delta_y_m": 0.03943680470228735,
+        "delta_u_m": 0.09597194595448715,
+        "converged_steps": 32,
+        "opensees_time_sec": 0.022057300026062876,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.433562928817119,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 2.0596839487251425e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.029999999999999995,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.029999999999999995,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.00199064865149572,
+          0.029999999999999995
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 2.0129678652183942e-12
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 6,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          1,
+          1,
+          2,
+          2
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.350",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.400"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 16.86,
+        "ductility_mu": 2.7642155293501447,
+        "f1_mass_ton": 16.86,
+        "f2_neg_ductility": -2.7642155293501447,
+        "v_max_kn": 130.32565706225148,
+        "delta_y_m": 0.04783938625699878,
+        "delta_u_m": 0.13223837440617592,
+        "converged_steps": 45,
+        "opensees_time_sec": 0.030468099983409047,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.7642155293501447,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.014079458135391973
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 5.491792704754289e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 7,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          0,
+          0,
+          3,
+          2
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.250x0.250",
+          "P1_Beam": "0.250x0.300",
+          "P2_Column": "0.400x0.400",
+          "P2_Beam": "0.250x0.400"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 16.884,
+        "ductility_mu": 2.3674361608068453,
+        "f1_mass_ton": 16.884,
+        "f2_neg_ductility": -2.3674361608068453,
+        "v_max_kn": 72.62239525296123,
+        "delta_y_m": 0.04490263275806759,
+        "delta_u_m": 0.10630411650687924,
+        "converged_steps": 36,
+        "opensees_time_sec": 0.02879049995681271,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.3674361608068453,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.4819776242879463e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.00543470550229308
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 1.805868794967274e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 8,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          1,
+          3,
+          2,
+          2
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.450",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.400"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 17.1,
+        "ductility_mu": 2.682481785588312,
+        "f1_mass_ton": 17.1,
+        "f2_neg_ductility": -2.682481785588312,
+        "v_max_kn": 131.82376084678646,
+        "delta_y_m": 0.04073810483401435,
+        "delta_u_m": 0.10927922419663065,
+        "converged_steps": 37,
+        "opensees_time_sec": 0.02761720004491508,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.682481785588312,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.545310663330962e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.006426408065543551
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 9.0194650426976e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 9,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          0,
+          2,
+          3,
+          1
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.250x0.250",
+          "P1_Beam": "0.250x0.400",
+          "P2_Column": "0.400x0.400",
+          "P2_Beam": "0.250x0.350"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 17.004,
+        "ductility_mu": 2.644136157073155,
+        "f1_mass_ton": 17.004,
+        "f2_neg_ductility": -2.644136157073155,
+        "v_max_kn": 73.15901154499903,
+        "delta_y_m": 0.03844409051208925,
+        "delta_u_m": 0.10165140974880821,
+        "converged_steps": 34,
+        "opensees_time_sec": 0.02359619998605922,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.644136157073155,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.0038838032496027373
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 5.378334138545158e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 10,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          4,
+          3,
+          3,
+          2
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.450x0.450",
+          "P1_Beam": "0.250x0.450",
+          "P2_Column": "0.400x0.400",
+          "P2_Beam": "0.250x0.400"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 19.26,
+        "ductility_mu": 3.5626241487885486,
+        "f1_mass_ton": 19.26,
+        "f2_neg_ductility": -3.5626241487885486,
+        "v_max_kn": 285.37283420776475,
+        "delta_y_m": 0.045116152531616285,
+        "delta_u_m": 0.1607318945095638,
+        "converged_steps": 54,
+        "opensees_time_sec": 0.03709400002844632,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 3.5626241487885486,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.0235772981698546,
+          0.03
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 2.64034707046446e-12
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 11,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          4,
+          0,
+          4,
+          2
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.450x0.450",
+          "P1_Beam": "0.250x0.300",
+          "P2_Column": "0.450x0.450",
+          "P2_Beam": "0.250x0.400"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 19.512,
+        "ductility_mu": 3.2654913334753086,
+        "f1_mass_ton": 19.512,
+        "f2_neg_ductility": -3.2654913334753086,
+        "v_max_kn": 237.8206242015682,
+        "delta_y_m": 0.049563431626242,
+        "delta_u_m": 0.16184895643278926,
+        "converged_steps": 54,
+        "opensees_time_sec": 0.04410159995313734,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 3.2654913334753086,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.02394965214426309,
+          0.03
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 2.7545604508179877e-12
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 12,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          0,
+          0,
+          0,
+          4
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.250x0.250",
+          "P1_Beam": "0.250x0.300",
+          "P2_Column": "0.250x0.250",
+          "P2_Beam": "0.250x0.500"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 15.72,
+        "ductility_mu": 2.0973543271101414,
+        "f1_mass_ton": 15.72,
+        "f2_neg_ductility": -2.0973543271101414,
+        "v_max_kn": 71.58740516929623,
+        "delta_y_m": 0.05887819749851992,
+        "delta_u_m": 0.12348844229596626,
+        "converged_steps": 42,
+        "opensees_time_sec": 0.02658589999191463,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.0973543271101414,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.3611626616281094e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.011162814098655419
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 5.83057913094149e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 13,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.250x0.250",
+          "P1_Beam": "0.250x0.300",
+          "P2_Column": "0.300x0.300",
+          "P2_Beam": "0.250x0.350"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 15.756,
+        "ductility_mu": 2.17939329171561,
+        "f1_mass_ton": 15.756,
+        "f2_neg_ductility": -2.17939329171561,
+        "v_max_kn": 71.87341569702443,
+        "delta_y_m": 0.05285290948511288,
+        "delta_u_m": 0.11518727637950735,
+        "converged_steps": 39,
+        "opensees_time_sec": 0.02744390000589192,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.17939329171561,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.4308672668253248e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.008395758793169117
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 1.163373099823292e-15
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 14,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          1,
+          4,
+          2,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.500",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 16.98,
+        "ductility_mu": 2.654440156457115,
+        "f1_mass_ton": 16.98,
+        "f2_neg_ductility": -2.654440156457115,
+        "v_max_kn": 131.96046881971168,
+        "delta_y_m": 0.04202385791403038,
+        "delta_u_m": 0.11154981597625035,
+        "converged_steps": 38,
+        "opensees_time_sec": 0.02485669997986406,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.654440156457115,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.5130057792249305e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.0071832719920834525
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 7.268588728016698e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 15,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          4,
+          1,
+          0,
+          1
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.450x0.450",
+          "P1_Beam": "0.250x0.350",
+          "P2_Column": "0.250x0.250",
+          "P2_Beam": "0.250x0.350"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 17.496,
+        "ductility_mu": 2.275331195671603,
+        "f1_mass_ton": 17.496,
+        "f2_neg_ductility": -2.275331195671603,
+        "v_max_kn": 111.80554346050235,
+        "delta_y_m": 0.04372032061973327,
+        "delta_u_m": 0.09947820939084354,
+        "converged_steps": 34,
+        "opensees_time_sec": 0.01938840001821518,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.275331195671603,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 2.0549638476108238e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.0031594031302811802,
+          0.03
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 1.9228110615134694e-12
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 16,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          3,
+          3,
+          0,
+          2
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.400x0.400",
+          "P1_Beam": "0.250x0.450",
+          "P2_Column": "0.250x0.250",
+          "P2_Beam": "0.250x0.400"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 17.244,
+        "ductility_mu": 2.4817169559091905,
+        "f1_mass_ton": 17.244,
+        "f2_neg_ductility": -2.4817169559091905,
+        "v_max_kn": 111.0130249797905,
+        "delta_y_m": 0.0399200863771029,
+        "delta_u_m": 0.09907035524341574,
+        "converged_steps": 34,
+        "opensees_time_sec": 0.01993940002284944,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.4817169559091905,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.0030234517478052517,
+          0.03
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 4.155460848247091e-12
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 17,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          4,
+          3,
+          2,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.450x0.450",
+          "P1_Beam": "0.250x0.450",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 18.48,
+        "ductility_mu": 2.280663349372855,
+        "f1_mass_ton": 18.48,
+        "f2_neg_ductility": -2.280663349372855,
+        "v_max_kn": 243.88100301258433,
+        "delta_y_m": 0.04992746102337641,
+        "delta_u_m": 0.11386773048325632,
+        "converged_steps": 38,
+        "opensees_time_sec": 0.026761599991004914,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.280663349372855,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.00795591016108544,
+          0.03
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 2.3052394483655247e-12
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 18,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          0,
+          3,
+          4,
+          2
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.250x0.250",
+          "P1_Beam": "0.250x0.450",
+          "P2_Column": "0.450x0.450",
+          "P2_Beam": "0.250x0.400"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 17.856,
+        "ductility_mu": 2.916070913207154,
+        "f1_mass_ton": 17.856,
+        "f2_neg_ductility": -2.916070913207154,
+        "v_max_kn": 73.61227537367536,
+        "delta_y_m": 0.03362042314862029,
+        "delta_u_m": 0.09803953803340812,
+        "converged_steps": 33,
+        "opensees_time_sec": 0.020322600030340254,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.916070913207154,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.002679846011136041
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 6.820096007466893e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 19,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          2,
+          3,
+          2,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.350x0.350",
+          "P1_Beam": "0.250x0.450",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 17.328,
+        "ductility_mu": 3.2139895091761463,
+        "f1_mass_ton": 17.328,
+        "f2_neg_ductility": -3.2139895091761463,
+        "v_max_kn": 181.55507471295067,
+        "delta_y_m": 0.05222690964942763,
+        "delta_u_m": 0.16785673970995085,
+        "converged_steps": 57,
+        "opensees_time_sec": 0.07426579995080829,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 3.2139895091761463,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.4509742621576038e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.029999999999999995,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.029999999999999995,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.025952246569983625,
+          0.029999999999999995
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 1.0521254870245653e-11
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 20,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "initial_random",
+        "x_vector": [
+          3,
+          3,
+          2,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.400x0.400",
+          "P1_Beam": "0.250x0.450",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 17.868,
+        "ductility_mu": 2.9870195544805527,
+        "f1_mass_ton": 17.868,
+        "f2_neg_ductility": -2.9870195544805527,
+        "v_max_kn": 213.77329809110734,
+        "delta_y_m": 0.051169130717096896,
+        "delta_u_m": 0.15284319403773994,
+        "converged_steps": 51,
+        "opensees_time_sec": 0.06023339997045696,
+        "overhead_time_sec": 0.0,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.9870195544805527,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.358358879664448e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.030000000000000002,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.030000000000000002,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.02094773134591331,
+          0.030000000000000002
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 4.663807905244515e-12
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 21,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          0,
+          3,
+          2,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.250x0.250",
+          "P1_Beam": "0.250x0.450",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 16.464,
+        "ductility_mu": 2.6476125499687058,
+        "f1_mass_ton": 16.464,
+        "f2_neg_ductility": -2.6476125499687058,
+        "v_max_kn": 73.07143178819481,
+        "delta_y_m": 0.038775133080855964,
+        "delta_u_m": 0.10266152897158097,
+        "converged_steps": 35,
+        "opensees_time_sec": 0.03037900000344962,
+        "overhead_time_sec": 0.4657624999526888,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.6476125499687058,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.4738886268227644e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.004220509657193658
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 1.1119388451289688e-15
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 22,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          2,
+          4,
+          2,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.350x0.350",
+          "P1_Beam": "0.250x0.500",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 17.448,
+        "ductility_mu": 3.2602913984038913,
+        "f1_mass_ton": 17.448,
+        "f2_neg_ductility": -3.2602913984038913,
+        "v_max_kn": 203.83754961523462,
+        "delta_y_m": 0.05312484493096436,
+        "delta_u_m": 0.17320247496996366,
+        "converged_steps": 58,
+        "opensees_time_sec": 0.04264190001413226,
+        "overhead_time_sec": 0.4505697999848053,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 3.2602913984038913,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.257757809906726e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.027734158323321222,
+          0.03
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 1.0759446141544995e-11
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 23,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          2,
+          0,
+          2,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.350x0.350",
+          "P1_Beam": "0.250x0.300",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 16.968,
+        "ductility_mu": 2.9131282292615204,
+        "f1_mass_ton": 16.968,
+        "f2_neg_ductility": -2.9131282292615204,
+        "v_max_kn": 129.02693628647452,
+        "delta_y_m": 0.0564666065051958,
+        "delta_u_m": 0.16449446542088808,
+        "converged_steps": 55,
+        "opensees_time_sec": 0.03101579996291548,
+        "overhead_time_sec": 0.5085054999799468,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.9131282292615204,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 2.0861697329668133e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.02483148847362936,
+          0.03
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 9.836094203381228e-12
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 24,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          2,
+          3,
+          3,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.350x0.350",
+          "P1_Beam": "0.250x0.450",
+          "P2_Column": "0.400x0.400",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 17.868,
+        "ductility_mu": 3.593234284180418,
+        "f1_mass_ton": 17.868,
+        "f2_neg_ductility": -3.593234284180418,
+        "v_max_kn": 181.32203053886573,
+        "delta_y_m": 0.04786061409336733,
+        "delta_u_m": 0.17197439942221598,
+        "converged_steps": 58,
+        "opensees_time_sec": 0.041401399997994304,
+        "overhead_time_sec": 0.43355189997237176,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 3.593234284180418,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.02732479980740533,
+          0.03
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 1.1613524359492732e-11
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 25,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          2,
+          2,
+          2,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.350x0.350",
+          "P1_Beam": "0.250x0.400",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 17.208,
+        "ductility_mu": 3.2041392674315947,
+        "f1_mass_ton": 17.208,
+        "f2_neg_ductility": -3.2041392674315947,
+        "v_max_kn": 160.8484700541647,
+        "delta_y_m": 0.05192701095291278,
+        "delta_u_m": 0.16638137483457835,
+        "converged_steps": 56,
+        "opensees_time_sec": 0.042482799966819584,
+        "overhead_time_sec": 0.5293608999927528,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 3.2041392674315947,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.6379330653286056e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.025460458278192783,
+          0.03
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 1.029028718198989e-11
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 26,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          2,
+          4,
+          2,
+          1
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.350x0.350",
+          "P1_Beam": "0.250x0.500",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.350"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 17.568,
+        "ductility_mu": 3.216717665933583,
+        "f1_mass_ton": 17.568,
+        "f2_neg_ductility": -3.216717665933583,
+        "v_max_kn": 213.31494846269817,
+        "delta_y_m": 0.05179899991331868,
+        "delta_u_m": 0.16662275809886434,
+        "converged_steps": 56,
+        "opensees_time_sec": 0.04743770003551617,
+        "overhead_time_sec": 0.4938169000088237,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 3.216717665933583,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.2251864973268781e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.025540919366288117
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 1.0998480062344023e-11
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 27,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          2,
+          3,
+          3,
+          1
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.350x0.350",
+          "P1_Beam": "0.250x0.450",
+          "P2_Column": "0.400x0.400",
+          "P2_Beam": "0.250x0.350"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 17.988,
+        "ductility_mu": 3.7973642457861,
+        "f1_mass_ton": 17.988,
+        "f2_neg_ductility": -3.7973642457861,
+        "v_max_kn": 192.03525786052697,
+        "delta_y_m": 0.046977548652183135,
+        "delta_u_m": 0.1783908636064772,
+        "converged_steps": 60,
+        "opensees_time_sec": 0.036557900020852685,
+        "overhead_time_sec": 0.4476059999433346,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 3.7973642457861,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.029463621202159073,
+          0.03
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 1.1865160361477262e-11
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 28,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          0,
+          0,
+          3,
+          1
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.250x0.250",
+          "P1_Beam": "0.250x0.300",
+          "P2_Column": "0.400x0.400",
+          "P2_Beam": "0.250x0.350"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 16.764,
+        "ductility_mu": 2.2983929231963023,
+        "f1_mass_ton": 16.764,
+        "f2_neg_ductility": -2.2983929231963023,
+        "v_max_kn": 72.48309016715305,
+        "delta_y_m": 0.047368108917398864,
+        "delta_u_m": 0.10887052632094121,
+        "converged_steps": 37,
+        "opensees_time_sec": 0.027478499978315085,
+        "overhead_time_sec": 0.4811890999553725,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.2983929231963023,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.006290175440313739
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 5.457456376699555e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 29,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          2,
+          4,
+          3,
+          1
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.350x0.350",
+          "P1_Beam": "0.250x0.500",
+          "P2_Column": "0.400x0.400",
+          "P2_Beam": "0.250x0.350"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 18.108,
+        "ductility_mu": 3.4473927430482556,
+        "f1_mass_ton": 18.108,
+        "f2_neg_ductility": -3.4473927430482556,
+        "v_max_kn": 214.48009299126548,
+        "delta_y_m": 0.04747536799138882,
+        "delta_u_m": 0.16366623908705927,
+        "converged_steps": 55,
+        "opensees_time_sec": 0.045153999992180616,
+        "overhead_time_sec": 0.5943449000478722,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 3.4473927430482556,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.228608862239299e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.024555413029019757
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 1.2120870960567345e-11
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 30,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          2,
+          0,
+          3,
+          1
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.350x0.350",
+          "P1_Beam": "0.250x0.300",
+          "P2_Column": "0.400x0.400",
+          "P2_Beam": "0.250x0.350"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 17.628,
+        "ductility_mu": 3.2050903799648935,
+        "f1_mass_ton": 17.628,
+        "f2_neg_ductility": -3.2050903799648935,
+        "v_max_kn": 143.39452698261732,
+        "delta_y_m": 0.053590362096487126,
+        "delta_u_m": 0.17176195401428615,
+        "converged_steps": 58,
+        "opensees_time_sec": 0.05119970004307106,
+        "overhead_time_sec": 0.5518306999583729,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 3.2050903799648935,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.773376227691617e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.027253984671428717,
+          0.03
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 1.1118041521905154e-11
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 31,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          1,
+          2,
+          0,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.400",
+          "P2_Column": "0.250x0.250",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 15.876,
+        "ductility_mu": 1.8740457782897713,
+        "f1_mass_ton": 15.876,
+        "f2_neg_ductility": -1.8740457782897713,
+        "v_max_kn": 108.91103823095595,
+        "delta_y_m": 0.06151179633202124,
+        "delta_u_m": 0.11527592223104463,
+        "converged_steps": 39,
+        "opensees_time_sec": 0.029007599980104715,
+        "overhead_time_sec": 0.557731100008823,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 1.8740457782897713,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.029999999999999995,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.029999999999999995,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.008425307410348215,
+          0.029999999999999995
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 1.1693320636915754e-15
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 32,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.250x0.250",
+          "P1_Beam": "0.250x0.300",
+          "P2_Column": "0.250x0.250",
+          "P2_Beam": "0.250x0.350"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 15.36,
+        "ductility_mu": 2.066030303028969,
+        "f1_mass_ton": 15.36,
+        "f2_neg_ductility": -2.066030303028969,
+        "v_max_kn": 71.42271272935763,
+        "delta_y_m": 0.06111562716840735,
+        "delta_u_m": 0.12626673771855013,
+        "converged_steps": 43,
+        "opensees_time_sec": 0.03183709998847917,
+        "overhead_time_sec": 0.5861678999499418,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.066030303028969,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.012088912572850044
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 1.9904525671691606e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 33,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          0,
+          4,
+          0,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.250x0.250",
+          "P1_Beam": "0.250x0.500",
+          "P2_Column": "0.250x0.250",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 15.72,
+        "ductility_mu": 2.3140568179334453,
+        "f1_mass_ton": 15.72,
+        "f2_neg_ductility": -2.3140568179334453,
+        "v_max_kn": 72.90175350173466,
+        "delta_y_m": 0.04898655176710088,
+        "delta_u_m": 0.11335766410370945,
+        "converged_steps": 38,
+        "opensees_time_sec": 0.03175519994692877,
+        "overhead_time_sec": 0.49534789996687323,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.3140568179334453,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.00778588803456982
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 3.8870527539609936e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 34,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          1,
+          0,
+          2,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.300",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 16.5,
+        "ductility_mu": 3.114730700360517,
+        "f1_mass_ton": 16.5,
+        "f2_neg_ductility": -3.114730700360517,
+        "v_max_kn": 103.09608955772943,
+        "delta_y_m": 0.05765907672843207,
+        "delta_u_m": 0.17959249644049,
+        "converged_steps": 60,
+        "opensees_time_sec": 0.0540490000275895,
+        "overhead_time_sec": 0.5918328000116162,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 3.114730700360517,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.029999999999999995,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.029999999999999995,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.029864165480163338,
+          0.029999999999999995
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 7.488682254981625e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 35,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          1,
+          1,
+          2,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.350",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 16.62,
+        "ductility_mu": 3.1586661668093337,
+        "f1_mass_ton": 16.62,
+        "f2_neg_ductility": -3.1586661668093337,
+        "v_max_kn": 116.82082020481066,
+        "delta_y_m": 0.055283708275404846,
+        "delta_u_m": 0.17462277890527847,
+        "converged_steps": 59,
+        "opensees_time_sec": 0.6351108999806456,
+        "overhead_time_sec": 0.6142944000312127,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 3.1586661668093337,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 2.1369561048734666e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.02820759296842616
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 7.432418676807458e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 36,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          1,
+          2,
+          2,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.400",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 16.74,
+        "ductility_mu": 2.4711788395374104,
+        "f1_mass_ton": 16.74,
+        "f2_neg_ductility": -2.4711788395374104,
+        "v_max_kn": 131.65141710377185,
+        "delta_y_m": 0.0494663888350574,
+        "delta_u_m": 0.12224029335752346,
+        "converged_steps": 41,
+        "opensees_time_sec": 0.032655199989676476,
+        "overhead_time_sec": 0.622180100006517,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.4711788395374104,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.01074676445250782
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 0.0
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 37,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.300",
+          "P2_Column": "0.250x0.250",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 15.636,
+        "ductility_mu": 2.4912868990146007,
+        "f1_mass_ton": 15.636,
+        "f2_neg_ductility": -2.4912868990146007,
+        "v_max_kn": 93.22125492094442,
+        "delta_y_m": 0.06670506453166024,
+        "delta_u_m": 0.16618145336564866,
+        "converged_steps": 56,
+        "opensees_time_sec": 0.03832300001522526,
+        "overhead_time_sec": 0.5752447999548167,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.4912868990146007,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.4812587043618386e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.029999999999999995,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.029999999999999995,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.025393817788549558,
+          0.029999999999999995
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 1.9800939269076717e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 38,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          2,
+          2,
+          3,
+          1
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.350x0.350",
+          "P1_Beam": "0.250x0.400",
+          "P2_Column": "0.400x0.400",
+          "P2_Beam": "0.250x0.350"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 17.868,
+        "ductility_mu": 3.6466081441781415,
+        "f1_mass_ton": 17.868,
+        "f2_neg_ductility": -3.6466081441781415,
+        "v_max_kn": 172.50054492831526,
+        "delta_y_m": 0.0481836069484734,
+        "delta_u_m": 0.1757067335141816,
+        "converged_steps": 59,
+        "opensees_time_sec": 0.04157430003397167,
+        "overhead_time_sec": 0.60159549996024,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 3.6466081441781415,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.4083993344869832e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.028568911171393863,
+          0.03
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 1.161317492292407e-11
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 39,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.350",
+          "P2_Column": "0.250x0.250",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 15.756,
+        "ductility_mu": 2.149229978451679,
+        "f1_mass_ton": 15.756,
+        "f2_neg_ductility": -2.149229978451679,
+        "v_max_kn": 107.92155268251874,
+        "delta_y_m": 0.06857923430810672,
+        "delta_u_m": 0.14739254627424486,
+        "converged_steps": 50,
+        "opensees_time_sec": 0.04054449999239296,
+        "overhead_time_sec": 0.6044037999818102,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.149229978451679,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.01913084875808162,
+          0.03
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 1.9643664135883096e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 40,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          0,
+          0,
+          2,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.250x0.250",
+          "P1_Beam": "0.250x0.300",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 16.104,
+        "ductility_mu": 2.1913597431573595,
+        "f1_mass_ton": 16.104,
+        "f2_neg_ductility": -2.1913597431573595,
+        "v_max_kn": 72.0237976150836,
+        "delta_y_m": 0.05226912135682756,
+        "delta_u_m": 0.11454044835155851,
+        "converged_steps": 39,
+        "opensees_time_sec": 0.02422439999645576,
+        "overhead_time_sec": 0.5999743000720628,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.1913597431573595,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.008180149450519503
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 3.7917015173747515e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 41,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          1,
+          0,
+          2,
+          1
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.300",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.350"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 16.62,
+        "ductility_mu": 2.8692605436939944,
+        "f1_mass_ton": 16.62,
+        "f2_neg_ductility": -2.8692605436939944,
+        "v_max_kn": 115.11379004488556,
+        "delta_y_m": 0.05693345798436548,
+        "delta_u_m": 0.16335692461059967,
+        "converged_steps": 55,
+        "opensees_time_sec": 0.05920630000764504,
+        "overhead_time_sec": 0.641403799992986,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.8692605436939944,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.193570671608872e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.024452308203533224
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 9.290523346009322e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 42,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          1,
+          1,
+          2,
+          1
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.350",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.350"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 16.74,
+        "ductility_mu": 2.9625798280045657,
+        "f1_mass_ton": 16.74,
+        "f2_neg_ductility": -2.9625798280045657,
+        "v_max_kn": 128.06536353434683,
+        "delta_y_m": 0.04955840015853586,
+        "delta_u_m": 0.14682071661785662,
+        "converged_steps": 49,
+        "opensees_time_sec": 0.04345189995365217,
+        "overhead_time_sec": 0.8233708999468945,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.9625798280045657,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.018940238872618875
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 1.8442485568289947e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 43,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          1,
+          0,
+          2,
+          2
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.300",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.400"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 16.74,
+        "ductility_mu": 2.9268902777417853,
+        "f1_mass_ton": 16.74,
+        "f2_neg_ductility": -2.9268902777417853,
+        "v_max_kn": 124.11160715611358,
+        "delta_y_m": 0.04966467642740269,
+        "delta_u_m": 0.14536305858255655,
+        "converged_steps": 49,
+        "opensees_time_sec": 0.032296899997163564,
+        "overhead_time_sec": 0.671936199942138,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.9268902777417853,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.018454352860852185
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 0.0
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 44,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          2,
+          0,
+          2,
+          1
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.350x0.350",
+          "P1_Beam": "0.250x0.300",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.350"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 17.088,
+        "ductility_mu": 3.0560822523652824,
+        "f1_mass_ton": 17.088,
+        "f2_neg_ductility": -3.0560822523652824,
+        "v_max_kn": 142.41741596210238,
+        "delta_y_m": 0.05693297153647022,
+        "delta_u_m": 0.17399184388702443,
+        "converged_steps": 58,
+        "opensees_time_sec": 0.043642800010275096,
+        "overhead_time_sec": 0.6280780999804847,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 3.0560822523652824,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.7738540397899796e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.027997281295674813,
+          0.03
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 1.0061209715464994e-11
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 45,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          1,
+          0,
+          2,
+          3
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.300",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.450"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 16.86,
+        "ductility_mu": 2.903989946358468,
+        "f1_mass_ton": 16.86,
+        "f2_neg_ductility": -2.903989946358468,
+        "v_max_kn": 126.13797481394853,
+        "delta_y_m": 0.04879176140405877,
+        "delta_u_m": 0.1416907845825078,
+        "converged_steps": 48,
+        "opensees_time_sec": 0.05382069997722283,
+        "overhead_time_sec": 0.7815052999649197,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.903989946358468,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.3240108215252195e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.017230261527502604
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 5.491792704754289e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 46,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          1,
+          1,
+          2,
+          3
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.350",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.450"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 16.98,
+        "ductility_mu": 2.7025158438171757,
+        "f1_mass_ton": 16.98,
+        "f2_neg_ductility": -2.7025158438171757,
+        "v_max_kn": 130.7264571522338,
+        "delta_y_m": 0.047030924869864044,
+        "delta_u_m": 0.12710181961018283,
+        "converged_steps": 43,
+        "opensees_time_sec": 0.037551899964455515,
+        "overhead_time_sec": 0.7170024999068119,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.7025158438171757,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 2.7622060612429686e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.012367273203394277
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 7.268588728016698e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 47,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          1,
+          2,
+          2,
+          1
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.400",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.350"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 16.86,
+        "ductility_mu": 2.4896362105501444,
+        "f1_mass_ton": 16.86,
+        "f2_neg_ductility": -2.4896362105501444,
+        "v_max_kn": 131.49622485135282,
+        "delta_y_m": 0.04677584731167882,
+        "delta_u_m": 0.11645484324632022,
+        "converged_steps": 39,
+        "opensees_time_sec": 0.02907469996716827,
+        "overhead_time_sec": 0.7284167999750935,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.4896362105501444,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 0.0,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.00881828108210674
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 5.491792704754289e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 48,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          1,
+          0,
+          3,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.300",
+          "P2_Column": "0.400x0.400",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 17.04,
+        "ductility_mu": 3.2068259917981696,
+        "f1_mass_ton": 17.04,
+        "f2_neg_ductility": -3.2068259917981696,
+        "v_max_kn": 105.90715905379092,
+        "delta_y_m": 0.055531714780311235,
+        "delta_u_m": 0.17808054632662465,
+        "converged_steps": 60,
+        "opensees_time_sec": 0.047394499997608364,
+        "overhead_time_sec": 0.7336862999945879,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 3.2068259917981696,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.1799282528071613e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.029999999999999995,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.029999999999999995,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.02936018210887489,
+          0.029999999999999995
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 9.052479189998836e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 49,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          1,
+          3,
+          2,
+          0
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.450",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.300"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 16.86,
+        "ductility_mu": 2.512785166022957,
+        "f1_mass_ton": 16.86,
+        "f2_neg_ductility": -2.512785166022957,
+        "v_max_kn": 131.66280989838694,
+        "delta_y_m": 0.045599500171382715,
+        "delta_u_m": 0.11458174760871177,
+        "converged_steps": 39,
+        "opensees_time_sec": 0.03693100000964478,
+        "overhead_time_sec": 0.7453518999973312,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.512785166022957,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.5024769921130963e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.008193915869570592
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 5.491792704754289e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      },
+      {
+        "eval_index": 50,
+        "method_name": "Active_Knee_Only",
+        "source_tag": "ablation_knee_only",
+        "x_vector": [
+          1,
+          0,
+          2,
+          4
+        ],
+        "decoded_sections": {
+          "P1_Column": "0.300x0.300",
+          "P1_Beam": "0.250x0.300",
+          "P2_Column": "0.350x0.350",
+          "P2_Beam": "0.250x0.500"
+        },
+        "is_valid": true,
+        "status": "ok_story_drift_limit",
+        "mass_ton": 16.98,
+        "ductility_mu": 2.893725906065922,
+        "f1_mass_ton": 16.98,
+        "f2_neg_ductility": -2.893725906065922,
+        "v_max_kn": 126.82111188722996,
+        "delta_y_m": 0.04850040887519213,
+        "delta_u_m": 0.14034688961693303,
+        "converged_steps": 47,
+        "opensees_time_sec": 0.03798800002550706,
+        "overhead_time_sec": 0.8919477999443188,
+        "termination_cause": "story_drift_limit",
+        "limit_state_reached": false,
+        "converged_numerically": true,
+        "governing_direction": "X",
+        "ductility_mu_x": 2.893725906065922,
+        "ductility_mu_y": 0.0,
+        "v_y_x_kn": 0.0,
+        "v_y_y_kn": 0.0,
+        "demand_shear_x_kn": 0.0,
+        "demand_shear_y_kn": 0.0,
+        "shear_capacity_ratio_min": 1.0,
+        "constraint_violation": 0.0,
+        "meets_normative_shear": null,
+        "area_residual_rel": 1.3197357194225372e-16,
+        "story_drift_limit_x": 0.03,
+        "story_drift_limit_y": null,
+        "story_drift_limit_reached": true,
+        "max_story_drift_ratio": 0.03,
+        "max_story_drift_story": "",
+        "story_drift_localization": 0.0,
+        "max_story_drift_x": 0.03,
+        "max_story_drift_y": 0.0,
+        "story_drift_profile": [
+          0.03,
+          0.01678229653897768
+        ],
+        "direction_diagnostics": {
+          "X": {
+            "termination_cause": "story_drift_limit",
+            "endpoint_censored": false,
+            "gravity_equilibrium_rel_error": 7.268588728016698e-16
+          }
+        },
+        "ductility_aggregation": "minimum",
+        "has_censored_axis": false
+      }
+    ],
+    "active_diagnostics": [
+      {
+        "eval_index": 21,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.09988822482470222,
+        "surrogate_n_train": 14,
+        "surrogate_n_val": 6,
+        "surrogate_train_rmse": 0.11029621491240985,
+        "surrogate_val_rmse": 0.4860084793969543,
+        "surrogate_val_r2": -1.1391361284494557,
+        "predicted_f1_mass": 16.464,
+        "predicted_f2_neg_mu": -2.873481086774028,
+        "true_f1_mass": 16.464,
+        "true_f2_neg_mu": -2.6476125499687058,
+        "inverse_dist_norm": 0.0,
+        "rf_time_sec": 0.0650566999684088,
+        "nsga2_time_sec": 0.3822338000172749,
+        "geometry_time_sec": 0.018471999967005104,
+        "prospective_abs_err_mu": 0.22586853680532215,
+        "front_size_q": 23,
+        "knee_point_raw": [
+          16.464,
+          -2.873481086774028
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.2503594512815113
+        ],
+        "chord_end_raw": [
+          19.26,
+          -3.3508223644063326
+        ],
+        "target_point_raw": [
+          16.464,
+          -2.873481086774028
+        ]
+      },
+      {
+        "eval_index": 22,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.15020343848828008,
+        "surrogate_n_train": 15,
+        "surrogate_n_val": 6,
+        "surrogate_train_rmse": 0.09850152044033876,
+        "surrogate_val_rmse": 0.5421693037502097,
+        "surrogate_val_r2": -0.045915705920259064,
+        "predicted_f1_mass": 17.448,
+        "predicted_f2_neg_mu": -3.0758759714934807,
+        "true_f1_mass": 17.448,
+        "true_f2_neg_mu": -3.2602913984038913,
+        "inverse_dist_norm": 0.04710088329367896,
+        "rf_time_sec": 0.0638158000074327,
+        "nsga2_time_sec": 0.3673665999667719,
+        "geometry_time_sec": 0.019387400010600686,
+        "prospective_abs_err_mu": 0.18441542691041057,
+        "front_size_q": 20,
+        "knee_point_raw": [
+          17.328,
+          -3.0515170393356614
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.3416545969020794
+        ],
+        "chord_end_raw": [
+          18.6,
+          -3.1348977158792213
+        ],
+        "target_point_raw": [
+          17.328,
+          -3.0515170393356614
+        ]
+      },
+      {
+        "eval_index": 23,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.10595842592595801,
+        "surrogate_n_train": 15,
+        "surrogate_n_val": 7,
+        "surrogate_train_rmse": 0.09352935005351803,
+        "surrogate_val_rmse": 0.3863179498187034,
+        "surrogate_val_r2": 0.3342431878766662,
+        "predicted_f1_mass": 16.968,
+        "predicted_f2_neg_mu": -2.982538605552191,
+        "true_f1_mass": 16.968,
+        "true_f2_neg_mu": -2.9131282292615204,
+        "inverse_dist_norm": 0.0,
+        "rf_time_sec": 0.07252960000187159,
+        "nsga2_time_sec": 0.4212813999620266,
+        "geometry_time_sec": 0.01469450001604855,
+        "prospective_abs_err_mu": 0.0694103762906706,
+        "front_size_q": 13,
+        "knee_point_raw": [
+          16.968,
+          -2.982538605552191
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.2832808940648857
+        ],
+        "chord_end_raw": [
+          18.12,
+          -3.1778917237358995
+        ],
+        "target_point_raw": [
+          16.968,
+          -2.982538605552191
+        ]
+      },
+      {
+        "eval_index": 24,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.08521243189962141,
+        "surrogate_n_train": 16,
+        "surrogate_n_val": 7,
+        "surrogate_train_rmse": 0.1493393365322476,
+        "surrogate_val_rmse": 0.18855792400182586,
+        "surrogate_val_r2": 0.49391792027768644,
+        "predicted_f1_mass": 17.868,
+        "predicted_f2_neg_mu": -3.155531602153298,
+        "true_f1_mass": 17.868,
+        "true_f2_neg_mu": -3.593234284180418,
+        "inverse_dist_norm": 0.0,
+        "rf_time_sec": 0.06664829998044297,
+        "nsga2_time_sec": 0.3515278999693692,
+        "geometry_time_sec": 0.015375700022559613,
+        "prospective_abs_err_mu": 0.4377026820271199,
+        "front_size_q": 29,
+        "knee_point_raw": [
+          17.868,
+          -3.155531602153298
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.3488232643267235
+        ],
+        "chord_end_raw": [
+          19.872,
+          -3.2755115723754926
+        ],
+        "target_point_raw": [
+          17.868,
+          -3.155531602153298
+        ]
+      },
+      {
+        "eval_index": 25,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.08440263439369138,
+        "surrogate_n_train": 17,
+        "surrogate_n_val": 7,
+        "surrogate_train_rmse": 0.09444753228131157,
+        "surrogate_val_rmse": 0.41654864770849137,
+        "surrogate_val_r2": 0.2608224570889296,
+        "predicted_f1_mass": 17.208,
+        "predicted_f2_neg_mu": -3.1033360032275965,
+        "true_f1_mass": 17.208,
+        "true_f2_neg_mu": -3.2041392674315947,
+        "inverse_dist_norm": 0.05595886171764825,
+        "rf_time_sec": 0.08947050001006573,
+        "nsga2_time_sec": 0.4197927999775857,
+        "geometry_time_sec": 0.020097600005101413,
+        "prospective_abs_err_mu": 0.10080326420399821,
+        "front_size_q": 17,
+        "knee_point_raw": [
+          17.328,
+          -3.141806267418035
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.315093154175898
+        ],
+        "chord_end_raw": [
+          18.6,
+          -3.2080896504208054
+        ],
+        "target_point_raw": [
+          17.328,
+          -3.141806267418035
+        ]
+      },
+      {
+        "eval_index": 26,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.0734195611498957,
+        "surrogate_n_train": 18,
+        "surrogate_n_val": 7,
+        "surrogate_train_rmse": 0.17710765337819767,
+        "surrogate_val_rmse": 0.2684410850448105,
+        "surrogate_val_r2": 0.6006726835513978,
+        "predicted_f1_mass": 17.568,
+        "predicted_f2_neg_mu": -3.0838887116807623,
+        "true_f1_mass": 17.568,
+        "true_f2_neg_mu": -3.216717665933583,
+        "inverse_dist_norm": 0.027552421592251807,
+        "rf_time_sec": 0.09486710000783205,
+        "nsga2_time_sec": 0.379542600014247,
+        "geometry_time_sec": 0.019407199986744672,
+        "prospective_abs_err_mu": 0.1328289542528207,
+        "front_size_q": 26,
+        "knee_point_raw": [
+          17.448,
+          -3.0934133384663323
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.3703821303233426
+        ],
+        "chord_end_raw": [
+          19.992,
+          -3.2346662458893407
+        ],
+        "target_point_raw": [
+          17.448,
+          -3.0934133384663323
+        ]
+      },
+      {
+        "eval_index": 27,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.10099218487353138,
+        "surrogate_n_train": 18,
+        "surrogate_n_val": 8,
+        "surrogate_train_rmse": 0.11358053595273421,
+        "surrogate_val_rmse": 0.32680789291879697,
+        "surrogate_val_r2": 0.40495491524994676,
+        "predicted_f1_mass": 17.988,
+        "predicted_f2_neg_mu": -3.4510501121057073,
+        "true_f1_mass": 17.988,
+        "true_f2_neg_mu": -3.7973642457861,
+        "inverse_dist_norm": 0.03134891340826438,
+        "rf_time_sec": 0.084434499964118,
+        "nsga2_time_sec": 0.3431294999900274,
+        "geometry_time_sec": 0.020041999989189208,
+        "prospective_abs_err_mu": 0.34631413368039254,
+        "front_size_q": 24,
+        "knee_point_raw": [
+          17.868,
+          -3.440039086223543
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.347648260670863
+        ],
+        "chord_end_raw": [
+          19.26,
+          -3.497582873497015
+        ],
+        "target_point_raw": [
+          17.868,
+          -3.440039086223543
+        ]
+      },
+      {
+        "eval_index": 28,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.11033366825328912,
+        "surrogate_n_train": 19,
+        "surrogate_n_val": 8,
+        "surrogate_train_rmse": 0.09831576972263686,
+        "surrogate_val_rmse": 0.34713395137631137,
+        "surrogate_val_r2": 0.3020353083138986,
+        "predicted_f1_mass": 16.764,
+        "predicted_f2_neg_mu": -3.1283610462034455,
+        "true_f1_mass": 16.764,
+        "true_f2_neg_mu": -2.2983929231963023,
+        "inverse_dist_norm": 0.0,
+        "rf_time_sec": 0.08491039997898042,
+        "nsga2_time_sec": 0.37697849998949096,
+        "geometry_time_sec": 0.019300199986901134,
+        "prospective_abs_err_mu": 0.8299681230071432,
+        "front_size_q": 21,
+        "knee_point_raw": [
+          16.764,
+          -3.1283610462034455
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.2632542621327185
+        ],
+        "chord_end_raw": [
+          17.988,
+          -3.6332922110527903
+        ],
+        "target_point_raw": [
+          16.764,
+          -3.1283610462034455
+        ]
+      },
+      {
+        "eval_index": 29,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.11012550534131857,
+        "surrogate_n_train": 20,
+        "surrogate_n_val": 8,
+        "surrogate_train_rmse": 0.0897324078104425,
+        "surrogate_val_rmse": 0.4634860391791737,
+        "surrogate_val_r2": -0.1088330980673895,
+        "predicted_f1_mass": 18.108,
+        "predicted_f2_neg_mu": -3.601005530398272,
+        "true_f1_mass": 18.108,
+        "true_f2_neg_mu": -3.4473927430482556,
+        "inverse_dist_norm": 0.04639932577672737,
+        "rf_time_sec": 0.10815890005324036,
+        "nsga2_time_sec": 0.464310800016392,
+        "geometry_time_sec": 0.021875199978239834,
+        "prospective_abs_err_mu": 0.1536127873500166,
+        "front_size_q": 17,
+        "knee_point_raw": [
+          17.988,
+          -3.639210837605067
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.3204354927935027
+        ],
+        "chord_end_raw": [
+          18.528,
+          -3.6538798769917378
+        ],
+        "target_point_raw": [
+          17.988,
+          -3.639210837605067
+        ]
+      },
+      {
+        "eval_index": 30,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.09169780647679006,
+        "surrogate_n_train": 20,
+        "surrogate_n_val": 9,
+        "surrogate_train_rmse": 0.12610429002755622,
+        "surrogate_val_rmse": 0.20451339203561103,
+        "surrogate_val_r2": 0.7677812979734643,
+        "predicted_f1_mass": 17.628,
+        "predicted_f2_neg_mu": -3.495999477613049,
+        "true_f1_mass": 17.628,
+        "true_f2_neg_mu": -3.2050903799648935,
+        "inverse_dist_norm": 0.0,
+        "rf_time_sec": 0.1047647999948822,
+        "nsga2_time_sec": 0.4273890999611467,
+        "geometry_time_sec": 0.019676800002343953,
+        "prospective_abs_err_mu": 0.2909090976481554,
+        "front_size_q": 25,
+        "knee_point_raw": [
+          17.628,
+          -3.495999477613049
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.2562886457377274
+        ],
+        "chord_end_raw": [
+          17.988,
+          -3.6419127929454715
+        ],
+        "target_point_raw": [
+          17.628,
+          -3.495999477613049
+        ]
+      },
+      {
+        "eval_index": 31,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.0929741237251031,
+        "surrogate_n_train": 21,
+        "surrogate_n_val": 9,
+        "surrogate_train_rmse": 0.10373638818451249,
+        "surrogate_val_rmse": 0.3557172504997355,
+        "surrogate_val_r2": -0.17019780734807277,
+        "predicted_f1_mass": 15.876,
+        "predicted_f2_neg_mu": -2.650462538895142,
+        "true_f1_mass": 15.876,
+        "true_f2_neg_mu": -1.8740457782897713,
+        "inverse_dist_norm": 0.0,
+        "rf_time_sec": 0.09849689999828115,
+        "nsga2_time_sec": 0.4392688000225462,
+        "geometry_time_sec": 0.019965399987995625,
+        "prospective_abs_err_mu": 0.7764167606053707,
+        "front_size_q": 25,
+        "knee_point_raw": [
+          15.876,
+          -2.650462538895142
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.252703577631413
+        ],
+        "chord_end_raw": [
+          17.988,
+          -3.5821091103063223
+        ],
+        "target_point_raw": [
+          15.876,
+          -2.650462538895142
+        ]
+      },
+      {
+        "eval_index": 32,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.12057056466557754,
+        "surrogate_n_train": 22,
+        "surrogate_n_val": 9,
+        "surrogate_train_rmse": 0.12029171187318209,
+        "surrogate_val_rmse": 0.22487368750925255,
+        "surrogate_val_r2": 0.5406776552071377,
+        "predicted_f1_mass": 15.36,
+        "predicted_f2_neg_mu": -2.1538514894155862,
+        "true_f1_mass": 15.36,
+        "true_f2_neg_mu": -2.066030303028969,
+        "inverse_dist_norm": 0.0,
+        "rf_time_sec": 0.12692229996901006,
+        "nsga2_time_sec": 0.4422328000073321,
+        "geometry_time_sec": 0.017012799973599613,
+        "prospective_abs_err_mu": 0.08782118638661718,
+        "front_size_q": 24,
+        "knee_point_raw": [
+          15.36,
+          -2.1538514894155862
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.0805427420796976
+        ],
+        "chord_end_raw": [
+          17.988,
+          -3.6955918207014844
+        ],
+        "target_point_raw": [
+          15.36,
+          -2.1538514894155862
+        ]
+      },
+      {
+        "eval_index": 33,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.14421530106778305,
+        "surrogate_n_train": 22,
+        "surrogate_n_val": 10,
+        "surrogate_train_rmse": 0.11478271744887603,
+        "surrogate_val_rmse": 0.4308481194652969,
+        "surrogate_val_r2": -0.4450804087488467,
+        "predicted_f1_mass": 15.72,
+        "predicted_f2_neg_mu": -2.4510127655894425,
+        "true_f1_mass": 15.72,
+        "true_f2_neg_mu": -2.3140568179334453,
+        "inverse_dist_norm": 0.0,
+        "rf_time_sec": 0.09024839999619871,
+        "nsga2_time_sec": 0.3862638999707997,
+        "geometry_time_sec": 0.01883559999987483,
+        "prospective_abs_err_mu": 0.13695594765599717,
+        "front_size_q": 21,
+        "knee_point_raw": [
+          15.72,
+          -2.4510127655894425
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.0236836330697057
+        ],
+        "chord_end_raw": [
+          17.988,
+          -3.59554512878381
+        ],
+        "target_point_raw": [
+          15.72,
+          -2.4510127655894425
+        ]
+      },
+      {
+        "eval_index": 34,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.13044599823378938,
+        "surrogate_n_train": 23,
+        "surrogate_n_val": 10,
+        "surrogate_train_rmse": 0.117826257410895,
+        "surrogate_val_rmse": 0.2348414598661685,
+        "surrogate_val_r2": 0.6771280471654861,
+        "predicted_f1_mass": 16.5,
+        "predicted_f2_neg_mu": -2.902972094171742,
+        "true_f1_mass": 16.5,
+        "true_f2_neg_mu": -3.114730700360517,
+        "inverse_dist_norm": 0.0,
+        "rf_time_sec": 0.09599760000128299,
+        "nsga2_time_sec": 0.47109020000789315,
+        "geometry_time_sec": 0.024745000002440065,
+        "prospective_abs_err_mu": 0.21175860618877484,
+        "front_size_q": 21,
+        "knee_point_raw": [
+          16.5,
+          -2.902972094171742
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.0926662257224855
+        ],
+        "chord_end_raw": [
+          17.988,
+          -3.633946232985809
+        ],
+        "target_point_raw": [
+          16.5,
+          -2.902972094171742
+        ]
+      },
+      {
+        "eval_index": 35,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.1397541017413728,
+        "surrogate_n_train": 24,
+        "surrogate_n_val": 10,
+        "surrogate_train_rmse": 0.15470995528449394,
+        "surrogate_val_rmse": 0.22065920327237631,
+        "surrogate_val_r2": 0.7488420098353755,
+        "predicted_f1_mass": 16.62,
+        "predicted_f2_neg_mu": -2.851299240753977,
+        "true_f1_mass": 16.62,
+        "true_f2_neg_mu": -3.1586661668093337,
+        "inverse_dist_norm": 0.06584766353552536,
+        "rf_time_sec": 0.14071120001608506,
+        "nsga2_time_sec": 0.45322870003292337,
+        "geometry_time_sec": 0.020354499982204288,
+        "prospective_abs_err_mu": 0.30736692605535687,
+        "front_size_q": 22,
+        "knee_point_raw": [
+          16.5,
+          -2.932204778686511
+        ],
+        "chord_start_raw": [
+          15.24,
+          -1.9986371779701781
+        ],
+        "chord_end_raw": [
+          18.648,
+          -3.4526628110113515
+        ],
+        "target_point_raw": [
+          16.5,
+          -2.932204778686511
+        ]
+      },
+      {
+        "eval_index": 36,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.12983614901119064,
+        "surrogate_n_train": 24,
+        "surrogate_n_val": 11,
+        "surrogate_train_rmse": 0.12687328823009067,
+        "surrogate_val_rmse": 0.28611726415997624,
+        "surrogate_val_r2": 0.7194824618646439,
+        "predicted_f1_mass": 16.74,
+        "predicted_f2_neg_mu": -3.0795340030838108,
+        "true_f1_mass": 16.74,
+        "true_f2_neg_mu": -2.4711788395374104,
+        "inverse_dist_norm": 0.04580719420804363,
+        "rf_time_sec": 0.12203239998780191,
+        "nsga2_time_sec": 0.48086190002504736,
+        "geometry_time_sec": 0.01928579999366775,
+        "prospective_abs_err_mu": 0.6083551635464004,
+        "front_size_q": 18,
+        "knee_point_raw": [
+          16.62,
+          -3.07523126186886
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.3000555950584043
+        ],
+        "chord_end_raw": [
+          17.868,
+          -3.481146177610479
+        ],
+        "target_point_raw": [
+          16.62,
+          -3.07523126186886
+        ]
+      },
+      {
+        "eval_index": 37,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.11146617064841516,
+        "surrogate_n_train": 25,
+        "surrogate_n_val": 11,
+        "surrogate_train_rmse": 0.11247499117002946,
+        "surrogate_val_rmse": 0.37785237705429625,
+        "surrogate_val_r2": -0.24283042903343177,
+        "predicted_f1_mass": 15.636,
+        "predicted_f2_neg_mu": -2.711407486938105,
+        "true_f1_mass": 15.636,
+        "true_f2_neg_mu": -2.4912868990146007,
+        "inverse_dist_norm": 0.0,
+        "rf_time_sec": 0.10934549994999543,
+        "nsga2_time_sec": 0.4465724999899976,
+        "geometry_time_sec": 0.019326800014823675,
+        "prospective_abs_err_mu": 0.2201205879235042,
+        "front_size_q": 20,
+        "knee_point_raw": [
+          15.636,
+          -2.711407486938105
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.197434914732814
+        ],
+        "chord_end_raw": [
+          17.988,
+          -3.633847623794728
+        ],
+        "target_point_raw": [
+          15.636,
+          -2.711407486938105
+        ]
+      },
+      {
+        "eval_index": 38,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.14768282107628697,
+        "surrogate_n_train": 26,
+        "surrogate_n_val": 11,
+        "surrogate_train_rmse": 0.13207048113028616,
+        "surrogate_val_rmse": 0.2407984758849594,
+        "surrogate_val_r2": 0.6941739016313848,
+        "predicted_f1_mass": 17.868,
+        "predicted_f2_neg_mu": -3.6099180324504303,
+        "true_f1_mass": 17.868,
+        "true_f2_neg_mu": -3.6466081441781415,
+        "inverse_dist_norm": 0.0,
+        "rf_time_sec": 0.12639779999153689,
+        "nsga2_time_sec": 0.45605259999865666,
+        "geometry_time_sec": 0.01914509997004643,
+        "prospective_abs_err_mu": 0.036690111727711194,
+        "front_size_q": 22,
+        "knee_point_raw": [
+          17.868,
+          -3.6099180324504303
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.2420032258556466
+        ],
+        "chord_end_raw": [
+          17.988,
+          -3.6684655470550456
+        ],
+        "target_point_raw": [
+          17.868,
+          -3.6099180324504303
+        ]
+      },
+      {
+        "eval_index": 39,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.11861054141237545,
+        "surrogate_n_train": 27,
+        "surrogate_n_val": 11,
+        "surrogate_train_rmse": 0.07936034132268505,
+        "surrogate_val_rmse": 0.36341181936419076,
+        "surrogate_val_r2": 0.2774882467523473,
+        "predicted_f1_mass": 15.756,
+        "predicted_f2_neg_mu": -2.467131222267433,
+        "true_f1_mass": 15.756,
+        "true_f2_neg_mu": -2.149229978451679,
+        "inverse_dist_norm": 0.043759858040132764,
+        "rf_time_sec": 0.11981170001672581,
+        "nsga2_time_sec": 0.4635635999729857,
+        "geometry_time_sec": 0.02102849999209866,
+        "prospective_abs_err_mu": 0.31790124381575424,
+        "front_size_q": 22,
+        "knee_point_raw": [
+          15.636,
+          -2.462922886332855
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.240992762632331
+        ],
+        "chord_end_raw": [
+          17.988,
+          -3.726982546743814
+        ],
+        "target_point_raw": [
+          15.636,
+          -2.462922886332855
+        ]
+      },
+      {
+        "eval_index": 40,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.16893043558039558,
+        "surrogate_n_train": 27,
+        "surrogate_n_val": 12,
+        "surrogate_train_rmse": 0.09244295690561587,
+        "surrogate_val_rmse": 0.3096650088551695,
+        "surrogate_val_r2": 0.6998969832841384,
+        "predicted_f1_mass": 16.104,
+        "predicted_f2_neg_mu": -2.8854861465613433,
+        "true_f1_mass": 16.104,
+        "true_f2_neg_mu": -2.1913597431573595,
+        "inverse_dist_norm": 0.0,
+        "rf_time_sec": 0.12592360004782677,
+        "nsga2_time_sec": 0.45611520000966266,
+        "geometry_time_sec": 0.017935500014573336,
+        "prospective_abs_err_mu": 0.6941264034039838,
+        "front_size_q": 18,
+        "knee_point_raw": [
+          16.104,
+          -2.8854861465613433
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.2897669666522398
+        ],
+        "chord_end_raw": [
+          17.988,
+          -3.598641191926375
+        ],
+        "target_point_raw": [
+          16.104,
+          -2.8854861465613433
+        ]
+      },
+      {
+        "eval_index": 41,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.16824648511510926,
+        "surrogate_n_train": 28,
+        "surrogate_n_val": 12,
+        "surrogate_train_rmse": 0.1259376929511522,
+        "surrogate_val_rmse": 0.18919706186797872,
+        "surrogate_val_r2": 0.8677398777284127,
+        "predicted_f1_mass": 16.62,
+        "predicted_f2_neg_mu": -2.915907662679933,
+        "true_f1_mass": 16.62,
+        "true_f2_neg_mu": -2.8692605436939944,
+        "inverse_dist_norm": 0.052043643489590855,
+        "rf_time_sec": 0.140638199984096,
+        "nsga2_time_sec": 0.4832852999679744,
+        "geometry_time_sec": 0.01748030004091561,
+        "prospective_abs_err_mu": 0.04664711898593854,
+        "front_size_q": 22,
+        "knee_point_raw": [
+          16.5,
+          -2.9557007527411696
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.1227665303607894
+        ],
+        "chord_end_raw": [
+          17.988,
+          -3.528228436651314
+        ],
+        "target_point_raw": [
+          16.5,
+          -2.9557007527411696
+        ]
+      },
+      {
+        "eval_index": 42,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.09002360861822313,
+        "surrogate_n_train": 29,
+        "surrogate_n_val": 12,
+        "surrogate_train_rmse": 0.10047960689361651,
+        "surrogate_val_rmse": 0.3024348856351683,
+        "surrogate_val_r2": 0.6955568074436498,
+        "predicted_f1_mass": 16.74,
+        "predicted_f2_neg_mu": -2.957689922297204,
+        "true_f1_mass": 16.74,
+        "true_f2_neg_mu": -2.9625798280045657,
+        "inverse_dist_norm": 0.09341541670028188,
+        "rf_time_sec": 0.15137129998765886,
+        "nsga2_time_sec": 0.6489025999908336,
+        "geometry_time_sec": 0.023096999968402088,
+        "prospective_abs_err_mu": 0.004889905707361475,
+        "front_size_q": 15,
+        "knee_point_raw": [
+          16.5,
+          -3.004939703962218
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.2465936405742544
+        ],
+        "chord_end_raw": [
+          17.988,
+          -3.6719925954404746
+        ],
+        "target_point_raw": [
+          16.5,
+          -3.004939703962218
+        ]
+      },
+      {
+        "eval_index": 43,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.14907900054488754,
+        "surrogate_n_train": 29,
+        "surrogate_n_val": 13,
+        "surrogate_train_rmse": 0.12244058639377542,
+        "surrogate_val_rmse": 0.20915573093072654,
+        "surrogate_val_r2": 0.784182965256021,
+        "predicted_f1_mass": 16.74,
+        "predicted_f2_neg_mu": -2.823179243790203,
+        "true_f1_mass": 16.74,
+        "true_f2_neg_mu": -2.9268902777417853,
+        "inverse_dist_norm": 0.13571497036466046,
+        "rf_time_sec": 0.1634090999723412,
+        "nsga2_time_sec": 0.4897058000206016,
+        "geometry_time_sec": 0.018821299949195236,
+        "prospective_abs_err_mu": 0.10371103395158254,
+        "front_size_q": 21,
+        "knee_point_raw": [
+          16.5,
+          -2.9860371837393136
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.0354352568414957
+        ],
+        "chord_end_raw": [
+          17.988,
+          -3.6031947074839628
+        ],
+        "target_point_raw": [
+          16.5,
+          -2.9860371837393136
+        ]
+      },
+      {
+        "eval_index": 44,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.15949958241423715,
+        "surrogate_n_train": 30,
+        "surrogate_n_val": 13,
+        "surrogate_train_rmse": 0.12373275449923385,
+        "surrogate_val_rmse": 0.22876580015298084,
+        "surrogate_val_r2": 0.786368395027082,
+        "predicted_f1_mass": 17.088,
+        "predicted_f2_neg_mu": -2.974400662522958,
+        "true_f1_mass": 17.088,
+        "true_f2_neg_mu": -3.0560822523652824,
+        "inverse_dist_norm": 0.17039369204626095,
+        "rf_time_sec": 0.1402411999879405,
+        "nsga2_time_sec": 0.4676618999801576,
+        "geometry_time_sec": 0.02017500001238659,
+        "prospective_abs_err_mu": 0.08168158984232443,
+        "front_size_q": 22,
+        "knee_point_raw": [
+          16.62,
+          -2.9675326651809275
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.2054496531284125
+        ],
+        "chord_end_raw": [
+          17.988,
+          -3.459646306363498
+        ],
+        "target_point_raw": [
+          16.62,
+          -2.9675326651809275
+        ]
+      },
+      {
+        "eval_index": 45,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.15318959473774155,
+        "surrogate_n_train": 31,
+        "surrogate_n_val": 13,
+        "surrogate_train_rmse": 0.10185599886799432,
+        "surrogate_val_rmse": 0.33124054465157005,
+        "surrogate_val_r2": 0.46127497394170724,
+        "predicted_f1_mass": 16.86,
+        "predicted_f2_neg_mu": -2.9107690204325154,
+        "true_f1_mass": 16.86,
+        "true_f2_neg_mu": -2.903989946358468,
+        "inverse_dist_norm": 0.15155362629453753,
+        "rf_time_sec": 0.13587769999867305,
+        "nsga2_time_sec": 0.6157239999738522,
+        "geometry_time_sec": 0.029903599992394447,
+        "prospective_abs_err_mu": 0.006779074074047209,
+        "front_size_q": 17,
+        "knee_point_raw": [
+          16.5,
+          -3.0398921777471437
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.1745574527162654
+        ],
+        "chord_end_raw": [
+          18.108,
+          -3.694971864542083
+        ],
+        "target_point_raw": [
+          16.5,
+          -3.0398921777471437
+        ]
+      },
+      {
+        "eval_index": 46,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.23342886779038208,
+        "surrogate_n_train": 31,
+        "surrogate_n_val": 14,
+        "surrogate_train_rmse": 0.1155414779930674,
+        "surrogate_val_rmse": 0.22177605887141646,
+        "surrogate_val_r2": 0.8032739443496226,
+        "predicted_f1_mass": 16.98,
+        "predicted_f2_neg_mu": -2.9286896217252694,
+        "true_f1_mass": 16.98,
+        "true_f2_neg_mu": -2.7025158438171757,
+        "inverse_dist_norm": 0.19138328093264934,
+        "rf_time_sec": 0.15626629994949326,
+        "nsga2_time_sec": 0.5315796000068076,
+        "geometry_time_sec": 0.02915659995051101,
+        "prospective_abs_err_mu": 0.22617377790809368,
+        "front_size_q": 17,
+        "knee_point_raw": [
+          16.5,
+          -3.032913979066586
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.2288831098335677
+        ],
+        "chord_end_raw": [
+          17.988,
+          -3.561474744410196
+        ],
+        "target_point_raw": [
+          16.5,
+          -3.032913979066586
+        ]
+      },
+      {
+        "eval_index": 47,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.20803841196254516,
+        "surrogate_n_train": 32,
+        "surrogate_n_val": 14,
+        "surrogate_train_rmse": 0.0925544647107783,
+        "surrogate_val_rmse": 0.2230483856524099,
+        "surrogate_val_r2": 0.6593345580487866,
+        "predicted_f1_mass": 16.86,
+        "predicted_f2_neg_mu": -2.929659902174068,
+        "true_f1_mass": 16.86,
+        "true_f2_neg_mu": -2.4896362105501444,
+        "inverse_dist_norm": 0.15168054206433523,
+        "rf_time_sec": 0.19465790002141148,
+        "nsga2_time_sec": 0.5125464999582618,
+        "geometry_time_sec": 0.021212399995420128,
+        "prospective_abs_err_mu": 0.4400236916239235,
+        "front_size_q": 14,
+        "knee_point_raw": [
+          16.5,
+          -3.035804698528975
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.327261267498503
+        ],
+        "chord_end_raw": [
+          17.988,
+          -3.715653878501873
+        ],
+        "target_point_raw": [
+          16.5,
+          -3.035804698528975
+        ]
+      },
+      {
+        "eval_index": 48,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.19855879746490546,
+        "surrogate_n_train": 33,
+        "surrogate_n_val": 14,
+        "surrogate_train_rmse": 0.11418895796757572,
+        "surrogate_val_rmse": 0.22777498838757337,
+        "surrogate_val_r2": 0.6315090608924949,
+        "predicted_f1_mass": 17.04,
+        "predicted_f2_neg_mu": -3.158178404069162,
+        "true_f1_mass": 17.04,
+        "true_f2_neg_mu": -3.2068259917981696,
+        "inverse_dist_norm": 0.15679336949840347,
+        "rf_time_sec": 0.16458459995919839,
+        "nsga2_time_sec": 0.5496158000314608,
+        "geometry_time_sec": 0.01948590000392869,
+        "prospective_abs_err_mu": 0.04864758772900757,
+        "front_size_q": 15,
+        "knee_point_raw": [
+          16.62,
+          -3.109640541358553
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.2277456282201413
+        ],
+        "chord_end_raw": [
+          17.988,
+          -3.6147819605043665
+        ],
+        "target_point_raw": [
+          16.62,
+          -3.109640541358553
+        ]
+      },
+      {
+        "eval_index": 49,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.13822098284738074,
+        "surrogate_n_train": 34,
+        "surrogate_n_val": 14,
+        "surrogate_train_rmse": 0.08681972081467408,
+        "surrogate_val_rmse": 0.32337221702462793,
+        "surrogate_val_r2": 0.5926681822883277,
+        "predicted_f1_mass": 16.86,
+        "predicted_f2_neg_mu": -2.8858914947088383,
+        "true_f1_mass": 16.86,
+        "true_f2_neg_mu": -2.512785166022957,
+        "inverse_dist_norm": 0.1540507419720332,
+        "rf_time_sec": 0.15933260001474991,
+        "nsga2_time_sec": 0.5606923999730498,
+        "geometry_time_sec": 0.025326900009531528,
+        "prospective_abs_err_mu": 0.3731063286858811,
+        "front_size_q": 18,
+        "knee_point_raw": [
+          16.5,
+          -2.9941636937602567
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.260180411994992
+        ],
+        "chord_end_raw": [
+          17.988,
+          -3.596010525477775
+        ],
+        "target_point_raw": [
+          16.5,
+          -2.9941636937602567
+        ]
+      },
+      {
+        "eval_index": 50,
+        "acquisition_mode": "active_geometry",
+        "is_convex": false,
+        "branch_selected": "ablation_knee_only",
+        "delta_nonconvexity": 0.22392586732320582,
+        "surrogate_n_train": 34,
+        "surrogate_n_val": 15,
+        "surrogate_train_rmse": 0.08425160160363504,
+        "surrogate_val_rmse": 0.2502445231851328,
+        "surrogate_val_r2": 0.6564485405011817,
+        "predicted_f1_mass": 16.98,
+        "predicted_f2_neg_mu": -2.867386230252984,
+        "true_f1_mass": 16.98,
+        "true_f2_neg_mu": -2.893725906065922,
+        "inverse_dist_norm": 0.20481281420924624,
+        "rf_time_sec": 0.18063219997566193,
+        "nsga2_time_sec": 0.6906962000066414,
+        "geometry_time_sec": 0.02061939996201545,
+        "prospective_abs_err_mu": 0.026339675812938168,
+        "front_size_q": 14,
+        "knee_point_raw": [
+          16.5,
+          -2.9911620402845576
+        ],
+        "chord_start_raw": [
+          15.24,
+          -2.216269680017573
+        ],
+        "chord_end_raw": [
+          17.868,
+          -3.551922383909594
+        ],
+        "target_point_raw": [
+          16.5,
+          -2.9911620402845576
+        ]
+      }
+    ],
+    "total_opensees_sec": 2.434684399922844,
+    "total_surrogate_sec": 3.577555099793244,
+    "total_search_sec": 13.979213299811818,
+    "total_geometry_sec": 0.6112419997807592,
+    "total_wall_sec": 20.602694799308665,
+    "has_valid_front": false,
+    "pareto_X": [],
+    "pareto_Y_raw": [],
+    "hv_history_norm": [],
+    "hv_final_norm": 0.0,
+    "hv_final_raw": 0.0,
+    "igd_norm": null,
+    "igd_plus_norm": null,
+    "auc_hv_norm": 0.0,
+    "n_valid_evals": 0,
+    "n_failed_evals": 0
+  },
+  "sha256": "b4ec8093b6b0a2150e474f85f4059a852887cad6bb0a86c0cea7fedc011c9764"
+}

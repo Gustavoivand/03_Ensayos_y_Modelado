@@ -1,0 +1,141 @@
+{
+  "methods": {
+    "Active_Pareto_Geometry": {
+      "hv_final_norm": 1.1774394213764479,
+      "auc_hv_norm": 1.0046311420136742,
+      "igd_plus_norm": 0.004855607485425961,
+      "n_valid_evals": 23,
+      "n_failed_evals": 27,
+      "total_wall_sec": 34.01428349973867,
+      "statuses": {
+        "ok_at_story_drift_limit": 23,
+        "insufficient_base_shear": 27
+      },
+      "mass_min_valid": 160.86640000000003,
+      "mu_max_valid": 1.3190120134366063,
+      "hv_at_30_common_scale": 1.1742976235572684,
+      "pareto_size": 7
+    },
+    "Pure_Random_Search": {
+      "hv_final_norm": 0.916860893434232,
+      "auc_hv_norm": 0.7715433342369917,
+      "igd_plus_norm": 0.18766908801560198,
+      "n_valid_evals": 38,
+      "n_failed_evals": 12,
+      "total_wall_sec": 11.878551299741957,
+      "statuses": {
+        "ok_at_story_drift_limit": 38,
+        "insufficient_base_shear": 12
+      },
+      "mass_min_valid": 163.9906,
+      "mu_max_valid": 1.304729947526139,
+      "hv_at_30_common_scale": 0.8122787691475212,
+      "pareto_size": 4
+    },
+    "Direct_NSGA2": {
+      "hv_final_norm": 0.9902217170176891,
+      "auc_hv_norm": 0.8099362877613061,
+      "igd_plus_norm": 0.09885281210510911,
+      "n_valid_evals": 45,
+      "n_failed_evals": 5,
+      "total_wall_sec": 12.294530600018334,
+      "statuses": {
+        "ok_at_story_drift_limit": 45,
+        "insufficient_base_shear": 5
+      },
+      "mass_min_valid": 165.29860000000002,
+      "mu_max_valid": 1.3233875011056,
+      "hv_at_30_common_scale": 0.8470288848819039,
+      "pareto_size": 4
+    }
+  },
+  "checks": {
+    "common_initial": true,
+    "unique_per_method": true,
+    "unique_across_methods": 130,
+    "stored_evaluations": 130,
+    "fingerprint_matches": true,
+    "valid_constraints_verified": true
+  },
+  "step_refinement": [
+    {
+      "method": "Active_Pareto_Geometry",
+      "x": [
+        2,
+        7,
+        0,
+        0,
+        0,
+        0
+      ],
+      "mu_160": 1.3190120134366063,
+      "mu_320": 1.317360351845355,
+      "relative_change": 0.0012521960182516612,
+      "valid_320": true,
+      "status_320": "ok_at_story_drift_limit"
+    },
+    {
+      "method": "Pure_Random_Search",
+      "x": [
+        3,
+        5,
+        0,
+        3,
+        5,
+        0
+      ],
+      "mu_160": 1.304729947526139,
+      "mu_320": 1.305297636424946,
+      "relative_change": 0.00043510068875440844,
+      "valid_320": true,
+      "status_320": "ok_at_story_drift_limit"
+    },
+    {
+      "method": "Direct_NSGA2",
+      "x": [
+        2,
+        6,
+        0,
+        2,
+        4,
+        3
+      ],
+      "mu_160": 1.3233875011056,
+      "mu_320": 1.325350605857961,
+      "relative_change": 0.0014833937533194064,
+      "valid_320": true,
+      "status_320": "ok_at_story_drift_limit"
+    }
+  ],
+  "reference_sensitivity": {
+    "1.05": {
+      "Active_Pareto_Geometry": 1.071126704100682,
+      "Pure_Random_Search": 0.8211083210287914,
+      "Direct_NSGA2": 0.8922051175363427
+    },
+    "1.1": {
+      "Active_Pareto_Geometry": 1.1774394213764479,
+      "Pure_Random_Search": 0.916860893434232,
+      "Direct_NSGA2": 0.9902217170176891
+    },
+    "1.2": {
+      "Active_Pareto_Geometry": 1.4050648559279801,
+      "Pure_Random_Search": 1.1233660382451127,
+      "Direct_NSGA2": 1.2012549159803818
+    },
+    "1.5": {
+      "Active_Pareto_Geometry": 2.207941159582577,
+      "Pure_Random_Search": 1.862881472677756,
+      "Direct_NSGA2": 1.9543545128684605
+    },
+    "2": {
+      "Active_Pareto_Geometry": 3.946068332340239,
+      "Pure_Random_Search": 3.4954071967321614,
+      "Direct_NSGA2": 3.609520507681925
+    }
+  },
+  "active_branches": {
+    "nonconvex_knee_convex_gap_chord": 39,
+    "convex_two_point_chord_midpoint": 1
+  }
+}

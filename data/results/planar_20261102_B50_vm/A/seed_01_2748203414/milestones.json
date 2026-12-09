@@ -1,0 +1,138 @@
+{
+  "20": {
+    "Active_Pareto_Geometry": {
+      "evaluations": 20,
+      "valid": 20,
+      "censored_valid": 0,
+      "hv": 0.17194576360572159,
+      "hv_fraction_box": 0.14210393686423273,
+      "valid_outside_fixed_box": []
+    },
+    "Active_Gap_Only": {
+      "evaluations": 20,
+      "valid": 20,
+      "censored_valid": 0,
+      "hv": 0.17194576360572159,
+      "hv_fraction_box": 0.14210393686423273,
+      "valid_outside_fixed_box": []
+    },
+    "Active_Knee_Only": {
+      "evaluations": 20,
+      "valid": 20,
+      "censored_valid": 0,
+      "hv": 0.17194576360572159,
+      "hv_fraction_box": 0.14210393686423273,
+      "valid_outside_fixed_box": []
+    },
+    "Active_Random_Front": {
+      "evaluations": 20,
+      "valid": 20,
+      "censored_valid": 0,
+      "hv": 0.17194576360572159,
+      "hv_fraction_box": 0.14210393686423273,
+      "valid_outside_fixed_box": []
+    }
+  },
+  "30": {
+    "Active_Pareto_Geometry": {
+      "evaluations": 30,
+      "valid": 30,
+      "censored_valid": 0,
+      "hv": 0.17363844119210303,
+      "hv_fraction_box": 0.14350284396041574,
+      "valid_outside_fixed_box": []
+    },
+    "Active_Gap_Only": {
+      "evaluations": 30,
+      "valid": 30,
+      "censored_valid": 0,
+      "hv": 0.17363844119210303,
+      "hv_fraction_box": 0.14350284396041574,
+      "valid_outside_fixed_box": []
+    },
+    "Active_Knee_Only": {
+      "evaluations": 30,
+      "valid": 30,
+      "censored_valid": 0,
+      "hv": 0.18105859392885085,
+      "hv_fraction_box": 0.1496352015940916,
+      "valid_outside_fixed_box": []
+    },
+    "Active_Random_Front": {
+      "evaluations": 30,
+      "valid": 30,
+      "censored_valid": 0,
+      "hv": 0.18511584611470014,
+      "hv_fraction_box": 0.15298830257413235,
+      "valid_outside_fixed_box": []
+    }
+  },
+  "40": {
+    "Active_Pareto_Geometry": {
+      "evaluations": 40,
+      "valid": 40,
+      "censored_valid": 0,
+      "hv": 0.17626065981902717,
+      "hv_fraction_box": 0.14566996679258443,
+      "valid_outside_fixed_box": []
+    },
+    "Active_Gap_Only": {
+      "evaluations": 40,
+      "valid": 40,
+      "censored_valid": 0,
+      "hv": 0.17454371391896473,
+      "hv_fraction_box": 0.14425100323881382,
+      "valid_outside_fixed_box": []
+    },
+    "Active_Knee_Only": {
+      "evaluations": 40,
+      "valid": 40,
+      "censored_valid": 0,
+      "hv": 0.19451247209614178,
+      "hv_fraction_box": 0.16075410917036512,
+      "valid_outside_fixed_box": []
+    },
+    "Active_Random_Front": {
+      "evaluations": 40,
+      "valid": 40,
+      "censored_valid": 0,
+      "hv": 0.19277368273279266,
+      "hv_fraction_box": 0.15931709316759723,
+      "valid_outside_fixed_box": []
+    }
+  },
+  "50": {
+    "Active_Pareto_Geometry": {
+      "evaluations": 50,
+      "valid": 50,
+      "censored_valid": 0,
+      "hv": 0.1776338727692353,
+      "hv_fraction_box": 0.14680485352829364,
+      "valid_outside_fixed_box": []
+    },
+    "Active_Gap_Only": {
+      "evaluations": 50,
+      "valid": 50,
+      "censored_valid": 0,
+      "hv": 0.18393443327226533,
+      "hv_fraction_box": 0.15201192832418622,
+      "valid_outside_fixed_box": []
+    },
+    "Active_Knee_Only": {
+      "evaluations": 50,
+      "valid": 50,
+      "censored_valid": 0,
+      "hv": 0.19457058754653214,
+      "hv_fraction_box": 0.1608021384682084,
+      "valid_outside_fixed_box": []
+    },
+    "Active_Random_Front": {
+      "evaluations": 50,
+      "valid": 50,
+      "censored_valid": 0,
+      "hv": 0.1963741683084966,
+      "hv_fraction_box": 0.16229270108140215,
+      "valid_outside_fixed_box": []
+    }
+  }
+}

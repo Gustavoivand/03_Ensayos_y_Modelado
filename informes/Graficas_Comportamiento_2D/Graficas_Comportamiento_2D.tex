@@ -1,0 +1,415 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{icomma}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\graphicspath{{figuras/}}
+\definecolor{chvei}{HTML}{2A78D6}
+\definecolor{fija}{HTML}{EB6834}
+\definecolor{nsga}{HTML}{1BAF7A}
+\newcommand{\sw}[1]{\textcolor{#1}{\rule[0.2ex]{1.2em}{1.2pt}}}
+
+\title{\bfseries Comportamiento de los modelos evaluados\\[2pt]\large Banco 2D con oráculo: evolución del hipervolumen, compromisos del frente y frentes reales}
+\author{Borrador de análisis gráfico --- tesis de optimización biobjetivo barata-costosa}
+\date{2026-11-25}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\clearpage
+
+\section{Qué se grafica}
+
+Las figuras resumen dos campañas ya ejecutadas en el banco 2D con oráculo: cuatro pórticos planos (A--D), cada uno con 625 diseños cuyo pushover está precalculado. No se ejecutó ninguna simulación nueva. Los datos salen de las trayectorias guardadas en \texttt{03\_Ensayos\_y\_Modelado/data/results/} y las figuras se reproducen con \texttt{tests/plot\_behavior\_2d.py}.
+
+\begin{itemize}
+  \item \textbf{Confirmación prerregistrada} (\texttt{confirm\_fixed25\_2d\_20261125}): 60 semillas por pórtico (240 corridas por modelo). Modelos: CHVEI con GP de ARD \sw{chvei}, ventana fija de radio 0,25 alrededor del ancla geométrica \sw{fija} y NSGA-II directo \sw{nsga}. Es la campaña principal de este documento (secciones 2 a 6).
+  \item \textbf{Ablación prerregistrada} (\texttt{window\_ablation\_2d\_20261125}): 30 semillas por pórtico, con seis modelos que incluyen la ventana adaptativa, la ventana fija de radio 0,10 y el muestreo aleatorio (sección 7).
+\end{itemize}
+
+\textbf{Convenciones comunes a todas las figuras:}
+\begin{itemize}
+  \item Cada modelo conserva el mismo color en todo el documento.
+  \item Las curvas son medias entre semillas y la banda sombreada es su intervalo de confianza del 95\,\% (aproximación normal). Cuando una figura agrega los cuatro pórticos, primero se promedia dentro de cada semilla.
+  \item Las líneas punteadas verticales marcan el fin del diseño inicial común (20 evaluaciones) y el presupuesto de los métodos con sustituto (50). NSGA-II continúa hasta 125 evaluaciones (2,5 veces más).
+  \item Las 20 primeras evaluaciones son idénticas para todos los modelos de una misma semilla, por eso las curvas empiezan en 15.
+\end{itemize}
+
+\textbf{Métricas:}
+\begin{itemize}
+  \item \textbf{Cobertura de HV:} el HV de los diseños observados dividido entre el HV del frente real.
+  \item \textbf{Ganancia de HV:} lo que se suma a esa cobertura desde la evaluación 20.
+  \item \textbf{Cobertura de rodilla:} porcentaje de puntos del frente real cercanos a la rodilla ($\rho = 0{,}1$ en objetivos normalizados) que fueron observados. Hay dos variantes: la rodilla por cuerda (la misma regla que guía a la ventana) y la rodilla por utopía (independiente de esa regla).
+  \item \textbf{Compromisos interiores:} número de puntos del frente real, sin sus dos extremos, encontrados.
+\end{itemize}
+
+\section{Los pórticos analizados}
+
+El banco está formado por cuatro pórticos planos de concreto armado de dos pisos con base empotrada (figura~\ref{fig:porticos}). Cada diseño se define con 	extbf{cuatro variables}: la sección de las columnas del piso 1 (C1), de las vigas del piso 1 (V1), de las columnas del piso 2 (C2) y de las vigas del piso 2 (V2). Todas las columnas de un piso comparten sección, igual que todas sus vigas. Cada variable tiene cinco opciones (figura~\ref{fig:secciones}), así que cada pórtico tiene $5^4 = 625$ diseños, todos analizados con pushover.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{09_porticos_A_D.pdf}
+  \caption{Geometría de los cuatro pórticos. Las etiquetas C1, C2, V1 y V2 son las cuatro variables de diseño. Las flechas indican la carga lateral del pushover, que es proporcional a masa $\times$ altura de cada nivel (dibujo indicativo, no a escala de fuerza).}
+  \label{fig:porticos}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{10_catalogo_secciones.pdf}
+  \caption{Catálogo de secciones, común a los cuatro pórticos, dibujado a escala. Las columnas son cuadradas y las vigas tienen 25~cm de ancho con peralte variable.}
+  \label{fig:secciones}
+\end{figure}
+
+\textbf{Cómo se obtienen los dos objetivos:}
+\begin{itemize}
+  \item \textbf{Masa (barata):} suma del peso propio de vigas y columnas (concreto de 2400~kg/m$^3$) y de una carga tributaria de 500~kg/m$^2$ sobre un ancho de 3~m en cada nivel. Se calcula directamente a partir de la geometría.
+  \item \textbf{Ductilidad $\mu$ (costosa):} sale de un análisis pushover no lineal en la dirección X con efectos $P$-$\Delta$, con $f'_c = 24$~MPa, $f_y = 420$~MPa y cuantías de 2\,\% en columnas y 1,2\,\% en vigas. Es el cociente entre el desplazamiento último y el de fluencia de la curva bilineal equivalente. El análisis se detiene al caer al 85\,\% del cortante máximo o al alcanzar una deriva de entrepiso del 3\,\%.
+\end{itemize}
+
+\begin{table}[H]
+  \centering\small
+  \caption{Características de los pórticos (rangos sobre los 625 diseños de cada uno).}
+  \begin{tabular}{lcccccc}
+    \toprule
+    Pórtico & Vanos (m) & Entrepisos (m) & Masa (t) & Ductilidad $\mu$ & Puntos del frente real\\\midrule
+    A & 4,0 & 3,0 / 3,0 & 15,24 -- 20,23 & 1,74 -- 4,24 & 31\\
+    B & 4,0 + 4,0 & 3,0 / 3,0 & 29,58 -- 37,55 & 1,92 -- 4,46 & 29\\
+    C & 4,0 + 4,0 + 4,0 & 3,0 / 3,0 & 43,92 -- 54,86 & 1,96 -- 4,55 & 32\\
+    D & 5,0 + 3,0 & 3,5 / 2,8 & 29,71 -- 37,99 & 1,95 -- 4,44 & 31\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering\small
+  \caption{Diseños característicos del frente real de cada pórtico: secciones en cm (b$\times$h), masa y ductilidad.}
+  \begin{tabular}{llccccrr}
+    \toprule
+    Pórtico & Diseño & C1 & V1 & C2 & V2 & Masa (t) & $\mu$\\\midrule
+    A & Masa mínima & 25$\times$25 & 25$\times$30 & 25$\times$25 & 25$\times$30 & 15,24 & 2,02\\
+      & Rodilla cuerda = utopía & 30$\times$30 & 25$\times$35 & 35$\times$35 & 25$\times$30 & 16,62 & 3,22\\
+      & Ductilidad máxima & 45$\times$45 & 25$\times$50 & 40$\times$40 & 25$\times$50 & 19,62 & 4,24\\\midrule
+    B & Masa mínima & 25$\times$25 & 25$\times$30 & 25$\times$25 & 25$\times$30 & 29,58 & 2,08\\
+      & Rodilla cuerda & 30$\times$30 & 25$\times$30 & 30$\times$30 & 25$\times$30 & 30,77 & 2,89\\
+      & Rodilla utopía & 35$\times$35 & 25$\times$35 & 35$\times$35 & 25$\times$35 & 32,65 & 3,43\\
+      & Ductilidad máxima & 45$\times$45 & 25$\times$50 & 45$\times$45 & 25$\times$50 & 37,55 & 4,46\\\midrule
+    C & Masa mínima & 25$\times$25 & 25$\times$30 & 25$\times$25 & 25$\times$30 & 43,92 & 2,07\\
+      & Rodilla cuerda & 30$\times$30 & 25$\times$30 & 30$\times$30 & 25$\times$30 & 45,50 & 2,81\\
+      & Rodilla utopía & 35$\times$35 & 25$\times$35 & 35$\times$35 & 25$\times$35 & 48,10 & 3,38\\
+      & Ductilidad máxima & 45$\times$45 & 25$\times$50 & 45$\times$45 & 25$\times$50 & 54,86 & 4,55\\\midrule
+    D & Masa mínima & 25$\times$25 & 25$\times$30 & 25$\times$25 & 25$\times$30 & 29,71 & 2,15\\
+      & Rodilla cuerda & 30$\times$30 & 25$\times$35 & 25$\times$25 & 25$\times$30 & 30,65 & 2,90\\
+      & Rodilla utopía & 35$\times$35 & 25$\times$45 & 30$\times$30 & 25$\times$30 & 32,50 & 3,37\\
+      & Ductilidad máxima & 45$\times$45 & 25$\times$50 & 45$\times$45 & 25$\times$45 & 37,75 & 4,44\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Lectura:}
+\begin{itemize}
+  \item En los cuatro pórticos, el diseño más liviano usa todas las secciones mínimas, y el más dúctil usa casi todas las máximas.
+  \item La masa crece con el número de vanos: C, con tres vanos, pesa casi el triple que A. La ductilidad alcanzable, en cambio, es parecida en los cuatro (entre 4,2 y 4,6).
+  \item La rodilla por cuerda de B, C y D corresponde al primer aumento de columnas (25$\times$25 $\to$ 30$\times$30) manteniendo las vigas mínimas. Ese cambio sube la ductilidad de unos 2,1 a unos 2,9 con solo 1--1,6~t más. Es el escalón brusco del extremo liviano del frente.
+  \item La rodilla por utopía usa columnas de 35$\times$35 y vigas algo mayores: un compromiso más equilibrado, hacia el centro del frente.
+  \item D es el único pórtico irregular (vanos de 5 y 3~m, primer piso de 3,5~m). Allí la rodilla por cuerda refuerza las columnas y las vigas del piso 1 y deja mínimo el piso 2.
+\end{itemize}
+
+\section{Frentes reales de cada pórtico}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{01_frentes_reales.pdf}
+  \caption{Frente real (negro) sobre el catálogo completo (gris) de cada pórtico, con la región de rodilla por cuerda ($\rho = 0{,}1$ relleno, $\rho = 0{,}2$ contorno), la rodilla por cuerda (estrella) y la rodilla por utopía (rombo). Ductilidad $\mu$ frente a masa (t).}
+  \label{fig:frentes}
+\end{figure}
+
+Los cuatro frentes tienen entre 29 y 32 puntos y son escalonados: hay saltos bruscos de ductilidad al cambiar la sección de las columnas. Esa forma es la que dificulta a cualquier sustituto anticipar dónde está cada punto.
+\begin{itemize}
+  \item \textbf{Pórtico A:} la rodilla por cuerda y la rodilla por utopía coinciden en la zona central-ligera (unas 16,6 t).
+  \item \textbf{Pórticos B, C y D:} la rodilla por cuerda cae sobre un escalón del extremo ligero, mientras que la rodilla por utopía queda hacia el centro del frente. Las dos regiones no se solapan.
+\end{itemize}
+Por eso se informan las dos definiciones: la de cuerda es la que guía a la ventana, y la de utopía es independiente de ella.
+
+\section{Rodillas y ventana: definición matemática}
+
+\subsection{Normalización}
+
+Ambos objetivos se expresan en minimización, $f_1 = M$ (masa) y $f_2 = -\mu$, y se normalizan sobre los $n$ puntos del frente:
+\[
+  z_{i,k} = \frac{f_{i,k} - \min_j f_{j,k}}{\max_j f_{j,k} - \min_j f_{j,k}}, \qquad k = 1, 2 .
+\]
+Así, cada punto $z_i = (z_{i,1}, z_{i,2})$ queda en $[0,1]^2$: $z_1 = 0$ es el diseño más liviano y $z_2 = 0$ el más dúctil. Los puntos se ordenan por masa creciente, de modo que $z_{(1)}$ es el extremo liviano y $z_{(n)}$ el extremo dúctil.
+
+\subsection{Rodilla por cuerda}
+
+Se traza la cuerda entre los dos extremos, $a = z_{(1)}$ y $b = z_{(n)}$, y se toma su normal unitaria $\hat{n}$, orientada hacia el ideal (el origen):
+\[
+  \hat{n} = \frac{(b_2 - a_2,\; -(b_1 - a_1))}{\lVert b - a \rVert}, \qquad \text{con signo tal que } \hat{n}\cdot(-a) > 0 .
+\]
+La distancia con signo de cada punto a la cuerda es $d_i = \hat{n} \cdot (z_i - a)$, y la rodilla por cuerda es el punto que más sobresale:
+\[
+  k_{\mathrm{cuerda}} = \arg\max_{1 < i < n} d_i .
+\]
+Si ningún punto sobresale ($\max d_i \le 0$), se usa la máxima distancia al segmento. Es la regla que usa la rama de rodilla de la ventana, aplicada sobre el frente estimado.
+
+\subsection{Rodilla por utopía}
+
+El punto utopía combina la mejor masa con la mejor ductilidad del frente. Normalizado, es el origen $u = (0, 0)$. La rodilla por utopía es el punto del frente más cercano a él:
+\[
+  k_{\mathrm{utopía}} = \arg\min_{i} \lVert z_i - u \rVert_2 = \arg\min_i \sqrt{z_{i,1}^2 + z_{i,2}^2} .
+\]
+No depende de la regla de los selectores, por eso sirve como verificación independiente.
+
+\subsection{Región de rodilla y cobertura}
+
+Para una rodilla $k$ y un radio $\rho$, la región de rodilla es $R_\rho(k) = \{ z_i : \lVert z_i - z_k \rVert_2 \le \rho \}$. Si $O_t$ es el conjunto de puntos del frente real observados hasta la evaluación $t$, la cobertura de rodilla es
+\[
+  C_\rho(t) = 100 \cdot \frac{|R_\rho(k) \cap O_t|}{|R_\rho(k)|} \ \%.
+\]
+En los pórticos, $R_{0{,}1}$ tiene entre 4 y 6 puntos, y $R_{0{,}2}$ entre 7 y 10.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{11_rodilla_cuerda_y_utopia.pdf}
+  \caption{Las dos rodillas sobre el frente real normalizado del pórtico B. (a) Cuerda entre extremos, distancias perpendiculares (grises) y rodilla por cuerda, con la mayor distancia $d^\ast = 0{,}13$. (b) Punto utopía, arco de distancia mínima y rodilla por utopía, a una distancia de 0,58. Los círculos punteados son las regiones $\rho = 0{,}1$.}
+  \label{fig:rodillas}
+\end{figure}
+
+En la figura~\ref{fig:rodillas}, la rodilla por cuerda cae sobre el escalón del extremo liviano (columnas 30$\times$30), mientras que la rodilla por utopía queda hacia el centro (columnas 35$\times$35). Sus regiones $\rho = 0{,}1$ no se tocan.
+
+\subsection{Cómo actúa la ventana}
+
+\textbf{Aclaración de notación:} $\rho$ (0,1 y 0,2) es el radio de la \emph{métrica} de rodilla. Los valores 0,25 y 0,10 de la ventana son su \emph{radio} $r$, medido en masa normalizada del catálogo. Son magnitudes distintas.
+
+En cada paso $t$, con los diseños ya evaluados $\mathcal{D}_t$:
+\begin{enumerate}
+  \item \textbf{Sustituto.} Se ajusta un GP Matérn 5/2 con ARD a los pares $(x, -\mu)$ observados. Para cada diseño no consultado $x$ se obtienen la media $m(x)$ y la desviación $s(x)$ de $-\mu$, y su masa normalizada $c(x) \in [0,1]$, que es exacta.
+  \item \textbf{Frente estimado.} $\hat{F}_t$ es el conjunto no dominado de $\{(c(x), m(x))\}$ entre los diseños no consultados.
+  \item \textbf{Ancla.} Se sortea $U \sim \mathcal{U}(0,1)$. Si $U < 5/8$, el ancla es la rodilla por cuerda de $\hat{F}_t$. Si no, es el punto GAP: el punto de $\hat{F}_t$ más alejado de su envolvente convexa inferior, es decir, el bolsillo de no convexidad más profundo. Su masa normalizada es $a_t$.
+  \item \textbf{Ventana.} $W_t = \{x : |c(x) - a_t| \le r_t\}$. Si $W_t$ contuviera menos de 3 diseños de $\hat{F}_t$, $r_t$ se amplía lo justo para incluirlos.
+  \item \textbf{Elección.} Se evalúa con pushover $x_{t+1} = \arg\max_{x \in W_t} \mathrm{CHVEI}(x)$, se agrega a $\mathcal{D}_t$ y se repite.
+\end{enumerate}
+
+\textbf{CHVEI (Loka et al.).} Sea $\ell_1 \ge \ell_2 \ge \dots$ la escalera del frente observado, con franjas de masa $[l_j, u_j)$ que terminan en la referencia 1,1. Entonces
+\[
+  \mathrm{CHVEI}(x) = \sum_j \max\!\bigl(0,\; u_j - \max(l_j, c(x))\bigr)\; \mathrm{EI}\bigl(\ell_j;\, m(x), s(x)\bigr),
+\]
+\[
+  \mathrm{EI}(\ell; m, s) = (\ell - m)\,\Phi\!\left(\tfrac{\ell - m}{s}\right) + s\,\varphi\!\left(\tfrac{\ell - m}{s}\right).
+\]
+Es la ganancia esperada de hipervolumen: la masa se conoce exactamente, así que solo la ductilidad es incierta.
+
+\textbf{Reglas del radio:}
+\begin{itemize}
+  \item \textbf{Ventana fija:} $r_t = r_0$, con $r_0 = 0{,}25$ o $r_0 = 0{,}10$, salvo la ampliación mínima del paso 4.
+  \item \textbf{Ventana adaptativa:} parte de $r = 0{,}25$ y reacciona al desplazamiento del ancla, $\delta_t = |a_t - a_{t-1}|$:
+  \[
+    r_t =
+    \begin{cases}
+      2\, r_{t-1} & \text{si } \delta_t > r_{t-1} \text{ (el ancla salió de la ventana)},\\
+      r_{t-1}/2 & \text{si } \delta_t \le r_{t-1}/4 \text{ (el ancla casi no se movió)},\\
+      r_{t-1} & \text{en otro caso,}
+    \end{cases}
+  \]
+  acotado entre un piso de $0{,}10 \times$ el rango de masa de $\hat{F}_t$ (y 3 diseños del frente) y un tope de 0,5.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{12_ventana_fija_025_y_010.pdf}
+  \caption{Un paso real reconstruido: pórtico B, semilla 4203530434, paso 32 de la ventana fija 0,25 (confirmación). Arriba: diseños no consultados con su $\mu$ predicha (gris), frente estimado (escalón gris), diseños evaluados (negro), ancla GAP ($a_t = 0{,}59$) y las ventanas $r = 0{,}25$ y $r = 0{,}10$ alrededor del mismo ancla. Abajo: puntaje CHVEI de cada candidato. Los marcadores señalan el máximo global y los máximos dentro de cada ventana.}
+  \label{fig:ventana}
+\end{figure}
+
+\textbf{Lectura de la figura~\ref{fig:ventana}.} La reconstrucción reproduce exactamente el diseño que eligió la corrida real en ese paso.
+\begin{itemize}
+  \item Sin ventana, CHVEI elegiría un diseño liviano ($c = 0{,}24$, $\mu$ predicha 2,80), el de mayor ganancia esperada de HV.
+  \item La ventana $r = 0{,}25$ admite 413 de los 594 candidatos. Excluye ese diseño y elige el mejor dentro de ella ($c = 0{,}43$, $\mu$ predicha 3,02 y real 3,07).
+  \item La ventana $r = 0{,}10$ admite solo 182 candidatos y elige uno pegado al ancla ($c = 0{,}59$, $\mu$ predicha 3,25 y real 3,26).
+\end{itemize}
+Cuanto más estrecha la ventana, más se aparta la elección del máximo global de CHVEI. Ese es el mecanismo del intercambio entre compromiso y HV que miden las secciones siguientes.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{13_radio_ventana_adaptativa_y_fijas.pdf}
+  \caption{(a) Ventana adaptativa en una corrida (pórtico B, primera semilla de la ablación): centro del ancla en cada paso (círculo, rodilla; cuadrado, GAP) y ventana $[a_t - r_t, a_t + r_t]$. (b) Radio aplicado en las 120 corridas de la ablación: mediana y rango intercuartílico de la ventana adaptativa frente a las fijas.}
+  \label{fig:radio}
+\end{figure}
+
+\textbf{Lectura de la figura~\ref{fig:radio}.}
+\begin{itemize}
+  \item La ventana adaptativa se abre cuando el ancla salta (por ejemplo, al alternar entre rodilla y GAP) y se cierra rápidamente cuando el ancla se estabiliza.
+  \item Después del paso 28, su radio mediano (unos 0,085) queda incluso por debajo de la ventana fija 0,10, apoyado en el piso.
+  \item En la práctica, la regla adaptativa termina comportándose como una ventana estrecha. Eso explica por qué rinde casi igual que la fija 0,10 y pierde HV frente a la fija 0,25, que no se contrae.
+\end{itemize}
+
+\section{Evolución del hipervolumen}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{02_hv_por_portico.pdf}
+  \caption{Cobertura de HV a lo largo de las evaluaciones, por pórtico (60 semillas). Confirmación.}
+  \label{fig:hv}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{03_ganancia_hv_e_interiores.pdf}
+  \caption{Izquierda: ganancia de cobertura de HV desde la evaluación 20, promedio de los cuatro pórticos. Derecha: puntos interiores del frente real encontrados. Confirmación.}
+  \label{fig:ganancia}
+\end{figure}
+
+\begin{table}[H]
+  \centering\small
+  \caption{Cobertura de HV media (\%) por número de evaluaciones, promedio de los cuatro pórticos (confirmación).}
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    Modelo & 20 & 30 & 40 & 50 & 75 & 100 & 125\\\midrule
+    CHVEI (GP ARD) & 78,38 & 87,55 & 91,87 & \textbf{94,64} & -- & -- & --\\
+    Ventana fija 0,25 & 78,38 & 86,70 & 90,53 & 92,86 & -- & -- & --\\
+    NSGA-II & 78,38 & 82,42 & 85,12 & 87,10 & 90,38 & 92,51 & 94,20\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Lectura:}
+\begin{itemize}
+  \item Los dos métodos con sustituto se separan de NSGA-II desde la primera adquisición. En 30 evaluaciones ganan entre 8 y 9 puntos de cobertura, y NSGA-II necesita unas 50 para alcanzar lo que ellos logran hacia la evaluación 30 (87,1 \% frente a 86,7--87,6 \%).
+  \item CHVEI es el que más HV gana en todos los pórticos. La ventana fija va por debajo desde el comienzo y termina 1,8 puntos atrás.
+  \item NSGA-II solo iguala a CHVEI hacia el final de su presupuesto extendido (94,2 \% en 125 evaluaciones frente a 94,6 \% en 50).
+  \item En los compromisos interiores (figura~\ref{fig:ganancia}, derecha), la ventana fija y CHVEI avanzan casi igual (8,3 y 7,9 puntos en 50 evaluaciones). NSGA-II avanza a menos de la mitad de ritmo y los alcanza recién entre las 100 y 125 evaluaciones (7,5 en 100 y 9,8 en 125).
+\end{itemize}
+
+\section{Evolución de los compromisos en la rodilla}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{04_rodilla_por_portico.pdf}
+  \caption{Cobertura de la región de rodilla por cuerda ($\rho = 0{,}1$) a lo largo de las evaluaciones, por pórtico (60 semillas). Confirmación.}
+  \label{fig:rodilla}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{05_diferencia_pareada_fija_vs_chvei.pdf}
+  \caption{Diferencia pareada ventana fija $-$ CHVEI (misma semilla y pórtico) a lo largo de las evaluaciones, con IC95 \%: rodilla por cuerda, rodilla por utopía y cobertura de HV. Confirmación (240 pares).}
+  \label{fig:dif}
+\end{figure}
+
+\begin{table}[H]
+  \centering\small
+  \caption{Cobertura media de la región de rodilla (\%) por número de evaluaciones, promedio de los cuatro pórticos (confirmación).}
+  \begin{tabular}{llrrrrrrr}
+    \toprule
+    Rodilla & Modelo & 20 & 30 & 40 & 50 & 75 & 100 & 125\\\midrule
+    Cuerda & CHVEI (GP ARD) & 4,23 & 10,77 & 18,31 & 27,42 & -- & -- & --\\
+           & Ventana fija 0,25 & 4,23 & 10,44 & 21,38 & \textbf{32,88} & -- & -- & --\\
+           & NSGA-II & 4,23 & 6,35 & 8,79 & 11,42 & 19,25 & 26,92 & 34,62\\\midrule
+    Utopía & CHVEI (GP ARD) & 3,25 & 5,72 & 10,62 & 17,53 & -- & -- & --\\
+           & Ventana fija 0,25 & 3,25 & 7,20 & 14,22 & \textbf{24,08} & -- & -- & --\\
+           & NSGA-II & 3,25 & 5,51 & 7,41 & 10,51 & 17,45 & 26,87 & 34,14\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Lectura:}
+\begin{itemize}
+  \item La ventaja de la ventana fija en la rodilla \textbf{no aparece al principio}: hasta unas 30 evaluaciones va igual o ligeramente por detrás de CHVEI (10,4 \% frente a 10,8 \% con la rodilla por cuerda). Desde ahí se abre y alcanza +5,5 puntos en la evaluación 50 (figura~\ref{fig:dif}). Con la rodilla por utopía la separación empieza antes y llega a +6,6 puntos.
+  \item En HV ocurre lo contrario: la diferencia es negativa desde la primera adquisición y crece hasta $-1{,}8$ puntos. El salto brusco en la evaluación 21 se debe a que CHVEI consulta casi siempre el diseño de masa mínima en su primer paso (efecto de su punto de referencia, documentado en la auditoría).
+  \item Por pórtico (figura~\ref{fig:rodilla}), la ventana fija termina por encima de CHVEI en los cuatro. La separación es más clara en A, B y D, y pequeña en C.
+  \item NSGA-II crece de forma casi lineal y con mucha más dispersión. Con 50 evaluaciones cubre un tercio de lo que cubre la ventana fija, y solo la iguala hacia las 125.
+\end{itemize}
+
+\section{Qué puntos del frente real encuentra cada modelo}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{06_descubrimiento_frente_real.pdf}
+  \caption{Porcentaje de corridas (60 semillas) en que cada punto del frente real aparece entre las 50 primeras evaluaciones, ordenado por masa. La franja sombreada y la línea discontinua marcan la región de rodilla por cuerda ($\rho = 0{,}1$) y su centro. Confirmación.}
+  \label{fig:desc}
+\end{figure}
+
+\textbf{Lectura:} esta figura muestra en qué parte del frente pone sus evaluaciones cada modelo.
+\begin{itemize}
+  \item Los tres modelos encuentran casi siempre el extremo de masa mínima. CHVEI lo consulta en su primer paso.
+  \item \textbf{CHVEI} reparte el descubrimiento a lo largo de todo el frente y es claramente el que más encuentra los diseños pesados y dúctiles del extremo derecho. Ahí es donde gana HV.
+  \item \textbf{La ventana fija} concentra sus hallazgos en la mitad ligera y central del frente. Encuentra con más frecuencia los puntos de la región de rodilla y sus vecinos, y abandona parcialmente el extremo pesado. Esa es la forma concreta del intercambio entre compromiso y HV.
+  \item \textbf{NSGA-II}, con 50 evaluaciones, encuentra cada punto en pocas corridas (alrededor de 10--20 \%), sin preferencia por ninguna zona.
+\end{itemize}
+
+\section{Frentes observados en una semilla ilustrativa}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.94\linewidth]{07_frentes_observados_semilla.pdf}
+  \caption{Semilla 4203530434 (la primera de la lista prerregistrada, sin selección por resultados), los cuatro pórticos (filas) y los tres modelos (columnas): frente real (gris), región de rodilla $\rho = 0{,}1$ (círculos), diseños iniciales comunes (gris oscuro), consultas 21--50 de cada modelo (color) y frente observado al final (escalón).}
+  \label{fig:obs}
+\end{figure}
+
+\textbf{Lectura:} la semilla muestra a nivel de una sola corrida lo que las figuras anteriores muestran en promedio, aunque una corrida aislada no representa la media.
+\begin{itemize}
+  \item Las consultas de CHVEI se reparten por todo el rango de masa.
+  \item Las de la ventana fija se agrupan alrededor del ancla en la zona ligera-central, y su frente observado se ajusta al real en esa zona.
+  \item Las de NSGA-II quedan mayormente por debajo del frente real: con pocas generaciones, la población todavía no converge.
+\end{itemize}
+
+\section{Ablación: los seis modelos}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{08_ablacion_hv_y_rodilla.pdf}
+  \caption{Ablación (30 semillas por pórtico, promedio de los cuatro pórticos): cobertura de HV y cobertura de rodilla por cuerda ($\rho = 0{,}1$) para los seis modelos.}
+  \label{fig:abl}
+\end{figure}
+
+\begin{table}[H]
+  \centering\small
+  \caption{Valores medios a 50 evaluaciones en la ablación (NSGA-II también a 125).}
+  \begin{tabular}{lrrrr}
+    \toprule
+    Modelo & HV (\%) & Rodilla cuerda (\%) & Rodilla utopía (\%) & Interiores\\\midrule
+    CHVEI (GP ARD) & \textbf{94,57} & 26,29 & 21,32 & 8,12\\
+    Ventana fija 0,25 & 92,71 & \textbf{30,04} & 24,47 & \textbf{8,25}\\
+    Ventana adaptativa & 90,41 & 28,54 & 28,12 & 7,21\\
+    Ventana fija 0,10 & 89,94 & 27,92 & \textbf{28,29} & 7,35\\
+    Aleatorio & 86,21 & 8,25 & 8,26 & 2,26\\
+    NSGA-II @50 & 86,64 & 8,92 & 11,36 & 2,95\\
+    NSGA-II @125 & 94,34 & 38,25 & 38,92 & 10,02\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Lectura:} en HV, los modelos quedan ordenados según qué tan concentrada es su búsqueda.
+\begin{itemize}
+  \item CHVEI global queda arriba, seguido de la ventana fija 0,25. La ventana adaptativa y la ventana fija 0,10, que se estrechan más, pierden más HV.
+  \item En la rodilla por cuerda, las tres ventanas terminan muy juntas (28--30 \%) y por encima de CHVEI. La adaptación del radio no aporta frente a un radio fijo.
+  \item Con la rodilla por utopía, las ventanas estrechas (0,10 y adaptativa) concentran más, pero pagan ese foco con 4--5 puntos de HV.
+  \item NSGA-II y el muestreo aleatorio avanzan casi igual hasta 50 evaluaciones: con ese presupuesto, NSGA-II apenas alcanza a evolucionar.
+\end{itemize}
+
+\section{Lectura conjunta}
+
+\begin{enumerate}
+  \item \textbf{Hipervolumen:} CHVEI con un buen sustituto es el que más HV gana por evaluación. Cualquier ventana que restrinja la búsqueda resigna parte de esa ganancia, y resigna más cuanto más estrecha es.
+  \item \textbf{Compromisos:} la ventana fija 0,25 encuentra más puntos de la región de rodilla que CHVEI. La ventaja aparece después de unas 30 evaluaciones y crece hasta la 50. Los compromisos interiores en general quedan prácticamente iguales.
+  \item \textbf{Dónde está el intercambio:} la ventana gana en la zona ligera-central del frente y pierde en el extremo pesado y dúctil (figura~\ref{fig:desc}).
+  \item \textbf{NSGA-II:} con el mismo presupuesto queda muy por detrás en todas las métricas. Necesita entre 100 y 125 evaluaciones para alcanzar lo que los métodos con sustituto logran en 50 (HV 92,5 \% en 100 y 94,2 \% en 125; rodilla por cuerda 34,6 \% en 125).
+\end{enumerate}
+
+\end{document}

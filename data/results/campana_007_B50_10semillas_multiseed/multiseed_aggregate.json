@@ -1,0 +1,768 @@
+{
+  "experiment_family": "campana_007_B50_10semillas",
+  "provenance": {
+    "e2k_sha256": "a864729041d775c92da010ce9b3f5fa11be6fdcf3ee781aaf5cd9ab739a59323",
+    "code_sha256": "ecc6431037ea74bad6a876b329e46e9c34a6a47b4109cec9d4253fb68aa0327d",
+    "problem_fingerprint_sha256": "0f154f266f0493bb7d92b179071786ab3360bab0d7998fc3179eabfa462be4ec"
+  },
+  "completed_seeds": [
+    3796957675,
+    4004685319,
+    940791985,
+    3241202259,
+    2406599690,
+    1148248229,
+    4032636751,
+    3539702168,
+    3045073403,
+    1682651326
+  ],
+  "common_reference": {
+    "defined_by_seeds": [
+      3796957675,
+      4004685319,
+      940791985,
+      3241202259,
+      2406599690,
+      1148248229,
+      4032636751,
+      3539702168,
+      3045073403,
+      1682651326
+    ],
+    "defined_by_n_valid_records": 1100,
+    "note": "La caja de normalización y el frente empírico se reconstruyen con TODAS las semillas completadas hasta el momento: el agregado parcial cambia al añadir semillas; solo el agregado final (todas las semillas) es comparable entre campañas.",
+    "a_global_raw": [
+      158.72740000000002,
+      -2.0
+    ],
+    "b_global_raw": [
+      197.701,
+      -1.0
+    ],
+    "ref_point_norm": [
+      1.1,
+      1.1
+    ],
+    "ref_point_raw_global": [
+      201.59835999999999,
+      -0.9
+    ],
+    "empirical_global_front_size": 17,
+    "empirical_global_front_raw": [
+      [
+        160.20640000000003,
+        -1.3024682289700824
+      ],
+      [
+        160.86640000000003,
+        -1.3098393000208137
+      ],
+      [
+        161.52640000000002,
+        -1.312060163001582
+      ],
+      [
+        162.18640000000002,
+        -1.31344811571497
+      ],
+      [
+        162.84640000000002,
+        -1.3143711291248452
+      ],
+      [
+        163.5064,
+        -1.315309410277825
+      ],
+      [
+        163.63840000000002,
+        -1.3156754937679522
+      ],
+      [
+        164.1664,
+        -1.3159881409569227
+      ],
+      [
+        164.29840000000002,
+        -1.316624556436015
+      ],
+      [
+        164.82640000000004,
+        -1.3169244269727605
+      ],
+      [
+        165.94240000000002,
+        -1.3179247453447043
+      ],
+      [
+        166.93840000000003,
+        -1.3182063465776939
+      ],
+      [
+        167.07040000000003,
+        -1.320947649108621
+      ],
+      [
+        168.03040000000001,
+        -1.3222157779394907
+      ],
+      [
+        169.4824,
+        -1.3251699673916304
+      ],
+      [
+        170.1424,
+        -1.325354481563607
+      ],
+      [
+        175.7632,
+        -1.3310973531165582
+      ]
+    ]
+  },
+  "global_common_reference_by_method": {
+    "Active_Pareto_Geometry": {
+      "n_runs": 10,
+      "n_runs_with_valid_front": 10,
+      "hv_global_norm": {
+        "mean": 0.4397115554450333,
+        "std": 0.0075056336139828995,
+        "median": 0.44105237495151195,
+        "iqr": 0.008595942097440856,
+        "min": 0.42148004634981573,
+        "max": 0.44859556839523296
+      },
+      "auc_hv_global_norm": {
+        "mean": 0.3935531469739709,
+        "std": 0.01407466333789326,
+        "median": 0.39886314503844245,
+        "iqr": 0.01669674296460899,
+        "min": 0.36775960480115055,
+        "max": 0.41465513095080925
+      },
+      "igd_plus_empirical_global_norm": {
+        "mean": 0.005428362180571003,
+        "std": 0.005910623231916019,
+        "median": 0.0037116739428665665,
+        "iqr": 0.0007533798529796697,
+        "min": 0.0023421506842554664,
+        "max": 0.023018012038974026
+      },
+      "instrumented_wall_sec_mean": 34.46798110001837,
+      "opensees_sec_mean": 12.115921079937834
+    },
+    "Pure_Random_Search": {
+      "n_runs": 10,
+      "n_runs_with_valid_front": 10,
+      "hv_global_norm": {
+        "mean": 0.37654505021887485,
+        "std": 0.019575649596471463,
+        "median": 0.3742000267823068,
+        "iqr": 0.02164231093665203,
+        "min": 0.34362698716848217,
+        "max": 0.4191919930877005
+      },
+      "auc_hv_global_norm": {
+        "mean": 0.3417840466380865,
+        "std": 0.01967896646523411,
+        "median": 0.33909350522803516,
+        "iqr": 0.03360234115097821,
+        "min": 0.3097726288263718,
+        "max": 0.36795408035950095
+      },
+      "igd_plus_empirical_global_norm": {
+        "mean": 0.06497943348319574,
+        "std": 0.025823059321811774,
+        "median": 0.06692735182925108,
+        "iqr": 0.03132922714070975,
+        "min": 0.022960668977515857,
+        "max": 0.12081958177823673
+      },
+      "instrumented_wall_sec_mean": 12.178969639982096,
+      "opensees_sec_mean": 12.1769928999478
+    },
+    "Direct_NSGA2": {
+      "n_runs": 10,
+      "n_runs_with_valid_front": 10,
+      "hv_global_norm": {
+        "mean": 0.3879937622756968,
+        "std": 0.019692689420681673,
+        "median": 0.3941479719370506,
+        "iqr": 0.018642690838990394,
+        "min": 0.35132537836474137,
+        "max": 0.42181358623156173
+      },
+      "auc_hv_global_norm": {
+        "mean": 0.3419941503486086,
+        "std": 0.027729926169749047,
+        "median": 0.3421002619882092,
+        "iqr": 0.03960739359304444,
+        "min": 0.2985385086659999,
+        "max": 0.38435365559812423
+      },
+      "igd_plus_empirical_global_norm": {
+        "mean": 0.051696657815644996,
+        "std": 0.02609854873479669,
+        "median": 0.044297305538564404,
+        "iqr": 0.032525796421782084,
+        "min": 0.019475532631581225,
+        "max": 0.09792267124660767
+      },
+      "instrumented_wall_sec_mean": 12.60187805002206,
+      "opensees_sec_mean": 12.598481240030377
+    }
+  },
+  "paired_differences_global_hv": {
+    "geom_minus_pure_random_search": {
+      "values": [
+        0.06885900792309413,
+        0.0861304498050785,
+        0.10196435715930602,
+        0.024086653170775574,
+        0.05014711580970865,
+        0.05326594360511028,
+        0.04317019006592271,
+        0.06464943837585352,
+        0.05388261579687886,
+        0.08550928054985574
+      ],
+      "wins": 10,
+      "ties": 0,
+      "losses": 0,
+      "stats": {
+        "mean": 0.0631665052261584,
+        "std": 0.022016409863733388,
+        "median": 0.05926602708636619,
+        "iqr": 0.030419889634606276,
+        "min": 0.024086653170775574,
+        "max": 0.10196435715930602
+      }
+    },
+    "geom_minus_direct_nsga2": {
+      "values": [
+        0.04284135898921182,
+        0.05199902935744144,
+        0.09426596596304682,
+        0.057158131082914176,
+        0.03714781360425906,
+        0.027724631814690648,
+        0.05879277806195693,
+        0.019689590971778137,
+        0.08099152336886839,
+        0.04656710847919687
+      ],
+      "wins": 10,
+      "ties": 0,
+      "losses": 0,
+      "stats": {
+        "mean": 0.051717793169336425,
+        "std": 0.0216011863988358,
+        "median": 0.049283068918319156,
+        "iqr": 0.01981291636669899,
+        "min": 0.019689590971778137,
+        "max": 0.09426596596304682
+      }
+    }
+  },
+  "within_seed_relative_by_method": {
+    "Active_Pareto_Geometry": {
+      "note": "Normalización interna relativa a cada semilla individual (no comparable directamente entre escalas distintas).",
+      "hv_within_seed_norm": {
+        "mean": 1.1764020315774988,
+        "std": 0.028591368944690523,
+        "median": 1.188102812105209,
+        "iqr": 0.04154176723536551,
+        "min": 1.1186242827878172,
+        "max": 1.2071338637344984
+      },
+      "igd_plus_empirical_within_seed_norm": {
+        "mean": 0.004703684115570545,
+        "std": 0.006383944990017019,
+        "median": 0.000820591702781351,
+        "iqr": 0.009580575698752716,
+        "min": 0.0,
+        "max": 0.017567950438400787
+      }
+    },
+    "Pure_Random_Search": {
+      "note": "Normalización interna relativa a cada semilla individual (no comparable directamente entre escalas distintas).",
+      "hv_within_seed_norm": {
+        "mean": 0.9062059620020257,
+        "std": 0.0804395061890241,
+        "median": 0.9153945785887873,
+        "iqr": 0.12072607101380362,
+        "min": 0.796777352329107,
+        "max": 1.0651262583512748
+      },
+      "igd_plus_empirical_within_seed_norm": {
+        "mean": 0.18495063285465743,
+        "std": 0.07645396356766933,
+        "median": 0.18790270326049718,
+        "iqr": 0.11353697867098574,
+        "min": 0.09146697832311243,
+        "max": 0.33908316595847976
+      }
+    },
+    "Direct_NSGA2": {
+      "note": "Normalización interna relativa a cada semilla individual (no comparable directamente entre escalas distintas).",
+      "hv_within_seed_norm": {
+        "mean": 0.959035900687579,
+        "std": 0.1046636022613025,
+        "median": 0.9708410838392807,
+        "iqr": 0.13404187163319958,
+        "min": 0.7432642572489655,
+        "max": 1.1101907417911525
+      },
+      "igd_plus_empirical_within_seed_norm": {
+        "mean": 0.1253480775290547,
+        "std": 0.05978644543992061,
+        "median": 0.1237855580533162,
+        "iqr": 0.08373982788124776,
+        "min": 0.03127671684177144,
+        "max": 0.24348268423080047
+      }
+    }
+  },
+  "per_seed_runs": [
+    {
+      "seed": 3796957675,
+      "methods": {
+        "Active_Pareto_Geometry": {
+          "has_valid_front": true,
+          "n_valid_evals": 21,
+          "pareto_size": 5,
+          "hv_global_norm": 0.4404053226602214,
+          "hv_global_raw": 17.16418088323039,
+          "auc_hv_global_norm": 0.40055492528188935,
+          "igd_plus_empirical_global_norm": 0.0037512999649308627,
+          "within_seed_hv_norm": 1.1989830213470207,
+          "within_seed_igd_plus_norm": 0.001641183405562702,
+          "total_opensees_sec": 11.882078299997374,
+          "total_wall_sec": 33.36065660015447
+        },
+        "Pure_Random_Search": {
+          "has_valid_front": true,
+          "n_valid_evals": 42,
+          "pareto_size": 3,
+          "hv_global_norm": 0.3715463147371273,
+          "hv_global_raw": 14.480497452038888,
+          "auc_hv_global_norm": 0.3448838986676012,
+          "igd_plus_empirical_global_norm": 0.06458077433485987,
+          "within_seed_hv_norm": 0.9070946552331436,
+          "within_seed_igd_plus_norm": 0.18170548782901244,
+          "total_opensees_sec": 11.789241599850357,
+          "total_wall_sec": 11.791198399849236
+        },
+        "Direct_NSGA2": {
+          "has_valid_front": true,
+          "n_valid_evals": 45,
+          "pareto_size": 3,
+          "hv_global_norm": 0.3975639636710096,
+          "hv_global_raw": 15.49449889452844,
+          "auc_hv_global_norm": 0.36360124738649785,
+          "igd_plus_empirical_global_norm": 0.027984345992333397,
+          "within_seed_hv_norm": 1.025632935914763,
+          "within_seed_igd_plus_norm": 0.07640235068685723,
+          "total_opensees_sec": 11.563777500123251,
+          "total_wall_sec": 11.566997800138779
+        }
+      }
+    },
+    {
+      "seed": 4004685319,
+      "methods": {
+        "Active_Pareto_Geometry": {
+          "has_valid_front": true,
+          "n_valid_evals": 25,
+          "pareto_size": 7,
+          "hv_global_norm": 0.44653955869641754,
+          "hv_global_raw": 17.403254144810685,
+          "auc_hv_global_norm": 0.3743272296471208,
+          "igd_plus_empirical_global_norm": 0.0024117668136587073,
+          "within_seed_hv_norm": 1.1929115239713837,
+          "within_seed_igd_plus_norm": 0.0,
+          "total_opensees_sec": 12.034458500042092,
+          "total_wall_sec": 34.14891989971511
+        },
+        "Pure_Random_Search": {
+          "has_valid_front": true,
+          "n_valid_evals": 34,
+          "pareto_size": 3,
+          "hv_global_norm": 0.36040910889133904,
+          "hv_global_raw": 14.046440446287473,
+          "auc_hv_global_norm": 0.3202945422671789,
+          "igd_plus_empirical_global_norm": 0.07651795017386737,
+          "within_seed_hv_norm": 0.8208866877890486,
+          "within_seed_igd_plus_norm": 0.222674501647375,
+          "total_opensees_sec": 12.379048899922054,
+          "total_wall_sec": 12.381040000007488
+        },
+        "Direct_NSGA2": {
+          "has_valid_front": true,
+          "n_valid_evals": 43,
+          "pareto_size": 2,
+          "hv_global_norm": 0.3945405293389761,
+          "hv_global_raw": 15.376664774245501,
+          "auc_hv_global_norm": 0.2985385086659999,
+          "igd_plus_empirical_global_norm": 0.02899600885525934,
+          "within_seed_hv_norm": 0.9417871629376812,
+          "within_seed_igd_plus_norm": 0.12064312592650732,
+          "total_opensees_sec": 12.412697199964896,
+          "total_wall_sec": 12.415700499841478
+        }
+      }
+    },
+    {
+      "seed": 940791985,
+      "methods": {
+        "Active_Pareto_Geometry": {
+          "has_valid_front": true,
+          "n_valid_evals": 25,
+          "pareto_size": 7,
+          "hv_global_norm": 0.4455913443277882,
+          "hv_global_raw": 17.366298817293465,
+          "auc_hv_global_norm": 0.3822065547346456,
+          "igd_plus_empirical_global_norm": 0.0033428448609374274,
+          "within_seed_hv_norm": 1.1961809655542204,
+          "within_seed_igd_plus_norm": 0.0,
+          "total_opensees_sec": 12.440927899966482,
+          "total_wall_sec": 34.61777340032859
+        },
+        "Pure_Random_Search": {
+          "has_valid_front": true,
+          "n_valid_evals": 36,
+          "pareto_size": 6,
+          "hv_global_norm": 0.34362698716848217,
+          "hv_global_raw": 13.39238074710954,
+          "auc_hv_global_norm": 0.3097726288263718,
+          "igd_plus_empirical_global_norm": 0.12081958177823673,
+          "within_seed_hv_norm": 0.796777352329107,
+          "within_seed_igd_plus_norm": 0.33908316595847976,
+          "total_opensees_sec": 12.13208820024738,
+          "total_wall_sec": 12.13410250027664
+        },
+        "Direct_NSGA2": {
+          "has_valid_front": true,
+          "n_valid_evals": 46,
+          "pareto_size": 2,
+          "hv_global_norm": 0.35132537836474137,
+          "hv_global_raw": 13.692414766236068,
+          "auc_hv_global_norm": 0.3013777097556654,
+          "igd_plus_empirical_global_norm": 0.09504810417987772,
+          "within_seed_hv_norm": 0.8438860410691507,
+          "within_seed_igd_plus_norm": 0.1840485032085007,
+          "total_opensees_sec": 12.411416599876247,
+          "total_wall_sec": 12.414478699793108
+        }
+      }
+    },
+    {
+      "seed": 3241202259,
+      "methods": {
+        "Active_Pareto_Geometry": {
+          "has_valid_front": true,
+          "n_valid_evals": 34,
+          "pareto_size": 8,
+          "hv_global_norm": 0.4432786462584761,
+          "hv_global_raw": 17.276164647819325,
+          "auc_hv_global_norm": 0.4009179751780638,
+          "igd_plus_empirical_global_norm": 0.0023421506842554664,
+          "within_seed_hv_norm": 1.1739172557098845,
+          "within_seed_igd_plus_norm": 0.003029073840139297,
+          "total_opensees_sec": 11.993866200151388,
+          "total_wall_sec": 33.91099810093874
+        },
+        "Pure_Random_Search": {
+          "has_valid_front": true,
+          "n_valid_evals": 42,
+          "pareto_size": 3,
+          "hv_global_norm": 0.4191919930877005,
+          "hv_global_raw": 16.33742106180279,
+          "auc_hv_global_norm": 0.36795408035950095,
+          "igd_plus_empirical_global_norm": 0.022960668977515857,
+          "within_seed_hv_norm": 1.0651262583512748,
+          "within_seed_igd_plus_norm": 0.09268332905472923,
+          "total_opensees_sec": 12.578559000045061,
+          "total_wall_sec": 12.580478000105359
+        },
+        "Direct_NSGA2": {
+          "has_valid_front": true,
+          "n_valid_evals": 45,
+          "pareto_size": 5,
+          "hv_global_norm": 0.3861205151755619,
+          "hv_global_raw": 15.048506510246263,
+          "auc_hv_global_norm": 0.34629573147844334,
+          "igd_plus_empirical_global_norm": 0.050666536586168896,
+          "within_seed_hv_norm": 0.9650478915901566,
+          "within_seed_igd_plus_norm": 0.08396042337940555,
+          "total_opensees_sec": 12.785134500474669,
+          "total_wall_sec": 12.78878000046825
+        }
+      }
+    },
+    {
+      "seed": 2406599690,
+      "methods": {
+        "Active_Pareto_Geometry": {
+          "has_valid_front": true,
+          "n_valid_evals": 35,
+          "pareto_size": 5,
+          "hv_global_norm": 0.43403245512873856,
+          "hv_global_raw": 16.915807293205386,
+          "auc_hv_global_norm": 0.4004431088432533,
+          "igd_plus_empirical_global_norm": 0.00507926610242718,
+          "within_seed_hv_norm": 1.2071338637344984,
+          "within_seed_igd_plus_norm": 0.0,
+          "total_opensees_sec": 11.836656400177162,
+          "total_wall_sec": 34.13471650041174
+        },
+        "Pure_Random_Search": {
+          "has_valid_front": true,
+          "n_valid_evals": 31,
+          "pareto_size": 5,
+          "hv_global_norm": 0.3838853393190299,
+          "hv_global_raw": 14.96139366048413,
+          "auc_hv_global_norm": 0.36559727455460406,
+          "igd_plus_empirical_global_norm": 0.07661819650166417,
+          "within_seed_hv_norm": 0.9766992028279267,
+          "within_seed_igd_plus_norm": 0.2577332652687142,
+          "total_opensees_sec": 12.237871400138829,
+          "total_wall_sec": 12.23983140027849
+        },
+        "Direct_NSGA2": {
+          "has_valid_front": true,
+          "n_valid_evals": 45,
+          "pareto_size": 6,
+          "hv_global_norm": 0.3968846415244795,
+          "hv_global_raw": 15.468023264918436,
+          "auc_hv_global_norm": 0.37196710000054267,
+          "igd_plus_empirical_global_norm": 0.05936655455204686,
+          "within_seed_hv_norm": 1.036777830933855,
+          "within_seed_igd_plus_norm": 0.1656652578154801,
+          "total_opensees_sec": 12.170428199926391,
+          "total_wall_sec": 12.174063799961004
+        }
+      }
+    },
+    {
+      "seed": 1148248229,
+      "methods": {
+        "Active_Pareto_Geometry": {
+          "has_valid_front": true,
+          "n_valid_evals": 22,
+          "pareto_size": 6,
+          "hv_global_norm": 0.42148004634981573,
+          "hv_global_raw": 16.426594734419158,
+          "auc_hv_global_norm": 0.36775960480115055,
+          "igd_plus_empirical_global_norm": 0.023018012038974026,
+          "within_seed_hv_norm": 1.1396645498019091,
+          "within_seed_igd_plus_norm": 0.017567950438400787,
+          "total_opensees_sec": 12.347621899971273,
+          "total_wall_sec": 35.11481979995733
+        },
+        "Pure_Random_Search": {
+          "has_valid_front": true,
+          "n_valid_evals": 41,
+          "pareto_size": 4,
+          "hv_global_norm": 0.36821410274470545,
+          "hv_global_raw": 14.350629154731037,
+          "auc_hv_global_norm": 0.32651595365397107,
+          "igd_plus_empirical_global_norm": 0.0692739293236423,
+          "within_seed_hv_norm": 0.9572222733780174,
+          "within_seed_igd_plus_norm": 0.09146697832311243,
+          "total_opensees_sec": 12.260257599875331,
+          "total_wall_sec": 12.262305899930652
+        },
+        "Direct_NSGA2": {
+          "has_valid_front": true,
+          "n_valid_evals": 47,
+          "pareto_size": 8,
+          "hv_global_norm": 0.3937554145351251,
+          "hv_global_raw": 15.346066023926133,
+          "auc_hv_global_norm": 0.32065631515855864,
+          "igd_plus_empirical_global_norm": 0.035252897790996315,
+          "within_seed_hv_norm": 1.0611339428863795,
+          "within_seed_igd_plus_norm": 0.03127671684177144,
+          "total_opensees_sec": 12.766575099958573,
+          "total_wall_sec": 12.769932599912863
+        }
+      }
+    },
+    {
+      "seed": 4032636751,
+      "methods": {
+        "Active_Pareto_Geometry": {
+          "has_valid_front": true,
+          "n_valid_evals": 25,
+          "pareto_size": 6,
+          "hv_global_norm": 0.43508786273061856,
+          "hv_global_raw": 16.95694032691802,
+          "auc_hv_global_norm": 0.389902214753708,
+          "igd_plus_empirical_global_norm": 0.00377379438078565,
+          "within_seed_hv_norm": 1.1186242827878172,
+          "within_seed_igd_plus_norm": 0.013034223819978812,
+          "total_opensees_sec": 12.285390699631535,
+          "total_wall_sec": 34.65391419961816
+        },
+        "Pure_Random_Search": {
+          "has_valid_front": true,
+          "n_valid_evals": 36,
+          "pareto_size": 2,
+          "hv_global_norm": 0.39191767266469585,
+          "hv_global_raw": 15.27444260736477,
+          "auc_hv_global_norm": 0.33330311178846905,
+          "igd_plus_empirical_global_norm": 0.04745586400429331,
+          "within_seed_hv_norm": 0.9400304894005422,
+          "within_seed_igd_plus_norm": 0.10799793807543383,
+          "total_opensees_sec": 12.341844900103752,
+          "total_wall_sec": 12.34382870036643
+        },
+        "Direct_NSGA2": {
+          "has_valid_front": true,
+          "n_valid_evals": 44,
+          "pareto_size": 2,
+          "hv_global_norm": 0.37629508466866163,
+          "hv_global_raw": 14.665574111842533,
+          "auc_hv_global_norm": 0.33282583262795934,
+          "igd_plus_empirical_global_norm": 0.0643258518306186,
+          "within_seed_hv_norm": 0.8860039264152828,
+          "within_seed_igd_plus_norm": 0.15113101351852792,
+          "total_opensees_sec": 13.148510800092481,
+          "total_wall_sec": 13.152904500253499
+        }
+      }
+    },
+    {
+      "seed": 3539702168,
+      "methods": {
+        "Active_Pareto_Geometry": {
+          "has_valid_front": true,
+          "n_valid_evals": 31,
+          "pareto_size": 10,
+          "hv_global_norm": 0.44150317720333987,
+          "hv_global_raw": 17.20696822705207,
+          "auc_hv_global_norm": 0.41465513095080925,
+          "igd_plus_empirical_global_norm": 0.0036720479208022707,
+          "within_seed_hv_norm": 1.202295517647909,
+          "within_seed_igd_plus_norm": 0.0,
+          "total_opensees_sec": 12.002110899891704,
+          "total_wall_sec": 34.47931679961039
+        },
+        "Pure_Random_Search": {
+          "has_valid_front": true,
+          "n_valid_evals": 40,
+          "pareto_size": 2,
+          "hv_global_norm": 0.37685373882748635,
+          "hv_global_raw": 14.687346875566902,
+          "auc_hv_global_norm": 0.3676814240137827,
+          "igd_plus_empirical_global_norm": 0.04453325570390918,
+          "within_seed_hv_norm": 0.9236945019444309,
+          "within_seed_igd_plus_norm": 0.13267950095758424,
+          "total_opensees_sec": 12.067148399772123,
+          "total_wall_sec": 12.069052900013048
+        },
+        "Direct_NSGA2": {
+          "has_valid_front": true,
+          "n_valid_evals": 47,
+          "pareto_size": 4,
+          "hv_global_norm": 0.42181358623156173,
+          "hv_global_raw": 16.439593984354378,
+          "auc_hv_global_norm": 0.38435365559812423,
+          "igd_plus_empirical_global_norm": 0.019475532631581225,
+          "within_seed_hv_norm": 1.1101907417911525,
+          "within_seed_igd_plus_norm": 0.06994270950257134,
+          "total_opensees_sec": 12.78973870020127,
+          "total_wall_sec": 12.792879700195044
+        }
+      }
+    },
+    {
+      "seed": 3045073403,
+      "methods": {
+        "Active_Pareto_Geometry": {
+          "has_valid_front": true,
+          "n_valid_evals": 23,
+          "pareto_size": 6,
+          "hv_global_norm": 0.440601572699684,
+          "hv_global_raw": 17.17182945376838,
+          "auc_hv_global_norm": 0.39728318123363154,
+          "igd_plus_empirical_global_norm": 0.003876647834814294,
+          "within_seed_hv_norm": 1.1510152349813119,
+          "within_seed_igd_plus_norm": 0.011764409651623856,
+          "total_opensees_sec": 12.221741199726239,
+          "total_wall_sec": 35.35872579988791
+        },
+        "Pure_Random_Search": {
+          "has_valid_front": true,
+          "n_valid_evals": 38,
+          "pareto_size": 4,
+          "hv_global_norm": 0.3867189569028051,
+          "hv_global_raw": 15.071829938747149,
+          "auc_hv_global_norm": 0.34950147707569934,
+          "igd_plus_empirical_global_norm": 0.04392105440677022,
+          "within_seed_hv_norm": 0.8661329621122339,
+          "within_seed_igd_plus_norm": 0.19409991869198195,
+          "total_opensees_sec": 11.748593799595255,
+          "total_wall_sec": 11.750542099354789
+        },
+        "Direct_NSGA2": {
+          "has_valid_front": true,
+          "n_valid_evals": 42,
+          "pareto_size": 6,
+          "hv_global_norm": 0.3596100493308156,
+          "hv_global_raw": 14.015298218599462,
+          "auc_hv_global_norm": 0.3379047924979751,
+          "igd_plus_empirical_global_norm": 0.09792267124660767,
+          "within_seed_hv_norm": 0.7432642572489655,
+          "within_seed_igd_plus_norm": 0.24348268423080047,
+          "total_opensees_sec": 12.398982399899978,
+          "total_wall_sec": 12.402145499829203
+        }
+      }
+    },
+    {
+      "seed": 1682651326,
+      "methods": {
+        "Active_Pareto_Geometry": {
+          "has_valid_front": true,
+          "n_valid_evals": 26,
+          "pareto_size": 7,
+          "hv_global_norm": 0.44859556839523296,
+          "hv_global_raw": 17.48338424440843,
+          "auc_hv_global_norm": 0.4074815443154373,
+          "igd_plus_empirical_global_norm": 0.003015791204124142,
+          "within_seed_hv_norm": 1.1832941002390345,
+          "within_seed_igd_plus_norm": 0.0,
+          "total_opensees_sec": 12.114358799823094,
+          "total_wall_sec": 34.899969899561256
+        },
+        "Pure_Random_Search": {
+          "has_valid_front": true,
+          "n_valid_evals": 42,
+          "pareto_size": 4,
+          "hv_global_norm": 0.3630862878453772,
+          "hv_global_raw": 14.150779747970578,
+          "auc_hv_global_norm": 0.3323360751736855,
+          "igd_plus_empirical_global_norm": 0.08311305962719842,
+          "within_seed_hv_norm": 0.8083952366545306,
+          "within_seed_igd_plus_norm": 0.2293822427401512,
+          "total_opensees_sec": 12.235275199927855,
+          "total_wall_sec": 12.237316499638837
+        },
+        "Direct_NSGA2": {
+          "has_valid_front": true,
+          "n_valid_evals": 47,
+          "pareto_size": 3,
+          "hv_global_norm": 0.4020284599160361,
+          "hv_global_raw": 15.668496385383609,
+          "auc_hv_global_norm": 0.3624206103163195,
+          "igd_plus_empirical_global_norm": 0.03792807449095991,
+          "within_seed_hv_norm": 0.9766342760884048,
+          "within_seed_igd_plus_norm": 0.12692799018012507,
+          "total_opensees_sec": 13.537551399786025,
+          "total_wall_sec": 13.540897399827372
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+test_e2k_topology_and_var_catalogs (test_e2k_and_opensees.TestE2KAndOpenSeesEvaluator.test_e2k_topology_and_var_catalogs) ... ok
+test_h01_bilinear_linear_elastic_rejected_and_elastoplastic_exact (test_e2k_and_opensees.TestE2KAndOpenSeesEvaluator.test_h01_bilinear_linear_elastic_rejected_and_elastoplastic_exact) ... ok
+test_h02_premature_solver_truncation_rejected_and_capped_labeled (test_e2k_and_opensees.TestE2KAndOpenSeesEvaluator.test_h02_premature_solver_truncation_rejected_and_capped_labeled) ... ok
+test_h03_partial_gravity_recovery_exact_unity_load_factor (test_e2k_and_opensees.TestE2KAndOpenSeesEvaluator.test_h03_partial_gravity_recovery_exact_unity_load_factor) ... ok
+test_h04_and_h09_rebar_face_symmetry_and_concrete_modulus (test_e2k_and_opensees.TestE2KAndOpenSeesEvaluator.test_h04_and_h09_rebar_face_symmetry_and_concrete_modulus) ... ok
+test_mass_evaluator_exact_equivalence_and_monotonicity (test_e2k_and_opensees.TestE2KAndOpenSeesEvaluator.test_mass_evaluator_exact_equivalence_and_monotonicity) ... ok
+test_pre_evaluator_and_bidirectional_normative_pushover (test_e2k_and_opensees.TestE2KAndOpenSeesEvaluator.test_pre_evaluator_and_bidirectional_normative_pushover) ... ok
+test_pushover_recorders_and_lateral_load_normalization (test_e2k_and_opensees.TestE2KAndOpenSeesEvaluator.test_pushover_recorders_and_lateral_load_normalization) ... ok
+test_chapter3_eq_3_17_convex_and_nonconvex_examples (test_geometry_and_rf.TestGeometryAndSurrogateScratch.test_chapter3_eq_3_17_convex_and_nonconvex_examples) ... ok
+test_deb_constrained_dominance_and_h12_common_reference (test_geometry_and_rf.TestGeometryAndSurrogateScratch.test_deb_constrained_dominance_and_h12_common_reference) ... ok
+test_h05_empty_valid_front_igd_is_none (test_geometry_and_rf.TestGeometryAndSurrogateScratch.test_h05_empty_valid_front_igd_is_none) ... ok
+test_h06_problem_fingerprint_and_resume_validation (test_geometry_and_rf.TestGeometryAndSurrogateScratch.test_h06_problem_fingerprint_and_resume_validation) ... ok
+test_h08_single_variable_inverse_and_exhausted_domain (test_geometry_and_rf.TestGeometryAndSurrogateScratch.test_h08_single_variable_inverse_and_exhausted_domain) ... ok
+test_hypervolume_monotonicity_and_nsga2 (test_geometry_and_rf.TestGeometryAndSurrogateScratch.test_hypervolume_monotonicity_and_nsga2) ... ok
+test_minimum_10_initial_evaluations_enforced (test_geometry_and_rf.TestGeometryAndSurrogateScratch.test_minimum_10_initial_evaluations_enforced) ... ok
+test_random_forest_70_percent_split_and_fit (test_geometry_and_rf.TestGeometryAndSurrogateScratch.test_random_forest_70_percent_split_and_fit) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 5.186s
+
+OK

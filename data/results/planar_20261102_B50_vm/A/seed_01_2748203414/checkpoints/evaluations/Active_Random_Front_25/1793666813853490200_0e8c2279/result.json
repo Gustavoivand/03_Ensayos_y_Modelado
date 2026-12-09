@@ -1,0 +1,71 @@
+{
+  "is_valid": true,
+  "status": "ok_story_drift_limit",
+  "mass_ton": 18.9,
+  "ductility_mu": 3.3266306688844365,
+  "f1_mass_ton": 18.9,
+  "f2_neg_ductility": -3.3266306688844365,
+  "lateral_load_pattern_n": {
+    "3": 31030.18798796147,
+    "4": 31030.18798796147,
+    "5": 55994.02411203852,
+    "6": 55994.02411203852
+  },
+  "bilinear": {
+    "is_valid": true,
+    "status": "ok_at_displacement_cap",
+    "ductility_mu": 3.3266306688844365,
+    "delta_y_m": 0.05039806522774459,
+    "delta_u_m": 0.16765574943905345,
+    "v_max_kn": 195.16393918808666,
+    "v_y_kn": 192.5393592810223,
+    "k_initial_kn_m": 3820.372040294667,
+    "energy_kn_m": 26.75277626416166,
+    "limit_state_reached": false,
+    "post_peak_end_ratio": 0.9274945197872008,
+    "area_residual_rel": 0.0,
+    "idealization": "bilinear_endpoint",
+    "v_u_kn": 181.01348405703288,
+    "post_yield_stiffness_kn_m": -98.29526569208693
+  },
+  "converged_steps": 57,
+  "total_steps_m": 240,
+  "elapsed_sec": 0.06691309995949268,
+  "termination_cause": "story_drift_limit",
+  "limit_state_reached": false,
+  "gravity_load_factor": 0.9999999999999999,
+  "converged_numerically": true,
+  "meets_normative_shear": null,
+  "shear_capacity_ratio_min": 1.0,
+  "constraint_violation": 0.0,
+  "governing_direction": "X",
+  "ductility_mu_x": 3.3266306688844365,
+  "ductility_mu_y": 0.0,
+  "v_y_x_kn": 0.0,
+  "v_max_x_kn": 0.0,
+  "v_y_y_kn": 0.0,
+  "v_max_y_kn": 0.0,
+  "demand_shear_x_kn": 0.0,
+  "demand_shear_y_kn": 0.0,
+  "story_drift_limit_x": 0.03,
+  "story_drift_limit_y": null,
+  "story_drift_limit_reached": true,
+  "max_story_drift_ratio": 0.03,
+  "max_story_drift_story": "",
+  "story_drift_localization": 0.0,
+  "story_drift_profile": [
+    0.02588524981301782,
+    0.03
+  ],
+  "max_story_drift_x": 0.03,
+  "max_story_drift_y": 0.0,
+  "direction_diagnostics": {
+    "X": {
+      "termination_cause": "story_drift_limit",
+      "endpoint_censored": false,
+      "gravity_equilibrium_rel_error": 5.596246552489655e-12
+    }
+  },
+  "ductility_aggregation": "minimum",
+  "has_censored_axis": false
+}

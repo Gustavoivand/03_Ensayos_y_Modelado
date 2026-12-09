@@ -1,0 +1,303 @@
+{
+  "ensayos_branch": "ablacion-ventana-2d",
+  "ensayos_recent_commits": [
+    "9242005 | 2026-11-25T19:20:31-05:00 | Confirmación prerregistrada: ventana fija 0,25 frente a CHVEI con ARD y NSGA-II",
+    "0f8cfe0 | 2026-11-25T18:53:57-05:00 | Ventana centrada en el ancla, suites BNH/SRN y oráculo 2D, y ablación de radio prerregistrada",
+    "bc0957b | 2026-11-01T14:13:19-05:00 | commit 3",
+    "8daa294 | 2026-11-01T12:31:22-05:00 | pruebas preparadas",
+    "9892b6d | 2026-10-31T21:37:42-05:00 | docs(audit): correct epsc0 comment; record seeds defining common H12 reference",
+    "66dab88 | 2026-10-31T21:10:24-05:00 | fix(audit): resolve H01-H12 review findings, Deb constrained dominance, SHA-256 resume & 16 unit tests"
+  ],
+  "ensayos_git_status": [
+    "?? dist/geometria_20261103.zip",
+    "?? dist/geometria_20261103.zip.sha256",
+    "?? dist/planar_20261102.zip",
+    "?? dist/planar_20261102.zip.sha256",
+    "?? dist/selectores_20261102.zip",
+    "?? dist/selectores_20261102.zip.sha256"
+  ],
+  "root_git_status": [
+    "M 02_Plan_de_Tesis/Exposicion_Plan_de_Tesis.nav",
+    " M 02_Plan_de_Tesis/Exposicion_Plan_de_Tesis.tex",
+    " M 02_Plan_de_Tesis/stakeholders.tex",
+    " M 03_Ensayos_y_Modelado",
+    "?? 02_Plan_de_Tesis/Informe_Tesis_I.tex",
+    "?? 02_Plan_de_Tesis/ProtesisUNI_Problema_revision.md",
+    "?? 02_Plan_de_Tesis/generar_figura_radios.py",
+    "?? 04_Analisis_y_Discusion/Ablacion_Ventana_2D_20261125.md",
+    "?? 04_Analisis_y_Discusion/Confirmacion_Ventana_Fija_2D_20261125.md",
+    "?? 04_Analisis_y_Discusion/Contraste_Zhang_2023_Novedad_y_Lineas_Futuras.md",
+    "?? 04_Analisis_y_Discusion/Exposicion_A_B50_20261102/",
+    "?? 04_Analisis_y_Discusion/Geometria_Gradiente_Primer_Grupo_A.md",
+    "?? 04_Analisis_y_Discusion/Oraculo_2D_Hibrida_CHVEI_NSGA2_20261125.md",
+    "?? 04_Analisis_y_Discusion/Piloto_Censura_Pushover_3D_20261107.md",
+    "?? 04_Analisis_y_Discusion/Suite_Loka_BNH_SRN_20261123.md",
+    "?? N6-PARCIAL.docx",
+    "?? tmp/"
+  ],
+  "ablation_provenance_audit": {
+    "commit": {
+      "full_hash": "0f8cfe001ac233a9478a652e0c73b7140c5ecdf4",
+      "short_hash": "0f8cfe0",
+      "author": "gustavoivand <gustavo.delgado.r@uni.pe>",
+      "author_date_iso": "2026-11-25T18:53:57-05:00",
+      "commit_date_iso": "2026-11-25T18:53:57-05:00",
+      "commit_epoch": 1795650837.0,
+      "subject": "Ventana centrada en el ancla, suites BNH/SRN y oráculo 2D, y ablación de radio prerregistrada",
+      "stat": "config/geometria_20261103/B50.json                 |    1 +\n config/geometria_20261103/gradient_v1.json         |    1 +\n config/geometria_20261103/gradient_v2.json         |    1 +\n config/loka_suite_20261123.json                    |   24 +\n config/loka_suite_20261123_gp.json                 |   24 +\n config/loka_suite_20261123_knee.json               |   84 +\n config/loka_suite_20261124_piso.json               |   78 +\n config/orejon_chvei_3d.json                        |   12 +\n config/orejon_chvei_staged_3d.json                 |   44 +\n config/orejon_mix_c_local_chvei_staged_3d.json     |   54 +\n config/orejon_mix_c_local_r2_chvei_staged_3d.json  |   55 +\n config/orejon_staged_physical_3d.json              |   84 +\n config/planar_20261102/B50.json                    |  166 +\n config/planar_20261102/frames.json                 |  224 ++\n config/planar_20261102/smoke.json                  |  164 +\n config/planar_oracle_suite_20261125.json           |   36 +\n config/selectores_20261102/B50.json                |  219 ++\n config/window_ablation_2d.json                     |   43 +\n data/seeds/planar_20261102/seed_01_2748203414.json | 1205 ++++++++\n data/seeds/planar_20261102/seed_02_2025633721.json | 1205 ++++++++\n data/seeds/planar_20261102/seed_03_2390285348.json | 1205 ++++++++\n data/seeds/planar_20261102/seed_04_2315202817.json | 1205 ++++++++\n data/seeds/planar_20261102/seed_05_1809247870.json | 1205 ++++++++\n data/seeds/planar_20261102/seed_06_3827221915.json | 1205 ++++++++\n data/seeds/planar_20261102/seed_07_2882226183.json | 1205 ++++++++\n data/seeds/planar_20261102/seed_08_2908407636.json | 1205 ++++++++\n data/seeds/planar_20261102/seed_09_1416679816.json | 1205 ++++++++\n data/seeds/planar_20261102/seed_10_1160915255.json | 1205 ++++++++\n .../selectores_20261102/seed_01_59545673.json      | 3211 ++++++++++++++++++++\n .../selectores_20261102/seed_02_1665243445.json    | 3211 ++++++++++++++++++++\n .../selectores_20261102/seed_03_1783556234.json    | 3211 ++++++++++++++++++++\n .../selectores_20261102/seed_04_1624948706.json    | 3211 ++++++++++++++++++++\n .../selectores_20261102/seed_05_533132227.json     | 3211 ++++++++++++++++++++\n .../selectores_20261102/seed_06_1374831126.json    | 3211 ++++++++++++++++++++\n .../selectores_20261102/seed_07_17963462.json      | 3211 ++++++++++++++++++++\n .../selectores_20261102/seed_08_2652349951.json    | 3211 ++++++++++++++++++++\n .../selectores_20261102/seed_09_3364777099.json    | 3211 ++++++++++++++++++++\n .../selectores_20261102/seed_10_3805931661.json    | 3211 ++++++++++++++++++++\n src/evaluator/pushover_runner.py                   |   60 +-\n src/experiments/checkpointing.py                   |   20 +-\n src/experiments/geometry_ablation.py               |  774 +++++\n src/experiments/loka_benchmarks.py                 |  182 ++\n src/experiments/planar_problem.py                  |  232 ++\n src/experiments/runner.py                          |   85 +-\n src/ml/gp_ard.py                                   |   95 +\n src/ml/random_forest.py                            |   13 +\n src/optimization/geometry.py                       |   24 +-\n tests/analyze_geometry_ablation.py                 |  123 +\n tests/analyze_orejon_censoring_pilot.py            |  244 ++\n tests/check_planar_evaluator.py                    |   37 +\n tests/continue_geometry_gradient.py                |   90 +\n tests/orejon_chvei.py                              |  466 +++\n tests/package_geometry_ablation.py                 |   28 +\n tests/package_orejon_vm.py                         |   18 +-\n tests/prepare_planar_campaign.py                   |   63 +\n tests/prepare_selector_campaign.py                 |   55 +\n tests/run_geometry_ablation.py                     |  212 ++\n tests/run_geometry_ablation_vm.sh                  |    8 +\n tests/run_loka_suite.py                            |  353 +++\n tests/run_orejon_censoring_pilot.py                |  123 +\n tests/run_orejon_chvei.py                          |  795 +++++\n tests/run_orejon_staged_pilot.py                   |   73 +\n tests/run_orejon_vm.py                             |   26 +-\n tests/run_planar_oracle_suite.py                   |  324 ++\n tests/run_window_ablation_2d.py                    |  406 +++\n tests/test_geometry_ablation.py                    |  121 +\n tests/test_gradient_regularization.py              |   58 +\n tests/test_loka_suite.py                           |   66 +\n tests/test_mix_c_anchor.py                         |  108 +\n tests/test_orejon_chvei.py                         |  486 +++\n tests/test_orejon_vm.py                            |   48 +-\n tests/test_planar_oracle_suite.py                  |   52 +\n tests/test_planar_problem.py                       |   62 +\n tests/test_selector_policies.py                    |   55 +\n tests/test_window_ablation_2d.py                   |   85 +\n 75 files changed, 51484 insertions(+), 60 deletions(-)"
+    },
+    "uncommitted_inputs_recorded": [],
+    "blob_verification": {
+      "config/window_ablation_2d.json": {
+        "recorded_in_provenance": "7865db7e5ae8865c1090fe803eb066048d9d99b0f5c99c112db6ca3aa14e1624",
+        "git_blob_sha256": "7865db7e5ae8865c1090fe803eb066048d9d99b0f5c99c112db6ca3aa14e1624",
+        "git_blob_crlf_sha256": "6b0f99c2c0cbbabd2f27639ffe78c8b5f3d9dc55f35105dd73e1e37aa7314136",
+        "current_disk_sha256": "7865db7e5ae8865c1090fe803eb066048d9d99b0f5c99c112db6ca3aa14e1624",
+        "exact_match_git_blob": true,
+        "matches_git_blob_crlf": false,
+        "matches_git_either": true
+      },
+      "tests/run_window_ablation_2d.py": {
+        "recorded_in_provenance": "7f007dedb8910be29ec419ff4b5bab8b34db905c3bca38715fc64f055b745d73",
+        "git_blob_sha256": "7f007dedb8910be29ec419ff4b5bab8b34db905c3bca38715fc64f055b745d73",
+        "git_blob_crlf_sha256": "8254c37e0d13055e7d7d64257524acf0a632500c4e9072a631fe14f7d6c8a1cf",
+        "current_disk_sha256": "0841bd0a992ea64b2f68eaae12bfa3c27a6c276524be48665ef2f741163a369d",
+        "exact_match_git_blob": true,
+        "matches_git_blob_crlf": false,
+        "matches_git_either": true
+      },
+      "src/ml/gp_ard.py": {
+        "recorded_in_provenance": "dbf8e1dc93a1a1d02fd344443612b99f6a3804c4123c63f01d77ff898185442e",
+        "git_blob_sha256": "dbf8e1dc93a1a1d02fd344443612b99f6a3804c4123c63f01d77ff898185442e",
+        "git_blob_crlf_sha256": "0c99171d8cce42ec8c8f9efca299e08fe9eb7793bee801071fd595a7d7e44105",
+        "current_disk_sha256": "dbf8e1dc93a1a1d02fd344443612b99f6a3804c4123c63f01d77ff898185442e",
+        "exact_match_git_blob": true,
+        "matches_git_blob_crlf": false,
+        "matches_git_either": true
+      },
+      "src/experiments/geometry_ablation.py": {
+        "recorded_in_provenance": "edca112ff711c1ed6ff0386b6d13784a460508ab254680fd4f32fab37e152ae9",
+        "git_blob_sha256": "a07ae228fc92fd2ee487f71e1186f665969a16c0c40ecba5dccb9b03d799d835",
+        "git_blob_crlf_sha256": "edca112ff711c1ed6ff0386b6d13784a460508ab254680fd4f32fab37e152ae9",
+        "current_disk_sha256": "edca112ff711c1ed6ff0386b6d13784a460508ab254680fd4f32fab37e152ae9",
+        "exact_match_git_blob": false,
+        "matches_git_blob_crlf": true,
+        "matches_git_either": true
+      },
+      "tests/orejon_chvei.py": {
+        "recorded_in_provenance": "21ecd9df75d9b20ad2f60aafffb2ae79a98090d88b7bb2acdc9284692cdefcad",
+        "git_blob_sha256": "21ecd9df75d9b20ad2f60aafffb2ae79a98090d88b7bb2acdc9284692cdefcad",
+        "git_blob_crlf_sha256": "f610a49032b59d716860678aa085cb02f770a20166aa141f49e0d4faf1a8e7c5",
+        "current_disk_sha256": "21ecd9df75d9b20ad2f60aafffb2ae79a98090d88b7bb2acdc9284692cdefcad",
+        "exact_match_git_blob": true,
+        "matches_git_blob_crlf": false,
+        "matches_git_either": true
+      },
+      "tests/run_planar_oracle_suite.py": {
+        "recorded_in_provenance": "ad50fee753f62282cf54aa91f6bf0d755b37c6880a570289192d2c0540da4857",
+        "git_blob_sha256": "ad50fee753f62282cf54aa91f6bf0d755b37c6880a570289192d2c0540da4857",
+        "git_blob_crlf_sha256": "85f737ea39d6e33dfe8a255382a43c783158a4622fd2e40f69e9f7ec4a11f28d",
+        "current_disk_sha256": "ad50fee753f62282cf54aa91f6bf0d755b37c6880a570289192d2c0540da4857",
+        "exact_match_git_blob": true,
+        "matches_git_blob_crlf": false,
+        "matches_git_either": true
+      },
+      "src/optimization/nsga2.py": {
+        "recorded_in_provenance": "552d281834f8fc53bf702e32434be0387de0775f36c2e6442877930e4026ea19",
+        "git_blob_sha256": "552d281834f8fc53bf702e32434be0387de0775f36c2e6442877930e4026ea19",
+        "git_blob_crlf_sha256": "4ef7decf9332baea3bf760793414ffb3aa0e1c4b9569e68b84511a1e16f5f48e",
+        "current_disk_sha256": "552d281834f8fc53bf702e32434be0387de0775f36c2e6442877930e4026ea19",
+        "exact_match_git_blob": true,
+        "matches_git_blob_crlf": false,
+        "matches_git_either": true
+      }
+    },
+    "n_trajectory_files": 720,
+    "trajectories_time_window": {
+      "first_created_iso": "2026-11-25T18:54:08.860-05:00",
+      "last_modified_iso": "2026-11-25T18:56:11.094-05:00",
+      "min_mtime_minus_commit_sec": 11.862,
+      "min_ctime_minus_commit_sec": 11.86,
+      "provenance_ctime_minus_commit_sec": 8.752,
+      "all_trajectories_written_after_commit": true
+    },
+    "key_files_timestamps": {
+      "provenance.json": {
+        "created": "2026-11-25T18:54:05.751-05:00",
+        "modified": "2026-11-25T18:54:05.751-05:00",
+        "ctime_epoch": 1795650845.7518687,
+        "mtime_epoch": 1795650845.7518687,
+        "size_bytes": 6880
+      },
+      "summary.json": {
+        "created": "2026-11-25T18:56:18.555-05:00",
+        "modified": "2026-11-25T19:19:46.155-05:00",
+        "ctime_epoch": 1795650978.5557704,
+        "mtime_epoch": 1795652386.155056,
+        "size_bytes": 21568
+      },
+      "summary.txt": {
+        "created": "2026-11-25T18:56:18.556-05:00",
+        "modified": "2026-11-25T19:19:46.155-05:00",
+        "ctime_epoch": 1795650978.5562701,
+        "mtime_epoch": 1795652386.1555583,
+        "size_bytes": 5292
+      },
+      "posthoc_fixed25_vs_chvei.json": {
+        "created": "2026-11-25T19:15:32.064-05:00",
+        "modified": "2026-11-25T19:15:32.064-05:00",
+        "ctime_epoch": 1795652132.0649753,
+        "mtime_epoch": 1795652132.0649753,
+        "size_bytes": 1813
+      },
+      "../window_ablation_2d_20261125.log": {
+        "created": "2026-11-25T18:54:04.103-05:00",
+        "modified": "2026-11-25T18:56:18.561-05:00",
+        "ctime_epoch": 1795650844.1037674,
+        "mtime_epoch": 1795650978.5612974,
+        "size_bytes": 64865
+      }
+    }
+  },
+  "confirm_provenance_audit": {
+    "commit": {
+      "full_hash": "9242005c65379a6f239e5b8e3fb062334a1007cf",
+      "short_hash": "9242005",
+      "author": "gustavoivand <gustavo.delgado.r@uni.pe>",
+      "author_date_iso": "2026-11-25T19:20:31-05:00",
+      "commit_date_iso": "2026-11-25T19:20:31-05:00",
+      "commit_epoch": 1795652431.0,
+      "subject": "Confirmación prerregistrada: ventana fija 0,25 frente a CHVEI con ARD y NSGA-II",
+      "stat": "config/confirm_fixed25_2d.json  | 47 +++++++++++++++++++++++++++++++++++++++++\n tests/run_window_ablation_2d.py | 33 +++++++++++++++++++----------\n 2 files changed, 69 insertions(+), 11 deletions(-)"
+    },
+    "uncommitted_inputs_recorded": [],
+    "blob_verification": {
+      "config/confirm_fixed25_2d.json": {
+        "recorded_in_provenance": "cda8d784abec973672f42a94d23cca72cbea6eb89c520384bb149c47edf47c2f",
+        "git_blob_sha256": "cda8d784abec973672f42a94d23cca72cbea6eb89c520384bb149c47edf47c2f",
+        "git_blob_crlf_sha256": "8183f93e2b101f55c68fafff25b237aada33e260932ded1e410fa34700cb755d",
+        "current_disk_sha256": "cda8d784abec973672f42a94d23cca72cbea6eb89c520384bb149c47edf47c2f",
+        "exact_match_git_blob": true,
+        "matches_git_blob_crlf": false,
+        "matches_git_either": true
+      },
+      "tests/run_window_ablation_2d.py": {
+        "recorded_in_provenance": "0841bd0a992ea64b2f68eaae12bfa3c27a6c276524be48665ef2f741163a369d",
+        "git_blob_sha256": "0841bd0a992ea64b2f68eaae12bfa3c27a6c276524be48665ef2f741163a369d",
+        "git_blob_crlf_sha256": "e71fe059af1038fdcbbb004897e8f9de41bf58599c2c73e9822ce7d5fbbbbbf6",
+        "current_disk_sha256": "0841bd0a992ea64b2f68eaae12bfa3c27a6c276524be48665ef2f741163a369d",
+        "exact_match_git_blob": true,
+        "matches_git_blob_crlf": false,
+        "matches_git_either": true
+      },
+      "src/ml/gp_ard.py": {
+        "recorded_in_provenance": "dbf8e1dc93a1a1d02fd344443612b99f6a3804c4123c63f01d77ff898185442e",
+        "git_blob_sha256": "dbf8e1dc93a1a1d02fd344443612b99f6a3804c4123c63f01d77ff898185442e",
+        "git_blob_crlf_sha256": "0c99171d8cce42ec8c8f9efca299e08fe9eb7793bee801071fd595a7d7e44105",
+        "current_disk_sha256": "dbf8e1dc93a1a1d02fd344443612b99f6a3804c4123c63f01d77ff898185442e",
+        "exact_match_git_blob": true,
+        "matches_git_blob_crlf": false,
+        "matches_git_either": true
+      },
+      "src/experiments/geometry_ablation.py": {
+        "recorded_in_provenance": "edca112ff711c1ed6ff0386b6d13784a460508ab254680fd4f32fab37e152ae9",
+        "git_blob_sha256": "a07ae228fc92fd2ee487f71e1186f665969a16c0c40ecba5dccb9b03d799d835",
+        "git_blob_crlf_sha256": "edca112ff711c1ed6ff0386b6d13784a460508ab254680fd4f32fab37e152ae9",
+        "current_disk_sha256": "edca112ff711c1ed6ff0386b6d13784a460508ab254680fd4f32fab37e152ae9",
+        "exact_match_git_blob": false,
+        "matches_git_blob_crlf": true,
+        "matches_git_either": true
+      },
+      "tests/orejon_chvei.py": {
+        "recorded_in_provenance": "21ecd9df75d9b20ad2f60aafffb2ae79a98090d88b7bb2acdc9284692cdefcad",
+        "git_blob_sha256": "21ecd9df75d9b20ad2f60aafffb2ae79a98090d88b7bb2acdc9284692cdefcad",
+        "git_blob_crlf_sha256": "f610a49032b59d716860678aa085cb02f770a20166aa141f49e0d4faf1a8e7c5",
+        "current_disk_sha256": "21ecd9df75d9b20ad2f60aafffb2ae79a98090d88b7bb2acdc9284692cdefcad",
+        "exact_match_git_blob": true,
+        "matches_git_blob_crlf": false,
+        "matches_git_either": true
+      },
+      "tests/run_planar_oracle_suite.py": {
+        "recorded_in_provenance": "ad50fee753f62282cf54aa91f6bf0d755b37c6880a570289192d2c0540da4857",
+        "git_blob_sha256": "ad50fee753f62282cf54aa91f6bf0d755b37c6880a570289192d2c0540da4857",
+        "git_blob_crlf_sha256": "85f737ea39d6e33dfe8a255382a43c783158a4622fd2e40f69e9f7ec4a11f28d",
+        "current_disk_sha256": "ad50fee753f62282cf54aa91f6bf0d755b37c6880a570289192d2c0540da4857",
+        "exact_match_git_blob": true,
+        "matches_git_blob_crlf": false,
+        "matches_git_either": true
+      },
+      "src/optimization/nsga2.py": {
+        "recorded_in_provenance": "552d281834f8fc53bf702e32434be0387de0775f36c2e6442877930e4026ea19",
+        "git_blob_sha256": "552d281834f8fc53bf702e32434be0387de0775f36c2e6442877930e4026ea19",
+        "git_blob_crlf_sha256": "4ef7decf9332baea3bf760793414ffb3aa0e1c4b9569e68b84511a1e16f5f48e",
+        "current_disk_sha256": "552d281834f8fc53bf702e32434be0387de0775f36c2e6442877930e4026ea19",
+        "exact_match_git_blob": true,
+        "matches_git_blob_crlf": false,
+        "matches_git_either": true
+      }
+    },
+    "n_trajectory_files": 720,
+    "trajectories_time_window": {
+      "first_created_iso": "2026-11-25T19:20:37.060-05:00",
+      "last_modified_iso": "2026-11-25T19:22:31.876-05:00",
+      "min_mtime_minus_commit_sec": 6.064,
+      "min_ctime_minus_commit_sec": 6.061,
+      "provenance_ctime_minus_commit_sec": 2.649,
+      "all_trajectories_written_after_commit": true
+    },
+    "key_files_timestamps": {
+      "provenance.json": {
+        "created": "2026-11-25T19:20:33.648-05:00",
+        "modified": "2026-11-25T19:20:33.649-05:00",
+        "ctime_epoch": 1795652433.6487925,
+        "mtime_epoch": 1795652433.6492925,
+        "size_bytes": 6876
+      },
+      "summary.json": {
+        "created": "2026-11-25T19:22:39.907-05:00",
+        "modified": "2026-11-25T19:22:39.908-05:00",
+        "ctime_epoch": 1795652559.907521,
+        "mtime_epoch": 1795652559.9080174,
+        "size_bytes": 17107
+      },
+      "summary.txt": {
+        "created": "2026-11-25T19:22:39.908-05:00",
+        "modified": "2026-11-25T19:22:39.909-05:00",
+        "ctime_epoch": 1795652559.9085155,
+        "mtime_epoch": 1795652559.909016,
+        "size_bytes": 4238
+      },
+      "../confirm_fixed25_2d_20261125.log": {
+        "created": "2026-11-25T19:20:31.967-05:00",
+        "modified": "2026-11-25T19:22:39.915-05:00",
+        "ctime_epoch": 1795652431.96707,
+        "mtime_epoch": 1795652559.915018,
+        "size_bytes": 63966
+      }
+    }
+  },
+  "ablation_post_commit_regeneration_check": {
+    "diff_0f8cfe0_to_9242005_lines": 64,
+    "diff_0f8cfe0_to_9242005": "diff --git a/tests/run_window_ablation_2d.py b/tests/run_window_ablation_2d.py\nindex f5aed7c..55c1d7e 100644\n--- a/tests/run_window_ablation_2d.py\n+++ b/tests/run_window_ablation_2d.py\n@@ -297,29 +297,39 @@ def analyze(cfg, out_dir, frames, seeds):\n         out[\"means\"][f\"{a}@{b}\"] = {m: float(np.mean([curves[(f, s, a)][m][b - 1] for f in frames for s in seeds]))\n                                     for m in metrics}\n     pre = cfg[\"preregistered\"]\n-    res = [contrast(curves, c[\"a\"], c[\"b\"], pre[\"metric\"], 50, 50, seeds, frames, gen) for c in pre[\"contrasts\"]]\n+    focus = pre.get(\"focus\", \"win_adapt\")\n+    res = [contrast(curves, c[\"a\"], c[\"b\"], pre[\"metric\"], 50, c.get(\"b_budget\", 50), seeds, frames, gen)\n+           for c in pre[\"contrasts\"]]\n     adj = holm([r[\"p_block_perm\"] for r in res])\n     for c, r, p in zip(pre[\"contrasts\"], res, adj):\n         r[\"p_holm_block_perm\"] = p\n-        out[\"preregistered\"][c[\"name\"]] = dict(a=c[\"a\"], b=c[\"b\"], **r)\n-    # Secundarias: todas las métricas para los mismos contrastes y frente a NSGA-II.\n-    sec_pairs = [(c[\"a\"], c[\"b\"], 50) for c in pre[\"contrasts\"]] + [\n+        out[\"preregistered\"][c[\"name\"]] = dict(a=c[\"a\"], b=f\"{c['b']}@{c.get('b_budget', 50)}\", **r)\n+    # Secundarias: todas las métricas para los contrastes declarados en la configuración.\n+    default_pairs = [(c[\"a\"], c[\"b\"], c.get(\"b_budget\", 50)) for c in pre[\"contrasts\"]] + [\n         (\"win_adapt\", \"NSGA2\", 50), (\"win_adapt\", \"NSGA2\", cfg[\"arms\"][\"NSGA2\"][\"budget\"]),\n         (\"win_adapt\", \"random\", 50)]\n+    sec_pairs = [tuple(p) for p in cfg.get(\"secondary_pairs\", default_pairs)]\n     for a, b, bb in sec_pairs:\n         out[\"secondary\"][f\"{a}@50 - {b}@{bb}\"] = {m: contrast(curves, a, b, m, 50, bb, seeds, frames, gen)\n                                                   for m in metrics}\n     for f in frames:\n         out[\"by_frame\"][f] = {}\n-        rs = [contrast(curves, c[\"a\"], c[\"b\"], pre[\"metric\"], 50, 50, seeds, [f], gen) for c in pre[\"contrasts\"]]\n+        rs = [contrast(curves, c[\"a\"], c[\"b\"], pre[\"metric\"], 50, c.get(\"b_budget\", 50), seeds, [f], gen)\n+              for c in pre[\"contrasts\"]]\n         for c, r in zip(pre[\"contrasts\"], rs):\n             out[\"by_frame\"][f][c[\"name\"]] = r\n-    out[\"evals_to_match\"] = {m: evals_to_match(curves, \"win_adapt\", m, seeds, frames, cfg[\"n_initial\"])\n+    out[\"evals_to_match\"] = {m: evals_to_match(curves, focus, m, seeds, frames, cfg[\"n_initial\"])\n                              for m in metrics}\n-    # Regla de decisión fijada en la configuración.\n-    p1, p2 = out[\"preregistered\"][\"P1\"], out[\"preregistered\"][\"P2\"]\n-    law = all(p[\"mean\"] > 0 and p[\"ci95_block\"][0] > 0 and p[\"p_holm_block_perm\"] < 0.05 for p in (p1, p2))\n-    out[\"decision\"] = (\"ley_de_radio_respaldada\" if law else \"ley_de_radio_no_respaldada\")\n+    # Regla de decisión fijada en la configuración: todos los contrastes listados deben ser\n+    # positivos, con IC por bloques sobre cero y p de Holm < 0,05.\n+    rule = pre.get(\"decision\", dict(contrasts=[\"P1\", \"P2\"],\n+                                    labels=[\"ley_de_radio_respaldada\", \"ley_de_radio_no_respaldada\"]))\n+    ok = all(out[\"preregistered\"][n][\"mean\"] > 0 and out[\"preregistered\"][n][\"ci95_block\"][0] > 0\n+             and out[\"preregistered\"][n][\"p_holm_block_perm\"] < 0.05 for n in rule[\"contrasts\"])\n+    out[\"decision\"] = rule[\"labels\"][0] if ok else rule[\"labels\"][1]\n+    out[\"decision_by_contrast\"] = {\n+        n: bool(out[\"preregistered\"][n][\"mean\"] > 0 and out[\"preregistered\"][n][\"ci95_block\"][0] > 0\n+                and out[\"preregistered\"][n][\"p_holm_block_perm\"] < 0.05) for n in out[\"preregistered\"]}\n     lines.append(f\"Ablación de ventana 2D ({len(frames)} pórticos x {len(seeds)} semillas)\")\n     lines.append(f\"{'brazo':<20}\" + \"\".join(f\"{m:>16}\" for m in metrics))\n     for name, row in out[\"means\"].items():\n@@ -341,7 +351,8 @@ def analyze(cfg, out_dir, frames, seeds):\n         lines.append(\"  \" + f + \": \" + \"; \".join(\n             f\"{n} {r['mean']:+.2f} [{r['ci95_block'][0]:+.2f}; {r['ci95_block'][1]:+.2f}] p_Wilc={r['p_wilcoxon']:.3f}\"\n             for n, r in row.items()))\n-    lines.append(\"\\nNSGA-II: evaluaciones para igualar a win_adapt@50 (mediana de supervivencia; cruce de curvas medias):\")\n+    lines.append(f\"Contrastes que superan el criterio: {out['decision_by_contrast']}\")\n+    lines.append(f\"\\nNSGA-II: evaluaciones para igualar a {focus}@50 (mediana de supervivencia; cruce de curvas medias):\")\n     for m, r in out[\"evals_to_match\"].items():\n         lines.append(f\"  {m:<16} {r['median_survival']} ({r['reached']}/{r['total']} alcanzan); cruce {r['mean_curve_crossing']}\")\n     (Path(out_dir) / \"summary.json\").write_text(json.dumps(out, indent=2, ensure_ascii=False, default=str),\n",
+    "old_run_window_ablation_lines": 406,
+    "orig_log_has_summary": true,
+    "orig_log_summary_equals_current_summary_txt": false,
+    "orig_logged_summary_excerpt": "Ablación de ventana 2D (4 pórticos x 30 semillas)\nbrazo                             hv        interior  knee_chord_0.1  knee_chord_0.2 knee_utopia_0.1 knee_utopia_0.2\nrandom@50                      86.21            2.26            8.25            7.45            8.26            8.24\nCHVEI_ard@50                   94.57            8.12           26.29           27.07           21.32           24.09\nwin_adapt@50                   90.41            7.21           28.54           29.32           28.12           30.04\nwin_fixed25@50                 92.71            8.25           30.04           31.16           24.47           28.12\nwin_fixed10@50                 89.94            7.35           27.92           29.84           28.29           31.17\nNSGA2@50                       86.64            2.95            8.92            9.01           11.36           10.77\nNSGA2@125                      94.34           10.02           38.25           34.72           38.92           35.69\n\nContrastes prerregistrados (knee_chord_0.1 a B=50; Holm sobre permutación por bloques):\n  P1: win_adapt - win_fixed25: -1.50 [-6.42; +3.33] p_bloq=0.5697 p_Holm=1.0000 p_Wilc=0.8930 p_signos=0.9050 G/E/P=34/50/36\n  P2: win_adapt - win_fixed10: +0.62 [-4.17; +5.46] p_bloq=0.8170 p_Holm=1.0000 p_Wilc=0.9505 p_signos=0.9036 G/E/P=35/52/33\n  P3: win_adapt - CHVEI_ard: +2.25 [-2.42; +7.00] p_bloq=0.3759 p_Holm=1.0000 p_Wilc=0.2686 p_signos=0.7982 G/E/P=32/59/29\nDecisión según la regla prerregistrada: ley_de_radio_no_respaldada\n\nSecundarias (media [IC95 bloques] G/E/P):\n  win_adapt@50 - win_fixed25@50\n    hv                  -2.29 [-2.79; -1.84] 20/0/100 p_Wilc=0.0000\n    interior            -1.04 [-1.56; -0.54] 36/15/69 p_Wilc=0.0002\n    knee_chord_0.1      -1.50 [-6.54; +3.42] 34/50/36 p_Wilc=0.8930\n    knee_chord_0.2      -1.84 [-5.84; +1.92] 39/31/50 p_Wilc=0.4992\n    knee_utopia_0.1     +3.65 [-0.61; +7.93] 41/55/24 p_Wilc=0.1021\n    knee_utopia_0.2     +1.91 [-1.59; +5.37] 51/31/38 p_Wilc=0.3118\n  win_adapt@50 - win_fixed10@50\n    hv                  +0.48 [-0.03; +1.01] 75/0/45 p_Wilc=0.0254\n    interior            -0.14 [-0.52; +0.25] 45/15/60 p_Wilc=0.3530\n    knee_chord_0.1      +0.62 [-4.12; +5.50] 35/52/33 p_Wilc=0.9505\n    knee_chord_0.2      -0.52 [-3.60; +2.59] 43/36/41 p_Wilc=0.7530\n    knee_utopia_0.1     -0.17 [-3.62; +3.18] 33/50/37 p_Wilc=0.9179\n    knee_utopia_0.2     -1.13 [-3.97; +1.58] 40/25/55 p_Wilc=0.5624\n  win_adapt@50 - CHVEI_ard@50\n    hv                  -4.15 [-4.71; -3.61] 9/0/111 p_Wilc=0.0000\n    interior            -0.92 [-1.53; -0.33] 44/13/63 p_Wilc=0.0024\n    knee_chord_0.1      +2.25 [-2.46; +7.04] 32/59/29 p_Wilc=0.2686\n    knee_chord_0.2      +2.25 [-1.25; +5.84] 44/41/35 p_Wilc=0.1858\n    knee_utopia_0.1     +6.81 [+2.18; +11.42] 50/47/23 p_Wilc=0.0034\n    knee_utopia_0.2     +5.94 [+2.80; +9.34] 61/28/31 p_Wilc=0.0009\n  win_adapt@50 - NSGA2@50\n    hv                  +3.78 [+3.25; +4.32] 101/0/19 p_Wilc=0.0000\n    interior            +4.26 [+3.71; +4.83] 105/6/9 p_Wilc=0.0000\n    knee_chord_0.1     +19.62 [+13.92; +25.58] 62/46/12 p_Wilc=0.0000\n    knee_chord_0.2     +20.31 [+16.11; +24.50] 87/25/8 p_Wilc=0.0000\n    knee_utopia_0.1    +16.76 [+12.75; +20.82] 66/41/13 p_Wilc=0.0000\n    knee_utopia_0.2    +19.27 [+15.55; +22.94] 87/21/12 p_Wilc=0.0000\n  win_adapt@50 - NSGA2@125\n    hv                  -3.93 [-4.59; -3.30] 16/0/104 p_Wilc=0.0000\n    interior            -2.81 [-3.46; -2.13] 22/11/87 p_Wilc=0.0000\n    knee_chord_0.1      -9.71 [-15.29; -4.12] 29/39/52 p_Wilc=0.0024\n    knee_chord_0.2      -5.41 [-9.79; -1.13] 39/24/57 p_Wilc=0.0191\n    knee_utopia_0.1    -10.79 [-15.36; -6.06] 23/37/60 p_Wilc=0.0001\n    knee_utopia_0.2     -5.66 [-9.85; -1.40] 33/27/60 p_Wilc=0.0097\n  win_adapt@50 - random@50\n    hv                  +4.21 [+3.42; +5.01] 105/0/15 p_Wilc=0.0000\n    interior            +4.95 [+4.41; +5.53] 111/5/4 p_Wilc=0.0000\n    knee_chord_0.1     +20.29 [+14.62; +25.96] 62/46/12 p_Wilc=0.0000\n    knee_chord_0.2     +21.87 [+17.91; +26.02] 91/20/9 p_Wilc=0.0000\n    knee_utopia_0.1    +19.86 [+16.17; +23.43] 77/36/7 p_Wilc=0.0000\n    knee_utopia_0.2    +21.79 [+18.75; +25.12] 92/22/6 p_Wilc=0.0000\n\nPor pórtico (métrica principal):\n  A: P1 +8.33 [+0.83; +15.83] p_Wilc=0.046; P2 +2.50 [-5.00; +10.00] p_Wilc=0.539; P3 +8.33 [+2.50; +14.17] p_Wilc=0.020\n  B: P1 -9.17 [-20.83; +2.50] p_Wilc=0.130; P2 +3.33 [-6.67; +14.17] p_Wilc=0.657; P3 -5.83 [-15.00; +2.50] p_Wilc=0.216\n  C: P1 -2.67 [-8.67; +3.33] p_Wilc=0.397; P2 +3.33 [-6.00; +12.67] p_Wilc=0.636; P3 +0.67 [-5.33; +6.67] p_Wilc=0.830\n  D: P1 -2.50 [-15.83; +10.00] p_Wilc=0.908; P2 -6.67 [-18.33; +5.00] p_Wilc=0.336; P3 +5.83 [-5.83; +18.33] p_Wilc=0.280\n\nNSGA-II: evaluaciones para igualar a win_adapt@50 (mediana de supervivencia; cruce de curvas medias):\n  hv               78.5 (104/120 alcanzan); cruce 73\n  interior         85.0 (98/120 alcanzan); cruce 96\n  knee_chord_0.1   59.0 (91/120 alcanzan); cruce 103\n  knee_chord_0.2   102.0 (81/120 alcanzan); cruce 113\n  knee_utopia_0.1  62.0 (97/120 alcanzan); cruce 97\n  knee_utopia_0.2  86.5 (87/120 alcanzan); cruce 108",
+    "current_summary_txt_excerpt": "Ablación de ventana 2D (4 pórticos x 30 semillas)\nbrazo                             hv        interior  knee_chord_0.1  knee_chord_0.2 knee_utopia_0.1 knee_utopia_0.2\nrandom@50                      86.21            2.26            8.25            7.45            8.26            8.24\nCHVEI_ard@50                   94.57            8.12           26.29           27.07           21.32           24.09\nwin_adapt@50                   90.41            7.21           28.54           29.32           28.12           30.04\nwin_fixed25@50                 92.71            8.25           30.04           31.16           24.47           28.12\nwin_fixed10@50                 89.94            7.35           27.92           29.84           28.29           31.17\nNSGA2@50                       86.64            2.95            8.92            9.01           11.36           10.77\nNSGA2@125                      94.34           10.02           38.25           34.72           38.92           35.69\n\nContrastes prerregistrados (knee_chord_0.1 a B=50; Holm sobre permutación por bloques):\n  P1: win_adapt - win_fixed25@50: -1.50 [-6.42; +3.33] p_bloq=0.5697 p_Holm=1.0000 p_Wilc=0.8930 p_signos=0.9050 G/E/P=34/50/36\n  P2: win_adapt - win_fixed10@50: +0.62 [-4.17; +5.46] p_bloq=0.8170 p_Holm=1.0000 p_Wilc=0.9505 p_signos=0.9036 G/E/P=35/52/33\n  P3: win_adapt - CHVEI_ard@50: +2.25 [-2.42; +7.00] p_bloq=0.3759 p_Holm=1.0000 p_Wilc=0.2686 p_signos=0.7982 G/E/P=32/59/29\nDecisión según la regla prerregistrada: ley_de_radio_no_respaldada\n\nSecundarias (media [IC95 bloques] G/E/P):\n  win_adapt@50 - win_fixed25@50\n    hv                  -2.29 [-2.79; -1.84] 20/0/100 p_Wilc=0.0000\n    interior            -1.04 [-1.56; -0.54] 36/15/69 p_Wilc=0.0002\n    knee_chord_0.1      -1.50 [-6.54; +3.42] 34/50/36 p_Wilc=0.8930\n    knee_chord_0.2      -1.84 [-5.84; +1.92] 39/31/50 p_Wilc=0.4992\n    knee_utopia_0.1     +3.65 [-0.61; +7.93] 41/55/24 p_Wilc=0.1021\n    knee_utopia_0.2     +1.91 [-1.59; +5.37] 51/31/38 p_Wilc=0.3118\n  win_adapt@50 - win_fixed10@50\n    hv                  +0.48 [-0.03; +1.01] 75/0/45 p_Wilc=0.0254\n    interior            -0.14 [-0.52; +0.25] 45/15/60 p_Wilc=0.3530\n    knee_chord_0.1      +0.62 [-4.12; +5.50] 35/52/33 p_Wilc=0.9505\n    knee_chord_0.2      -0.52 [-3.60; +2.59] 43/36/41 p_Wilc=0.7530\n    knee_utopia_0.1     -0.17 [-3.62; +3.18] 33/50/37 p_Wilc=0.9179\n    knee_utopia_0.2     -1.13 [-3.97; +1.58] 40/25/55 p_Wilc=0.5624\n  win_adapt@50 - CHVEI_ard@50\n    hv                  -4.15 [-4.71; -3.61] 9/0/111 p_Wilc=0.0000\n    interior            -0.92 [-1.53; -0.33] 44/13/63 p_Wilc=0.0024\n    knee_chord_0.1      +2.25 [-2.46; +7.04] 32/59/29 p_Wilc=0.2686\n    knee_chord_0.2      +2.25 [-1.25; +5.84] 44/41/35 p_Wilc=0.1858\n    knee_utopia_0.1     +6.81 [+2.18; +11.42] 50/47/23 p_Wilc=0.0034\n    knee_utopia_0.2     +5.94 [+2.80; +9.34] 61/28/31 p_Wilc=0.0009\n  win_adapt@50 - NSGA2@50\n    hv                  +3.78 [+3.25; +4.32] 101/0/19 p_Wilc=0.0000\n    interior            +4.26 [+3.71; +4.83] 105/6/9 p_Wilc=0.0000\n    knee_chord_0.1     +19.62 [+13.92; +25.58] 62/46/12 p_Wilc=0.0000\n    knee_chord_0.2     +20.31 [+16.11; +24.50] 87/25/8 p_Wilc=0.0000\n    knee_utopia_0.1    +16.76 [+12.75; +20.82] 66/41/13 p_Wilc=0.0000\n    knee_utopia_0.2    +19.27 [+15.55; +22.94] 87/21/12 p_Wilc=0.0000\n  win_adapt@50 - NSGA2@125\n    hv                  -3.93 [-4.59; -3.30] 16/0/104 p_Wilc=0.0000\n    interior            -2.81 [-3.46; -2.13] 22/11/87 p_Wilc=0.0000\n    knee_chord_0.1      -9.71 [-15.29; -4.12] 29/39/52 p_Wilc=0.0024\n    knee_chord_0.2      -5.41 [-9.79; -1.13] 39/24/57 p_Wilc=0.0191\n    knee_utopia_0.1    -10.79 [-15.36; -6.06] 23/37/60 p_Wilc=0.0001\n    knee_utopia_0.2     -5.66 [-9.85; -1.40] 33/27/60 p_Wilc=0.0097\n  win_adapt@50 - random@50\n    hv                  +4.21 [+3.42; +5.01] 105/0/15 p_Wilc=0.0000\n    interior            +4.95 [+4.41; +5.53] 111/5/4 p_Wilc=0.0000\n    knee_chord_0.1     +20.29 [+14.62; +25.96] 62/46/12 p_Wilc=0.0000\n    knee_chord_0.2     +21.87 [+17.91; +26.02] 91/20/9 p_Wilc=0.0000\n    knee_utopia_0.1    +19.86 [+16.17; +23.43] 77/36/7 p_Wilc=0.0000\n    knee_utopia_0.2    +21.79 [+18.75; +25.12] 92/22/6 p_Wilc=0.0000\n\nPor pórtico (métrica principal):\n  A: P1 +8.33 [+0.83; +15.83] p_Wilc=0.046; P2 +2.50 [-5.00; +10.00] p_Wilc=0.539; P3 +8.33 [+2.50; +14.17] p_Wilc=0.020\n  B: P1 -9.17 [-20.83; +2.50] p_Wilc=0.130; P2 +3.33 [-6.67; +14.17] p_Wilc=0.657; P3 -5.83 [-15.00; +2.50] p_Wilc=0.216\n  C: P1 -2.67 [-8.67; +3.33] p_Wilc=0.397; P2 +3.33 [-6.00; +12.67] p_Wilc=0.636; P3 +0.67 [-5.33; +6.67] p_Wilc=0.830\n  D: P1 -2.50 [-15.83; +10.00] p_Wilc=0.908; P2 -6.67 [-18.33; +5.00] p_Wilc=0.336; P3 +5.83 [-5.83; +18.33] p_Wilc=0.280\nContrastes que superan el criterio: {'P1': False, 'P2': False, 'P3': False}\n\nNSGA-II: evaluaciones para igualar a win_adapt@50 (mediana de supervivencia; cruce de curvas medias):\n  hv               78.5 (104/120 alcanzan); cruce 73\n  interior         85.0 (98/120 alcanzan); cruce 96\n  knee_chord_0.1   59.0 (91/120 alcanzan); cruce 103\n  knee_chord_0.2   102.0 (81/120 alcanzan); cruce 113\n  knee_utopia_0.1  62.0 (97/120 alcanzan); cruce 97\n  knee_utopia_0.2  86.5 (87/120 alcanzan); cruce 108"
+  },
+  "seed_disjointness": {
+    "n_ablation_seeds": 30,
+    "n_ablation_unique": 30,
+    "n_confirm_seeds": 60,
+    "n_confirm_unique": 60,
+    "n_gradient_v2_seeds": 30,
+    "overlap_confirm_vs_ablation": [],
+    "overlap_confirm_vs_gradient_v2": [],
+    "overlap_ablation_vs_gradient_v2": [],
+    "overlap_confirm_vs_loka23": [],
+    "overlap_confirm_vs_loka24": [],
+    "any_other_config_overlaps_with_confirm": {},
+    "any_other_config_overlaps_with_ablation": {},
+    "checked_historical_seed_lists_count": 13
+  }
+}

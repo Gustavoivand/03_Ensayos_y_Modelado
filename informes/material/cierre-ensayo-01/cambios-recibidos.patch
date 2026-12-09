@@ -1,0 +1,412 @@
+diff --git a/src/evaluator/pushover_runner.py b/src/evaluator/pushover_runner.py
+index 3201397..7558ced 100644
+--- a/src/evaluator/pushover_runner.py
++++ b/src/evaluator/pushover_runner.py
+@@ -8,8 +8,12 @@ Características principales:
+ 3. Soporta evaluación unidireccional (`"X"` o `"Y"`) o bidireccional (`"BOTH"`),
+    aplicando amplificadores independientes `amplifier_x` y `amplifier_y`.
+ 4. Distingue explícitamente causas de terminación (`strength_drop_20pct`,
+-   `target_drift_cap`, `premature_numerical_failure`, `gravity_non_convergence`,
+-   `elastic_or_unidentified_yield`) y rechaza trayectorias truncadas prematuramente.
++   `story_drift_limit`, `target_drift_cap`, `premature_numerical_failure`,
++   `gravity_non_convergence`, `elastic_or_unidentified_yield`,
++   `story_drift_limit_before_yield`) y rechaza trayectorias truncadas prematuramente.
++   El estado último es el primero que ocurra entre la caída del 20 % de `V_max` y el
++   límite de deriva de entrepiso del eje empujado (`story_drift_limit_x/y`, opcional).
++   En todos los casos reporta el perfil de deriva de entrepiso en el estado último.
+ 5. Mantiene `f2_neg_ductility = -mu` puramente físico para diseños numéricamente
+    convergidos y reporta por separado `constraint_violation` cuando se activa la
+    verificación de cortante basal mínima (`enforce_min_base_shear = True`).
+@@ -21,7 +25,7 @@ from dataclasses import dataclass, field
+ from pathlib import Path
+ import tempfile
+ import time
+-from typing import Dict, Optional, Sequence
++from typing import Dict, List, Optional, Sequence
+ import numpy as np
+ import openseespy.opensees as ops
+ 
+@@ -47,9 +51,22 @@ class PushoverConfig:
+     num_steps_m: int = 80
+     pdelta: bool = True
+     accept_capped_ductility: bool = True      # Si True, admite curvas inelásticas que alcanzan target_drift_ratio sin caer 20%
++    # Criterio B: límite de deriva de entrepiso (razón adimensional, p. ej. 0.02 = 2 %) como estado último,
++    # definido POR EJE porque depende del sistema estructural de cada dirección. None = criterio desactivado.
++    story_drift_limit_x: Optional[float] = None
++    story_drift_limit_y: Optional[float] = None
+     keep_recorder_files: bool = False
+     recorder_output_dir: Optional[str] = None
+ 
++    def story_drift_limit(self, dir_code: str) -> Optional[float]:
++        lim = self.story_drift_limit_x if dir_code.upper() == "X" else self.story_drift_limit_y
++        if lim is None:
++            return None
++        lim_f = float(lim)
++        if lim_f <= 0.0:
++            raise ValueError(f"El límite de deriva de entrepiso del eje {dir_code} debe ser > 0 (recibido {lim}).")
++        return lim_f
++
+     @property
+     def eff_amplifier_x(self) -> float:
+         return float(self.amplifier_x) if self.amplifier_x is not None else float(self.normative_amplifier)
+@@ -94,6 +111,17 @@ class PushoverResult:
+     states_base_shear_x_kn: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=float))
+     states_disp_y_m: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=float))
+     states_base_shear_y_kn: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=float))
++    # Diagnóstico A / criterio B: deriva de entrepiso medida en el nodo maestro de cada diafragma,
++    # en la dirección empujada y evaluada en el estado último Delta_u realmente usado para mu.
++    story_drift_limit_x: Optional[float] = None
++    story_drift_limit_y: Optional[float] = None
++    story_drift_limit_reached: bool = False
++    max_story_drift_ratio: float = 0.0        # Dirección gobernante, en Delta_u
++    max_story_drift_story: str = ""           # Piso donde ocurre la deriva máxima
++    story_drift_localization: float = 0.0     # deriva máx. de entrepiso / deriva global de techo (>= 1; 1 = uniforme)
++    story_drift_profile: List[float] = field(default_factory=list)
++    max_story_drift_x: float = 0.0
++    max_story_drift_y: float = 0.0
+ 
+ 
+ class PushoverRunner:
+@@ -259,6 +287,32 @@ class PushoverRunner:
+         push_dof = 1 if dir_code == "X" else 2
+         disp_after_grav = float(ops.nodeDisp(info.roof_control_node, push_dof))
+ 
++        # 1b. Nodos maestros de piso para la deriva de entrepiso (diagnóstico A y criterio B)
++        stories_up = [s for s in self.model.stories_bottom_up if s.index_bottom_up > 0]
++        story_names = [s.name for s in stories_up]
++        story_tags = [info.story_master_nodes.get(n) for n in story_names]
++        drift_available = bool(stories_up) and all(t is not None for t in story_tags)
++        story_heights = np.zeros(0, dtype=float)
++        if drift_available:
++            hs: List[float] = []
++            prev_elev = self.model.base_story.elev_m
++            for s in stories_up:
++                hs.append(max(1.0e-6, s.elev_m - prev_elev))
++                prev_elev = s.elev_m
++            story_heights = np.asarray(hs, dtype=float)
++        drift_limit = self.config.story_drift_limit(dir_code)
++        if drift_limit is not None and not drift_available:
++            ops.wipe()
++            raise RuntimeError(
++                f"Se configuró un límite de deriva de entrepiso para el eje {dir_code}, pero el modelo "
++                "no tiene un nodo maestro de diafragma en cada piso para medirla."
++            )
++        story_off = (
++            np.array([float(ops.nodeDisp(t, push_dof)) for t in story_tags], dtype=float)
++            if drift_available
++            else np.zeros(0, dtype=float)
++        )
++
+         # 2. Vector de cargas laterales dependiente de x in R^n
+         base_elev = self.model.base_story.elev_m
+         k_exp = self.config.height_exponent_k
+@@ -314,7 +368,19 @@ class PushoverRunner:
+ 
+         disp_rec_path = rec_dir / f"roof_disp_{tag_suffix}.txt"
+         react_rec_path = rec_dir / f"base_react_{tag_suffix}.txt"
+-
++        story_rec_path = rec_dir / f"story_disp_{tag_suffix}.txt"
++
++        if drift_available:
++            ops.recorder(
++                "Node",
++                "-file",
++                str(story_rec_path),
++                "-node",
++                *story_tags,
++                "-dof",
++                push_dof,
++                "disp",
++            )
+         ops.recorder(
+             "Node",
+             "-file",
+@@ -360,6 +426,13 @@ class PushoverRunner:
+                 break
+             ops.reactions()
+             converged_steps += 1
++            # Criterio B: detener el análisis al alcanzar la deriva de entrepiso límite del eje
++            if drift_limit is not None:
++                u_now = np.array(
++                    [float(ops.nodeDisp(t, push_dof)) for t in story_tags], dtype=float
++                ) - story_off
++                if float(self._story_drift_matrix(u_now.reshape(1, -1), story_heights).max()) >= drift_limit:
++                    break
+             if converged_steps >= 10:
+                 curr_vb = -sum(
+                     float(ops.nodeReaction(btag, push_dof)) for btag in info.base_node_tags
+@@ -373,10 +446,70 @@ class PushoverRunner:
+         states_disp, states_vb_kn = self._read_recorders(
+             disp_rec_path, react_rec_path, disp_after_grav
+         )
++        story_u = np.zeros((0, 0), dtype=float)
++        if drift_available and story_rec_path.exists():
++            raw_story = np.loadtxt(story_rec_path, ndmin=2)
++            n_rows = min(raw_story.shape[0], states_disp.size)
++            if raw_story.shape[1] == len(story_tags) and n_rows > 0:
++                story_u = raw_story[:n_rows, :] - story_off.reshape(1, -1)
++                states_disp = states_disp[:n_rows]
++                states_vb_kn = states_vb_kn[:n_rows]
+         if temp_ctx is not None:
+             temp_ctx.cleanup()
+ 
++        # Criterio B: truncar la curva exactamente en la deriva de entrepiso límite (interpolación lineal)
++        theta = (
++            self._story_drift_matrix(story_u, story_heights)
++            if story_u.size > 0
++            else np.zeros((0, 0), dtype=float)
++        )
++        drift_hit = False
++        if drift_limit is not None and theta.shape[0] > 0:
++            t_max = theta.max(axis=1)
++            hit_idx = np.flatnonzero(t_max >= drift_limit)
++            if hit_idx.size > 0:
++                k = int(hit_idx[0])
++                drift_hit = True
++                if k == 0:
++                    prev_tmax, prev_d, prev_v = 0.0, 0.0, 0.0
++                    prev_th = np.zeros(theta.shape[1], dtype=float)
++                else:
++                    prev_tmax = float(t_max[k - 1])
++                    prev_d, prev_v = float(states_disp[k - 1]), float(states_vb_kn[k - 1])
++                    prev_th = theta[k - 1]
++                s_frac = float(
++                    np.clip(
++                        (drift_limit - prev_tmax) / max(float(t_max[k]) - prev_tmax, 1.0e-15),
++                        0.0,
++                        1.0,
++                    )
++                )
++                d_new = prev_d + s_frac * (float(states_disp[k]) - prev_d)
++                v_new = prev_v + s_frac * (float(states_vb_kn[k]) - prev_v)
++                th_new = prev_th + s_frac * (theta[k] - prev_th)
++                states_disp = np.append(states_disp[:k], d_new)
++                states_vb_kn = np.append(states_vb_kn[:k], v_new)
++                theta = np.vstack([theta[:k], th_new.reshape(1, -1)])
++
+         bilinear = idealize_capacity_curve(states_disp, states_vb_kn)
++
++        # Diagnóstico A: perfil de deriva de entrepiso en el estado último Delta_u realmente usado para mu
++        drift_profile: List[float] = []
++        max_drift = 0.0
++        max_drift_story = ""
++        localization = 0.0
++        if theta.shape[0] > 0 and states_disp.size > 0:
++            d_axis = np.maximum.accumulate(np.asarray(states_disp, dtype=float))
++            d_u = float(bilinear.delta_u_m) if bilinear.delta_u_m > 0.0 else float(d_axis[-1])
++            d_u = min(d_u, float(d_axis[-1]))
++            drift_profile = [
++                float(np.interp(d_u, d_axis, theta[:, i])) for i in range(theta.shape[1])
++            ]
++            i_max = int(np.argmax(drift_profile))
++            max_drift = float(drift_profile[i_max])
++            max_drift_story = story_names[i_max]
++            roof_drift = d_u / float(np.sum(story_heights))
++            localization = max_drift / roof_drift if roof_drift > 1.0e-12 else 0.0
+         elapsed = time.perf_counter() - t0
+ 
+         reached_target_disp = bool(
+@@ -386,19 +519,26 @@ class PushoverRunner:
+             and float(states_disp[-1]) >= 0.98 * target_disp
+         )
+ 
+-        # Clasificación rigurosa de terminación y validez numérica (H01 + H02)
++        # Clasificación rigurosa de terminación y validez numérica (H01 + H02 + criterio B)
+         if not bilinear.is_valid:
+             conv_num = False
+-            term_cause = (
+-                "premature_numerical_failure"
+-                if solver_aborted and converged_steps < m_steps
+-                else bilinear.status
+-            )
++            if drift_hit:
++                # El límite de deriva de entrepiso se alcanzó sin fluencia identificable previa
++                term_cause = "story_drift_limit_before_yield"
++            elif solver_aborted and converged_steps < m_steps:
++                term_cause = "premature_numerical_failure"
++            else:
++                term_cause = bilinear.status
+             base_status = f"incomplete_{term_cause}"
+         elif bilinear.limit_state_reached:
++            # La caída del 20% ocurrió antes de alcanzar el límite de deriva (si existe)
+             conv_num = True
+             term_cause = "strength_drop_20pct"
+             base_status = "ok_drop_20pct"
++        elif drift_hit:
++            conv_num = True
++            term_cause = "story_drift_limit"
++            base_status = "ok_at_story_drift_limit"
+         elif reached_target_disp:
+             term_cause = "target_drift_cap"
+             if self.config.accept_capped_ductility:
+@@ -468,6 +608,17 @@ class PushoverRunner:
+             states_base_shear_x_kn=states_vb_kn if dir_code == "X" else np.zeros(0, dtype=float),
+             states_disp_y_m=states_disp if dir_code == "Y" else np.zeros(0, dtype=float),
+             states_base_shear_y_kn=states_vb_kn if dir_code == "Y" else np.zeros(0, dtype=float),
++            story_drift_limit_x=drift_limit if dir_code == "X" else None,
++            story_drift_limit_y=drift_limit if dir_code == "Y" else None,
++            story_drift_limit_reached=bool(
++                drift_hit and conv_num and not bilinear.limit_state_reached
++            ),
++            max_story_drift_ratio=max_drift,
++            max_story_drift_story=max_drift_story,
++            story_drift_localization=localization,
++            story_drift_profile=drift_profile,
++            max_story_drift_x=max_drift if dir_code == "X" else 0.0,
++            max_story_drift_y=max_drift if dir_code == "Y" else 0.0,
+         )
+         return res, demand_shear_kn
+ 
+@@ -590,8 +741,26 @@ class PushoverRunner:
+             states_base_shear_x_kn=res_x.states_base_shear_kn,
+             states_disp_y_m=res_y.states_disp_m,
+             states_base_shear_y_kn=res_y.states_base_shear_kn,
++            story_drift_limit_x=res_x.story_drift_limit_x,
++            story_drift_limit_y=res_y.story_drift_limit_y,
++            story_drift_limit_reached=bool(
++                res_x.story_drift_limit_reached or res_y.story_drift_limit_reached
++            ),
++            max_story_drift_ratio=gov_res.max_story_drift_ratio,
++            max_story_drift_story=gov_res.max_story_drift_story,
++            story_drift_localization=gov_res.story_drift_localization,
++            story_drift_profile=gov_res.story_drift_profile,
++            max_story_drift_x=res_x.max_story_drift_ratio,
++            max_story_drift_y=res_y.max_story_drift_ratio,
+         )
+ 
++    @staticmethod
++    def _story_drift_matrix(u: np.ndarray, heights: np.ndarray) -> np.ndarray:
++        """Deriva de entrepiso |u_i - u_{i-1}| / h_i por paso (filas) y piso (columnas); base fija."""
++        u2 = np.atleast_2d(np.asarray(u, dtype=float))
++        prev = np.concatenate([np.zeros((u2.shape[0], 1), dtype=float), u2[:, :-1]], axis=1)
++        return np.abs(u2 - prev) / np.asarray(heights, dtype=float).reshape(1, -1)
++
+     @staticmethod
+     def _fallback_step(control_node: int, push_dof: int, d_incr: float) -> int:
+         """Estrategia escalonada de convergencia numérica para estados altamente inelásticos."""
+diff --git a/src/experiments/runner.py b/src/experiments/runner.py
+index 3a2ea0b..623fac2 100644
+--- a/src/experiments/runner.py
++++ b/src/experiments/runner.py
+@@ -94,6 +94,16 @@ def compute_problem_fingerprint(config: Dict[str, Any], base_dir: Path) -> Dict[
+             "num_steps_m": int(push_raw.get("num_steps_m", 80)),
+             "pdelta": bool(push_raw.get("pdelta", True)),
+             "accept_capped_ductility": bool(push_raw.get("accept_capped_ductility", True)),
++            "story_drift_limit_x": (
++                float(push_raw["story_drift_limit_x"])
++                if push_raw.get("story_drift_limit_x") is not None
++                else None
++            ),
++            "story_drift_limit_y": (
++                float(push_raw["story_drift_limit_y"])
++                if push_raw.get("story_drift_limit_y") is not None
++                else None
++            ),
+         },
+         "budget": {
+             "n_initial": int(config["budget"]["n_initial"]),
+@@ -160,6 +170,15 @@ class EvaluationRecord:
+     constraint_violation: float = 0.0
+     meets_normative_shear: Optional[bool] = None
+     area_residual_rel: float = 0.0
++    story_drift_limit_x: Optional[float] = None
++    story_drift_limit_y: Optional[float] = None
++    story_drift_limit_reached: bool = False
++    max_story_drift_ratio: float = 0.0
++    max_story_drift_story: str = ""
++    story_drift_localization: float = 0.0
++    max_story_drift_x: float = 0.0
++    max_story_drift_y: float = 0.0
++    story_drift_profile: List[float] = field(default_factory=list)
+ 
+ 
+ @dataclass
+@@ -316,6 +335,16 @@ class BenchmarkRunner:
+             accept_capped_ductility=bool(
+                 push_cfg_raw.get("accept_capped_ductility", True)
+             ),
++            story_drift_limit_x=(
++                float(push_cfg_raw["story_drift_limit_x"])
++                if push_cfg_raw.get("story_drift_limit_x") is not None
++                else None
++            ),
++            story_drift_limit_y=(
++                float(push_cfg_raw["story_drift_limit_y"])
++                if push_cfg_raw.get("story_drift_limit_y") is not None
++                else None
++            ),
+             keep_recorder_files=bool(push_cfg_raw.get("keep_recorder_files", False)),
+             recorder_output_dir=rec_out_str,
+         )
+@@ -378,6 +407,15 @@ class BenchmarkRunner:
+             constraint_violation=res.constraint_violation,
+             meets_normative_shear=res.meets_normative_shear,
+             area_residual_rel=res.bilinear.area_residual_rel,
++            story_drift_limit_x=res.story_drift_limit_x,
++            story_drift_limit_y=res.story_drift_limit_y,
++            story_drift_limit_reached=res.story_drift_limit_reached,
++            max_story_drift_ratio=res.max_story_drift_ratio,
++            max_story_drift_story=res.max_story_drift_story,
++            story_drift_localization=res.story_drift_localization,
++            max_story_drift_x=res.max_story_drift_x,
++            max_story_drift_y=res.max_story_drift_y,
++            story_drift_profile=[float(v) for v in res.story_drift_profile],
+         )
+ 
+     def run(
+@@ -419,6 +457,13 @@ class BenchmarkRunner:
+             f"amp_X={self.push_config.eff_amplifier_x:.4f}, amp_Y={self.push_config.eff_amplifier_y:.4f} | "
+             f"ref={self.push_config.demand_reference} | enforce_Vmin={self.push_config.enforce_min_base_shear}"
+         )
++        lim_x = self.push_config.story_drift_limit_x
++        lim_y = self.push_config.story_drift_limit_y
++        print(
++            "Criterio B (deriva de entrepiso límite): "
++            f"X={'desactivado' if lim_x is None else f'{lim_x:.4f}'} | "
++            f"Y={'desactivado' if lim_y is None else f'{lim_y:.4f}'}"
++        )
+ 
+         # 1. Generar y evaluar la muestra inicial común S_0 (exactamente igual para los 3 métodos)
+         X_init = self.catalog.sample_random(self.n_initial, master_rng)
+@@ -1026,6 +1071,11 @@ class BenchmarkRunner:
+                 "termination_cause": res.termination_cause,
+                 "limit_state_reached": res.limit_state_reached,
+                 "governing_direction": res.governing_direction,
++                "story_drift_limit_reached": res.story_drift_limit_reached,
++                "max_story_drift_ratio": res.max_story_drift_ratio,
++                "max_story_drift_story": res.max_story_drift_story,
++                "story_drift_localization": res.story_drift_localization,
++                "story_drift_profile": [float(v) for v in res.story_drift_profile],
+             }
+         arrays["__manifest_json__"] = np.array(
+             json.dumps(manifest, ensure_ascii=False)
+@@ -1072,6 +1122,14 @@ class BenchmarkRunner:
+                     "delta_y_m",
+                     "delta_u_m",
+                     "area_residual_rel",
++                    "story_drift_limit_x",
++                    "story_drift_limit_y",
++                    "story_drift_limit_reached",
++                    "max_story_drift_ratio",
++                    "max_story_drift_story",
++                    "story_drift_localization",
++                    "max_story_drift_x",
++                    "max_story_drift_y",
+                     "opensees_time_sec",
+                     "overhead_time_sec",
+                     "x_vector",
+@@ -1106,6 +1164,14 @@ class BenchmarkRunner:
+                             f"{rec.delta_y_m:.5f}",
+                             f"{rec.delta_u_m:.5f}",
+                             f"{rec.area_residual_rel:.6f}",
++                            "" if rec.story_drift_limit_x is None else f"{rec.story_drift_limit_x:.5f}",
++                            "" if rec.story_drift_limit_y is None else f"{rec.story_drift_limit_y:.5f}",
++                            rec.story_drift_limit_reached,
++                            f"{rec.max_story_drift_ratio:.5f}",
++                            rec.max_story_drift_story,
++                            f"{rec.story_drift_localization:.4f}",
++                            f"{rec.max_story_drift_x:.5f}",
++                            f"{rec.max_story_drift_y:.5f}",
+                             f"{rec.opensees_time_sec:.4f}",
+                             f"{rec.overhead_time_sec:.4f}",
+                             json.dumps(rec.x_vector),

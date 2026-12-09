@@ -1,0 +1,71 @@
+{
+  "name": "planar_oracle_suite_20261125",
+  "description": "Confirmación en el banco 2D con oráculo exhaustivo (4 pórticos x 625 diseños, pushover con regularización por gradiente ya calculado) de la híbrida anchor_CHVEI con piso phi = 0,10, fijado como decisión de diseño antes de esta campaña y sin ajuste sobre estos datos. Compara con CHVEI (Loka et al., 2024) y NSGA-II directo. No ejecuta pushovers nuevos: el selector sólo recibe las respuestas que consulta.",
+  "source_config": "config/geometria_20261103/gradient_v2.json",
+  "oracle_dir": "data/results/geometria_gradient_v2_run/oracle",
+  "reference_dir": "data/results/geometria_gradient_v2_run/analysis",
+  "frames": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "methods": [
+    "random",
+    "CHVEI",
+    "anchor_CHVEI_f10",
+    "NSGA2"
+  ],
+  "n_initial": 20,
+  "budget": {
+    "random": 50,
+    "CHVEI": 50,
+    "anchor_CHVEI_f10": 50,
+    "NSGA2": 125
+  },
+  "budget_rationale": "Tope principal B = 50 evaluaciones costosas para todos (8 % del catálogo, igual al de la ablación 2D de 960 trayectorias, con los mismos 20 diseños iniciales por semilla). NSGA-II se extiende hasta 125 = 2,5 x 50, la misma razón que Loka et al. conceden a NSGA-II (250 frente a 100); se informa a 50 (igual presupuesto) y a 125 (presupuesto generoso), y cuántas evaluaciones necesita para igualar a la propuesta en B = 50.",
+  "nsga2": {
+    "pop_size": 20,
+    "crossover_prob": 0.9,
+    "mutation_prob": 0.2
+  },
+  "gp_lengths": [
+    0.05,
+    0.1,
+    0.2,
+    0.35,
+    0.55,
+    0.8,
+    1.2,
+    2.0,
+    4.0
+  ],
+  "chvei_reference": [
+    1.1,
+    0.0
+  ],
+  "mix_c_anchor": {
+    "weights": [
+      0.625,
+      0.375
+    ],
+    "initial_fraction": 0.25,
+    "max_fraction": 0.5,
+    "expand": 2.0,
+    "contract": 0.5,
+    "contract_below": 0.25,
+    "min_eligible": 3
+  },
+  "hv_reference": [
+    1.1,
+    1.1
+  ],
+  "knee_metric": {
+    "primary_rho": 0.1,
+    "secondary_rho": [
+      0.2
+    ],
+    "definition": "Cobertura de la región de rodilla: fracción de los puntos del frente verdadero (exhaustivo) a distancia <= rho de la rodilla verdadera, en objetivos normalizados por el mínimo y máximo del propio frente, que aparecen entre los diseños observados. La rodilla verdadera usa la misma regla de los selectores (máxima distancia a la cuerda). En un catálogo discreto sin repeticiones, cobertura y puntos recuperados coinciden."
+  },
+  "preregistered": "Métrica principal: cobertura de la región de rodilla con rho = 0,1 a B = 50. Secundarias: rho = 0,2, cobertura de HV del oráculo y puntos interiores del frente verdadero. Contrastes: anchor_CHVEI_f10 frente a CHVEI y frente a NSGA-II (B = 50 y B = 125), pareados por (pórtico, semilla), IC95 por remuestreo de pares."
+}

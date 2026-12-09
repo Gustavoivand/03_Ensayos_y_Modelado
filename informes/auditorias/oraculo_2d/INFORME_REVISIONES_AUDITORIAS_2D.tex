@@ -1,0 +1,1074 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{icomma}
+\usepackage{booktabs,longtable,array}
+\usepackage{pdflscape}
+\usepackage{graphicx}
+\usepackage{fancyvrb}
+\usepackage{fvextra}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setcounter{tocdepth}{3}
+\sloppy
+\emergencystretch=3em
+\DeclareUnicodeCharacter{00A0}{~}
+\DeclareUnicodeCharacter{2013}{--}
+\DeclareUnicodeCharacter{2014}{---}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\ge}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+\DeclareUnicodeCharacter{03C1}{\ensuremath{\rho}}
+\DeclareUnicodeCharacter{03C6}{\ensuremath{\phi}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+\DeclareUnicodeCharacter{03BC}{\ensuremath{\mu}}
+\DeclareUnicodeCharacter{0394}{\ensuremath{\Delta}}
+\DeclareUnicodeCharacter{00B1}{\ensuremath{\pm}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{207B}{	extsuperscript{-}}
+\DeclareUnicodeCharacter{00B9}{	extsuperscript{1}}
+\DeclareUnicodeCharacter{2075}{	extsuperscript{5}}
+\begin{document}
+
+\title{\bfseries Revisiones y auditorías independientes del banco 2D con oráculo}
+\author{Tesis: optimización biobjetivo barata-costosa con aplicación estructural}
+\date{2026-11-25}
+\maketitle
+\tableofcontents
+\clearpage
+\part*{Síntesis y conclusiones de las auditorías}\addcontentsline{toc}{part}{Síntesis y conclusiones de las auditorías}
+
+\textbf{Fecha:} 2026-11-25\\
+\textbf{Alcance:} dos auditorías independientes realizadas por otra IA:
+\begin{itemize}
+\item la revisión de la campaña \texttt{planar\_\allowbreak{}oracle\_\allowbreak{}suite\_\allowbreak{}20261125} (\texttt{docs-local/\allowbreak{}revision-oraculo-2d/\allowbreak{}}, Parte I);
+\item la auditoría de la ablación \texttt{window\_\allowbreak{}ablation\_\allowbreak{}2d\_\allowbreak{}20261125} y de la confirmación \texttt{confirm\_\allowbreak{}fixed25\_\allowbreak{}2d\_\allowbreak{}20261125} (\texttt{docs-local/\allowbreak{}auditoria-confirmacion-2d/\allowbreak{}}, Parte II).
+\end{itemize}
+
+Esta síntesis no forma parte de esas auditorías. Recoge sus conclusiones, indica qué se verificó además por separado y qué queda pendiente.
+
+
+\section*{1. Estado de la segunda auditoría}\addcontentsline{toc}{section}{1. Estado de la segunda auditoría}
+
+La segunda auditoría completó todos los entregables que pedía su instrucción:
+\begin{itemize}
+\item cronología git y hashes;
+\item pruebas y reejecución de las 1 440 trayectorias;
+\item recálculo independiente de 181 cifras;
+\item envenenamiento con NaN;
+\item equidad del GP con ARD y de NSGA-II;
+\item validez y sensibilidades;
+\item dictamen por conclusión;
+\item recomendaciones, scripts y \texttt{verificacion.\allowbreak{}json}.
+\end{itemize}
+
+Lo único que quedó sin cerrar fue el \textbf{PDF}: la compilación se forzó con 393 errores de LaTeX por listas mal anidadas, así que el \texttt{REPORTE\_\allowbreak{}AUDITORIA.\allowbreak{}pdf} original puede tener defectos de formato. En este documento, la Parte II se regeneró desde su Markdown (\texttt{REPORTE\_\allowbreak{}AUDITORIA.\allowbreak{}md}) con el conversor del proyecto, sin modificar su contenido.
+
+\textbf{Verificaciones adicionales realizadas por separado:}
+\begin{itemize}
+\item \textbf{Hallazgo H1 (trinquete de la ventana fija):} se contaron directamente en las trayectorias guardadas los pasos en que el radio quedó por encima del radio fijo sin que actuara el piso. Los conteos coinciden con la auditoría: 2 pasos con piso y 23 inflados en \texttt{win\_\allowbreak{}fixed25} de la confirmación; 3 y 37 en \texttt{win\_\allowbreak{}fixed25} de la ablación; 47 y 543 (en 49 corridas) en \texttt{win\_\allowbreak{}fixed10}. La causa está en \texttt{geometry\_\allowbreak{}ablation.\allowbreak{}py}, donde el radio propuesto parte del radio aplicado en el paso anterior.
+\item \textbf{Cronología:} las horas de los commits \texttt{0f8cfe0} (18:53:57) y \texttt{9242005} (19:20:31) y de los resultados coinciden con las registradas al ejecutar las campañas.
+\end{itemize}
+
+\section*{2. Hallazgos de ambas auditorías y su estado}\addcontentsline{toc}{section}{2. Hallazgos de ambas auditorías y su estado}
+
+\begingroup\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.056\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.413\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.063\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.438\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Auditoría} & \textbf{Hallazgo} & \textbf{Severidad} & \textbf{Estado} \\
+\midrule
+\endhead
+I & Mediana de igualación con NSGA-II sesgada por censura & Importante & Corregido en la ablación y la confirmación (mediana de supervivencia y cruce de curvas medias) \\
+I & GP isotrópico de CHVEI, distinto del de Loka & Importante & Corregido: GP Matérn 5/2 con ARD y varianza por máxima verosimilitud (\texttt{src/\allowbreak{}ml/\allowbreak{}gp\_\allowbreak{}ard.\allowbreak{}py}) \\
+I & Pares no independientes entre pórticos (inicios y RNG compartidos) & Importante & Corregido: desacoplados por pórtico; la auditoría II mide r = 0,03 entre pórticos \\
+I & Frente estimado solo sobre diseños no consultados ("excavación") & Importante & Se mantiene igual en todos los brazos; debe documentarse en la metodología \\
+I & Referencia (1,1; 0) de CHVEI & Menor & Persiste (auditoría II, H6): fuerza a consultar el diseño de masa mínima en el paso 21; documentar \\
+I & NSGA-II con población 20 (1,5 generaciones a B=50) & Menor & Corregido: población 10; la auditoría II confirma que es razonable \\
+I & Rodilla por cuerda circular y sesgada hacia masa baja & Menor & Mitigado: métricas no circulares (utopía y otras tres en la auditoría II) \\
+I & Prerregistro sin commit & — & Corregido: commits previos verificados por cronología y hashes \\
+II & H1 trinquete en la ventana fija & Importante & \textbf{Pendiente en el código}; no cambia ninguna conclusión (C1 idéntico; P2 +0,62 $\to$ +0,75) \\
+II & H2 contradicción en el informe de ablación & Importante & \textbf{Corregido}: nota de alcance añadida a \texttt{Ablacion\_\allowbreak{}Ventana\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md} \\
+II & H3 empates rotos por 1 ULP en \texttt{wilcoxon\_\allowbreak{}p} & Menor & Pendiente en el código; no afecta a la métrica principal \\
+II & H4 masa puntual en B=20 en la mediana de igualación & Menor & Documentar junto al cruce de curvas medias \\
+II & H5 \texttt{provenance()} no cubre todas las dependencias & Menor & Pendiente; esas dependencias sí estaban commiteadas \\
+II & H6 referencia de CHVEI & Menor & Documentar \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\section*{3. Conclusiones}\addcontentsline{toc}{section}{3. Conclusiones}
+
+\begin{enumerate}
+\item \textbf{La cadena experimental es íntegra y reproducible.}
+\begin{itemize}
+\item Los prerregistros preceden a los resultados.
+\item Las 1 440 trayectorias se reproducen idénticas.
+\item Las 181 cifras de los informes coinciden con el recálculo independiente.
+\item No hay fugas del oráculo.
+\item Ninguno de los defectos encontrados cambia una decisión prerregistrada.
+\end{itemize}
+\item \textbf{La ley de radio adaptativa queda descartada.} No mejora la rodilla frente a las ventanas fijas y pierde 2,3 pp de HV frente a la ventana fija 0,25.
+\item \textbf{La contribución que se sostiene es CHVEI restringido a una ventana fija alrededor del ancla geométrica} (rodilla 5/8, GAP 3/8):
+\begin{itemize}
+\item \textbf{Rodilla por cuerda:} +5,46 pp [+2,29; +8,56] frente a CHVEI con ARD, confirmado con 60 semillas nuevas.
+\item \textbf{Métricas no circulares} (utopía, Tchebycheff, Nash y ángulo reflejo): entre +6,0 y +6,6 pp.
+\item \textbf{En diseños:} unos 0,225 diseños de rodilla adicionales por corrida, con 115 empates de 240.
+\item \textbf{Costo en HV:} $-$1,78 pp. La pérdida se concentra en la banda pesada [0,75; 1,10] ($-$1,94 pp), y en la banda de compromiso [0,25; 0,50] hay una ganancia (+0,27 pp).
+\item \textbf{Interpretación:} es un operador de preferencia hacia la zona de compromiso, no una mejora global de Pareto.
+\end{itemize}
+\item \textbf{El radio fijo funciona como una perilla de preferencia.} El barrido de la auditoría II (60 pares, sin trinquete) muestra una frontera continua entre ganancia de compromiso y pérdida de HV frente a CHVEI:
+\end{enumerate}
+\begingroup\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.182\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.546\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.242\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Radio} & \textbf{Rodilla por utopía} & \textbf{HV} \\
+\midrule
+\endhead
+0,10 & +11,8 pp & $-$4,1 pp \\
+0,25 & +6,6 pp & $-$1,7 pp \\
+0,35 & +1,4 pp & $-$0,8 pp \\
+0,50 & $-$1,3 pp & +0,07 pp \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+El valor 0,25 no es un pico aislado. Esto permite formular el radio como un parámetro explícito de preferencia del decisor y no como un valor óptimo.
+\begin{enumerate}
+\item \textbf{Frente a NSGA-II (requisito del evaluador):}
+\begin{itemize}
+\item con el mismo presupuesto, la ventana fija gana en todas las métricas (+21,5 pp en la rodilla);
+\item con 50 evaluaciones iguala en rodilla por cuerda a NSGA-II con 125;
+\item NSGA-II necesita una mediana de unas 104 evaluaciones para igualarla en HV;
+\item con 125 evaluaciones y una población mejor ajustada (8), NSGA-II la supera en rodilla (38,5 \% frente a 32,9 \%).
+\end{itemize}
+\item \textbf{La calidad del sustituto condiciona todo el análisis.}
+\begin{itemize}
+\item Pasar del GP isotrópico al GP con ARD duplicó el rendimiento de CHVEI y redujo la ventaja de la ventana de +8,2 a unos +5,5 pp.
+\item Un GP todavía más fino, en una submuestra de 48 pares, la aumentó a +6,35 pp.
+\item La comparación debe hacerse siempre con el mismo sustituto bien ajustado en todos los brazos.
+\end{itemize}
+\end{enumerate}
+
+\section*{4. Límites que deben declararse en la tesis}\addcontentsline{toc}{section}{4. Límites que deben declararse en la tesis}
+
+\begin{itemize}
+\item El radio 0,25 se eligió después de ver la ablación, entre tres candidatos y sobre los mismos cuatro pórticos. Las semillas nuevas eliminan el sesgo por ruido de muestreo, pero no validan 0,25 en pórticos nuevos.
+\item El banco es 2D: 4 variables discretas, 625 diseños, sin censura. La transferencia al 3D (14 variables y censura del pushover) no está demostrada.
+\item Las regiones de rodilla tienen 4–6 puntos, así que las métricas son discretas y producen muchos empates.
+\item La inferencia es condicional a los cuatro pórticos. La auditoría II muestra que el efecto se mantiene incluso tratándolos como muestra (t con 3 grados de libertad, IC95 [+2,2; +8,7]).
+\end{itemize}
+
+\section*{5. Acciones pendientes}\addcontentsline{toc}{section}{5. Acciones pendientes}
+
+\begin{enumerate}
+\item Corregir el trinquete: en ventanas fijas, el radio propuesto debe partir siempre del radio inicial. Ajustar también la prueba correspondiente.
+\item Agrupar los empates con tolerancia en \texttt{wilcoxon\_\allowbreak{}p}.
+\item Ampliar \texttt{provenance()} a todas las dependencias de \texttt{src/\allowbreak{}} y a la configuración de origen.
+\item Documentar en la metodología la "excavación" del frente, la referencia (1,1; 0) de CHVEI y la masa puntual en B = 20 de la mediana de igualación.
+\item Si se corrigen 1–3, verificar que las cifras publicadas no cambian (la auditoría ya lo estimó para el trinquete) antes de usar el código en cualquier campaña nueva.
+\end{enumerate}
+
+\clearpage
+\part*{Parte I. Revisión de la campaña con oráculo 2D (planar\_oracle\_suite\_20261125)}\addcontentsline{toc}{part}{Parte I. Revisión de la campaña con oráculo 2D (planar\_oracle\_suite\_20261125)}
+
+\textbf{Fecha de revisión:} 2026-11-25\\
+\textbf{Objeto auditado:} Campaña confirmatoria 2D con oráculo exhaustivo (\texttt{03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado/\allowbreak{}data/\allowbreak{}results/\allowbreak{}planar\_\allowbreak{}oracle\_\allowbreak{}suite\_\allowbreak{}20261125/\allowbreak{}}) e informe asociado (\texttt{04\_\allowbreak{}Analisis\_\allowbreak{}y\_\allowbreak{}Discusion/\allowbreak{}Oraculo\_\allowbreak{}2D\_\allowbreak{}Hibrida\_\allowbreak{}CHVEI\_\allowbreak{}NSGA2\_\allowbreak{}20261125.\allowbreak{}md}).\\
+\textbf{Artefactos de respaldo:} Scripts \texttt{docs-local/\allowbreak{}revision-oraculo-2d/\allowbreak{}scripts/\allowbreak{}01.\allowbreak{}.\allowbreak{}05\_\allowbreak{}\char42{}.\allowbreak{}py}, reejecución íntegra \texttt{docs-local/\allowbreak{}revision-oraculo-2d/\allowbreak{}rerun\_\allowbreak{}suite/\allowbreak{}}, figura \texttt{docs-local/\allowbreak{}revision-oraculo-2d/\allowbreak{}figuras/\allowbreak{}diagnostico\_\allowbreak{}revision.\allowbreak{}png} y archivo auditable \texttt{docs-local/\allowbreak{}revision-oraculo-2d/\allowbreak{}verificacion.\allowbreak{}json}.
+
+
+\section*{1. Resumen ejecutivo}\addcontentsline{toc}{section}{1. Resumen ejecutivo}
+
+\begin{itemize}
+\item \textbf{Reproducibilidad e integridad (se sostienen):} Las \texttt{16/\allowbreak{}16} pruebas pasan, las \texttt{480} corridas se reproducen con diferencia \texttt{0,0} y el envenenamiento con \texttt{NaN} confirma cero fugas del oráculo.
+\item \textbf{Conclusión principal (se sostiene con matices):} A $B=50$, \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10} supera en rodilla ($\rho=0,1$) a \texttt{CHVEI} (\texttt{+8,17 pp}, IC95 por bloques de semilla \texttt{[+3,71; +13,25]}, $p_{\text{Wilcoxon}}=7,3\times 10^{-4}$) y a \texttt{NSGA-II} (\texttt{+10,58 pp}), incluso bajo cuatro definiciones no circulares de rodilla (\texttt{+6,61} a \texttt{+11,10 pp}) y frente a \texttt{NSGA-II} con \texttt{pop\_\allowbreak{}size=10} (\texttt{+8,00 pp}).
+\item \textbf{Costo global y heterogeneidad (se sostienen):} El sacrificio de \texttt{-2,62 pp} en HV proviene en \texttt{91,5 \%} (\texttt{-2,40 pp}) del extremo pesado/dúctil \texttt{[0,75; 1,10]}, y tras Holm–Bonferroni la ganancia es significativa en A y C, pero nula en B y D.
+\item \textbf{Corrección cuantitativa en igualación de \texttt{NSGA-II} (cambia la cifra):} \texttt{np.\allowbreak{}median(reached)} excluye las corridas censuradas (\texttt{>125}); la mediana condicional exacta sube de \texttt{67–78} a \textbf{\texttt{83–91} evaluaciones} (\texttt{86,5} vs \texttt{77,5} en HV sobre los 120 pares) y el cruce de curvas medias ocurre en \textbf{\texttt{79–87}}, mientras la mediana incondicional en $\rho=0,1$ desde $B=20$ es \texttt{20} (\texttt{65/\allowbreak{}120} corridas sin mejora).
+\item \textbf{Salvedades metodológicas:} Los 120 pares no son independientes (inicios y flujos RNG compartidos entre A–D por semilla), el GP isotrópico sin MLE de varianza difiere del GP con ARD de Loka et al. (2024), y la ausencia de ajuste previo de $\phi=0,10$ no es certificable solo con archivos sin historial Git.
+\end{itemize}
+
+
+\section*{2. Alcance y método de la revisión}\addcontentsline{toc}{section}{2. Alcance y método de la revisión}
+
+La auditoría distingue explícitamente tres niveles epistémicos en cada apartado: \textbf{verificado} (comprobado mediante ejecución directa o recálculo independiente con salida registrada), \textbf{inferencia} (deducción analítica o estadística sustentada en los datos verificados) y \textbf{propuesta} (recomendación metodológica o de código sin alterar la campaña auditada). No se modificó ningún archivo preexistente fuera de \texttt{docs-local/\allowbreak{}revision-oraculo-2d/\allowbreak{}} ni se efectuaron operaciones de escritura en Git.
+
+Se ejecutaron cinco etapas reproducibles desde \texttt{03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado} con Python 3.12 (\texttt{.\allowbreak{}venv\textbackslash{}\allowbreak{}Scripts\textbackslash{}\allowbreak{}python.\allowbreak{}exe -X utf8}):
+
+\begin{enumerate}
+\item \textbf{Pruebas unitarias existentes:}
+\begin{Verbatim}[fontsize=\scriptsize,frame=single,framerule=0.3pt,breaklines,breakanywhere]
+.\.venv\Scripts\python.exe -X utf8 -m unittest -v tests.test_planar_oracle_suite tests.test_mix_c_anchor tests.test_loka_suite
+\end{Verbatim}
+\item \textbf{Reejecución completa aislada de las 480 trayectorias y verificación de huellas SHA-256 (41 archivos de entrada):}
+\begin{Verbatim}[fontsize=\scriptsize,frame=single,framerule=0.3pt,breaklines,breakanywhere]
+.\.venv\Scripts\python.exe -X utf8 -m tests.run_planar_oracle_suite --output "../docs-local/revision-oraculo-2d/rerun_suite"
+.\.venv\Scripts\python.exe -X utf8 "..\docs-local\revision-oraculo-2d\scripts\01_verify_reproducibility.py"
+\end{Verbatim}
+\item \textbf{Recálculo independiente desde cero} (sin importar ningún módulo de \texttt{src/\allowbreak{}} ni \texttt{tests/\allowbreak{}}, reconstruyendo catálogo, frentes verdaderos, hipervolumen 2D por franjas, rodillas, curvas paso a paso, bootstrap e igualación de \texttt{NSGA-II} a partir de \texttt{oracle/\allowbreak{}\{A.\allowbreak{}.\allowbreak{}D\}.\allowbreak{}json} y los \texttt{design\_\allowbreak{}id} guardados):
+\begin{Verbatim}[fontsize=\scriptsize,frame=single,framerule=0.3pt,breaklines,breakanywhere]
+.\.venv\Scripts\python.exe -X utf8 "..\docs-local\revision-oraculo-2d\scripts\02_independent_recalc.py"
+\end{Verbatim}
+\item \textbf{Auditoría activa de fugas (envenenamiento con \texttt{NaN}), acoplamiento entre pórticos y equidad de competidores (\texttt{NSGA-II} y GP de \texttt{CHVEI}):}
+\begin{Verbatim}[fontsize=\scriptsize,frame=single,framerule=0.3pt,breaklines,breakanywhere]
+.\.venv\Scripts\python.exe -X utf8 "..\docs-local\revision-oraculo-2d\scripts\03_audit_protocol_and_competitors.py"
+\end{Verbatim}
+\item \textbf{Validez de constructo y estadística, mecanismo interno de \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10}, cruce con evidencia previa, sensibilidad de $\phi$ y consolidación de \texttt{verificacion.\allowbreak{}json}:}
+\begin{Verbatim}[fontsize=\scriptsize,frame=single,framerule=0.3pt,breaklines,breakanywhere]
+.\.venv\Scripts\python.exe -X utf8 "..\docs-local\revision-oraculo-2d\scripts\04_validity_mechanism_coherence.py"
+.\.venv\Scripts\python.exe -X utf8 "..\docs-local\revision-oraculo-2d\scripts\05_build_verificacion_and_plots.py"
+\end{Verbatim}
+\end{enumerate}
+
+
+\section*{3. Reproducibilidad y recálculo}\addcontentsline{toc}{section}{3. Reproducibilidad y recálculo}
+
+\subsection*{3.1. Pruebas unitarias, reejecución de trayectorias y reconstrucción del oráculo}\addcontentsline{toc}{subsection}{3.1. Pruebas unitarias, reejecución de trayectorias y reconstrucción del oráculo}
+
+\begin{itemize}
+\item \textbf{Verificado:} Las \texttt{16/\allowbreak{}16} pruebas de \texttt{test\_\allowbreak{}planar\_\allowbreak{}oracle\_\allowbreak{}suite} (2), \texttt{test\_\allowbreak{}mix\_\allowbreak{}c\_\allowbreak{}anchor} (10) y \texttt{test\_\allowbreak{}loka\_\allowbreak{}suite} (4) finalizaron en \texttt{OK} (\texttt{0,890 s}).
+\item \textbf{Verificado:} En las \texttt{480} corridas (\texttt{4} pórticos $\times$ \texttt{30} semillas $\times$ \texttt{4} métodos), la reejecución en \texttt{rerun\_\allowbreak{}suite/\allowbreak{}} produjo exactamente las mismas listas de \texttt{design\_\allowbreak{}id} por paso (\texttt{0} discrepancias), las mismas reglas e información diagnóstica (\texttt{max\_\allowbreak{}abs\_\allowbreak{}diff = 0,0}), las mismas curvas (\texttt{max\_\allowbreak{}abs\_\allowbreak{}diff = 0,0}) y archivos \texttt{summary.\allowbreak{}json} y \texttt{summary.\allowbreak{}txt} idénticos carácter por carácter a los de \texttt{data/\allowbreak{}results/\allowbreak{}planar\_\allowbreak{}oracle\_\allowbreak{}suite\_\allowbreak{}20261125/\allowbreak{}}.
+\item \textbf{Verificado:} El recálculo independiente a partir de \texttt{oracle/\allowbreak{}\{A,B,C,D\}.\allowbreak{}json} confirmó \texttt{625/\allowbreak{}625} respuestas válidas y \texttt{625} vectores objetivo únicos por pórtico, coincidencia exacta (\texttt{diff = 0,0}) de \texttt{lower}, \texttt{span}, \texttt{front} y \texttt{hv\_\allowbreak{}reference} respecto a \texttt{reference\_\allowbreak{}\{A.\allowbreak{}.\allowbreak{}D\}.\allowbreak{}json}, y coincidencia de \texttt{oracle\_\allowbreak{}sha256} con el hash SHA-256 del JSON canónico (\texttt{sort\_\allowbreak{}keys=True}). El conteo exacto de puntos por pórtico se resume a continuación:
+\end{itemize}
+
+\begin{landscape}
+\begingroup\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.038\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.080\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.107\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.096\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.150\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.075\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.075\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.182\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.166\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Pórtico} & \textbf{Diseños válidos} & \textbf{Frente verdadero $|F|$} & \textbf{Interiores ($|F|-2$)} & \textbf{Rodilla cuerda (índice; $Z_f$)} & \textbf{Región $\rho=0,1$} & \textbf{Región $\rho=0,2$} & \textbf{Rango barato del frente / catálogo} & \textbf{\texttt{hv\_\allowbreak{}reference} recalculado (dif.)} \\
+\midrule
+\endhead
+A & 625 & 31 & 29 & \texttt{14}; $(0,315;\ 0,459)$ & 4 & 9 & 0,8774 & \texttt{0,8960534556} (\texttt{0,0}) \\
+B & 625 & 29 & 27 & \texttt{6}; $(0,149;\ 0,661)$ & 4 & 8 & 1,0000 & \texttt{0,8084346984} (\texttt{0,0}) \\
+C & 625 & 32 & 30 & \texttt{7}; $(0,145;\ 0,703)$ & 5 & 10 & 1,0000 & \texttt{0,7820091879} (\texttt{0,0}) \\
+D & 625 & 31 & 29 & \texttt{4}; $(0,116;\ 0,671)$ & 4 & 7 & 0,9710 & \texttt{0,8421966912} (\texttt{0,0}) \\
+\bottomrule
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\subsection*{3.2. Estado compartido en $B = 20$ y comparación reportado frente a recalculado}\addcontentsline{toc}{subsection}{3.2. Estado compartido en $B = 20$ y comparación reportado frente a recalculado}
+
+\begin{itemize}
+\item \textbf{Verificado:} En $B = 20$ los cuatro métodos registran valores idénticos en los \texttt{120} pares (\texttt{0} inconsistencias). Las medias iniciales comunes a $B = 20$ (no tabuladas en el informe original) son: rodilla $\rho=0,1$: \texttt{3,88 \%} (A: \texttt{0,83 \%}, B: \texttt{4,17 \%}, C: \texttt{4,67 \%}, D: \texttt{5,83 \%}), rodilla $\rho=0,2$: \texttt{3,42 \%} (A: \texttt{1,48 \%}, B: \texttt{4,58 \%}, C: \texttt{3,33 \%}, D: \texttt{4,29 \%}), cobertura HV: \texttt{78,73 \%} (A: \texttt{79,55 \%}, B: \texttt{79,30 \%}, C: \texttt{77,08 \%}, D: \texttt{79,00 \%}), e interiores: \texttt{1,13} (A: \texttt{0,90}, B: \texttt{1,30}, C: \texttt{1,17}, D: \texttt{1,13}). Las dos semillas de verificación citadas en el informe original para el pórtico A en $B = 20$ coinciden exactamente: \texttt{80,3064 \%} (\texttt{80,31 \%} en semilla \texttt{2588673155}) y \texttt{84,6157 \%} (\texttt{84,62 \%} en semilla \texttt{374482018}), y la diferencia máxima en $B = 20$ frente a las \texttt{120} trayectorias de la ablación previa (\texttt{steps.\allowbreak{}csv}) es \texttt{0,0}.
+\item \textbf{Verificado:} Con tolerancia explícita de $10^{-12}$, la diferencia máxima entre el script independiente y \texttt{summary.\allowbreak{}json} es \texttt{0,0} en todas las medias, diferencias pareadas, conteos G/E/P e IC95 (al emplear la misma semilla \texttt{default\_\allowbreak{}rng(20261125)}, y variación Monte Carlo $\le 0,13$ pp frente a \texttt{50 000} réplicas independientes). De las \textbf{96 cifras} publicadas en \texttt{04\_\allowbreak{}Analisis\_\allowbreak{}y\_\allowbreak{}Discusion/\allowbreak{}Oraculo\_\allowbreak{}2D\_\allowbreak{}Hibrida\_\allowbreak{}CHVEI\_\allowbreak{}NSGA2\_\allowbreak{}20261125.\allowbreak{}md}, \textbf{94 coinciden al redondeo directo} y \textbf{2 presentan una discrepancia de \texttt{0,1} unidades por doble redondeo} al transcribir desde \texttt{summary.\allowbreak{}txt} (2 decimales) al informe (1 decimal).
+\end{itemize}
+
+\subsubsection*{Tabla 3.1. Cifras del informe original frente al recálculo independiente (120 pares y desglose por pórtico)}\addcontentsline{toc}{subsubsection}{Tabla 3.1. Cifras del informe original frente al recálculo independiente (120 pares y desglose por pórtico)}
+
+\begin{landscape}
+\begingroup\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.090\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.188\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.145\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.174\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.090\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.087\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.195\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Sección del informe} & \textbf{Indicador / contraste} & \textbf{Reportado} & \textbf{Recalculado exacto} & \textbf{Redondeo directo} & \textbf{Dif. (exacto $-$ rep.)} & \textbf{Observación} \\
+\midrule
+\endhead
+\textbf{Tabla 1: Medias} & \texttt{random @50} — $\rho=0,1$ / $\rho=0,2$ / HV / Int. & \texttt{10,4} / \texttt{8,7} / \texttt{87,65} / \texttt{2,6} & \texttt{10,3750} / \texttt{8,6538} / \texttt{87,6482} / \texttt{2,6167} & \texttt{10,4} / \texttt{8,7} / \texttt{87,65} / \texttt{2,6} & \texttt{-0,025} a \texttt{-0,002} & Exacto \\
+\textbf{Tabla 1: Medias} & \texttt{NSGA-II @50} — $\rho=0,1$ / $\rho=0,2$ / HV / Int. & \texttt{10,1} / \texttt{10,2} / \texttt{85,88} / \texttt{3,0} & \texttt{10,0833} / \texttt{10,1882} / \texttt{85,8787} / \texttt{3,0167} & \texttt{10,1} / \texttt{10,2} / \texttt{85,88} / \texttt{3,0} & \texttt{-0,017} a \texttt{+0,017} & Exacto \\
+\textbf{Tabla 1: Medias} & \texttt{CHVEI @50} — $\rho=0,1$ / $\rho=0,2$ / HV / Int. & \texttt{12,5} / \texttt{16,9} / \texttt{92,82} / \texttt{6,2} & \texttt{12,5000} / \texttt{16,9008} / \texttt{92,8191} / \texttt{6,2000} & \texttt{12,5} / \texttt{16,9} / \texttt{92,82} / \texttt{6,2} & \texttt{0,000} a \texttt{+0,001} & Exacto \\
+\textbf{Tabla 1: Medias} & \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10 @50} — $\rho=0,1$ / $\rho=0,2$ / HV / Int. & \texttt{20,7} / \texttt{21,9} / \texttt{90,19} / \texttt{6,1} & \texttt{20,6667} / \texttt{21,8925} / \texttt{90,1944} / \texttt{6,1333} & \texttt{20,7} / \texttt{21,9} / \texttt{90,19} / \texttt{6,1} & \texttt{-0,033} a \texttt{+0,033} & Exacto \\
+\textbf{Tabla 1: Medias} & \texttt{NSGA-II @125} — $\rho=0,1$ / $\rho=0,2$ / HV / Int. & \texttt{37,5} / \texttt{35,9} / \texttt{93,16} / \texttt{9,9} & \texttt{37,4583} / \texttt{35,8929} / \texttt{93,1638} / \texttt{9,8750} & \texttt{37,5} / \texttt{35,9} / \texttt{93,16} / \texttt{9,9} & \texttt{-0,042} a \texttt{+0,004} & Exacto \\
+\textbf{Tabla 2: vs CHVEI@50} & Rodilla $\rho=0,1$ (media, IC95, G/E/P) & \texttt{+8,2 [+3,8; +12,7]} \texttt{45/\allowbreak{}59/\allowbreak{}16} & \texttt{+8,1667 [+3,8333; +12,6667]} \texttt{45/\allowbreak{}59/\allowbreak{}16} & \texttt{+8,2 [+3,8; +12,7]} & \texttt{-0,033} / \texttt{+0,033} / \texttt{-0,033} & Exacto \\
+\textbf{Tabla 2: vs CHVEI@50} & Rodilla $\rho=0,2$ (media, IC95, G/E/P) & \texttt{+5,0 [+1,7; +8,2]} \texttt{50/\allowbreak{}47/\allowbreak{}23} & \texttt{+4,9917 [+1,7424; +8,2182]} \texttt{50/\allowbreak{}47/\allowbreak{}23} & \texttt{+5,0 [+1,7; +8,2]} & \texttt{-0,008} / \texttt{+0,042} / \texttt{+0,018} & Exacto \\
+\textbf{Tabla 2: vs CHVEI@50} & Cobertura HV (media, IC95, G/E/P) & \texttt{-2,6 [-3,2; -2,1]} \texttt{26/\allowbreak{}0/\allowbreak{}94} & \texttt{-2,6248 [-3,2009; -2,0562]} \texttt{26/\allowbreak{}0/\allowbreak{}94} & \texttt{-2,6 [-3,2; -2,1]} & \texttt{-0,025} / \texttt{-0,001} / \texttt{+0,044} & Exacto \\
+\textbf{Tabla 2: vs CHVEI@50} & Interiores (media, IC95, G/E/P) & \texttt{-0,1 [-0,5; +0,4]} \texttt{48/\allowbreak{}19/\allowbreak{}53} & \texttt{-0,0667 [-0,5000; +0,3750]} \texttt{48/\allowbreak{}19/\allowbreak{}53} & \texttt{-0,1 [-0,5; +0,4]} & \texttt{+0,033} / \texttt{0,000} / \texttt{-0,025} & Exacto \\
+\textbf{Tabla 2: vs NSGA2@50} & Rodilla $\rho=0,1$ (media, IC95, G/E/P) & \texttt{+10,6 [+6,2; +15,0]} \texttt{46/\allowbreak{}59/\allowbreak{}15} & \texttt{+10,5833 [+6,1667; +15,0417]} \texttt{46/\allowbreak{}59/\allowbreak{}15} & \texttt{+10,6 [+6,2; +15,0]} & \texttt{-0,017} / \texttt{-0,033} / \texttt{+0,042} & Exacto \\
+\textbf{Tabla 2: vs NSGA2@50} & Rodilla $\rho=0,2$ (media, IC95, G/E/P) & \texttt{+11,7 [+8,4; +15,1]} \texttt{66/\allowbreak{}37/\allowbreak{}17} & \texttt{+11,7044 [+8,4038; +15,1128]} \texttt{66/\allowbreak{}37/\allowbreak{}17} & \texttt{+11,7 [+8,4; +15,1]} & \texttt{+0,004} / \texttt{+0,004} / \texttt{+0,013} & Exacto \\
+\textbf{Tabla 2: vs NSGA2@50} & Cobertura HV (media, IC95, G/E/P) & \texttt{+4,3 [+3,6; +5,1]} \texttt{104/\allowbreak{}0/\allowbreak{}16} & \texttt{+4,3156 [+3,5927; +5,0544]} \texttt{104/\allowbreak{}0/\allowbreak{}16} & \texttt{+4,3 [+3,6; +5,1]} & \texttt{+0,016} / \texttt{-0,007} / \texttt{-0,046} & Exacto \\
+\textbf{Tabla 2: vs NSGA2@50} & Interiores (media, IC95, G/E/P) & \texttt{+3,1 [+2,6; +3,7]} \texttt{99/\allowbreak{}9/\allowbreak{}12} & \texttt{+3,1167 [+2,5833; +3,6500]} \texttt{99/\allowbreak{}9/\allowbreak{}12} & \texttt{+3,1 [+2,6; +3,6]} & \texttt{+0,017} / \texttt{-0,017} / \textbf{\texttt{-0,050}} & Mitad exacta \texttt{3,65} redondeada hacia arriba a \texttt{3,7} \\
+\textbf{Tabla 2: vs NSGA2@125} & Rodilla $\rho=0,1$ (media, IC95, G/E/P) & \texttt{-16,8 [-22,3; -11,3]} \texttt{16/\allowbreak{}33/\allowbreak{}71} & \texttt{-16,7917 [-22,2927; -11,2917]} \texttt{16/\allowbreak{}33/\allowbreak{}71} & \texttt{-16,8 [-22,3; -11,3]} & \texttt{+0,008} / \texttt{+0,007} / \texttt{+0,008} & Exacto \\
+\textbf{Tabla 2: vs NSGA2@125} & Rodilla $\rho=0,2$ (media, IC95, G/E/P) & \texttt{-14,0 [-18,2; -9,6]} \texttt{22/\allowbreak{}14/\allowbreak{}84} & \texttt{-14,0003 [-18,2431; -9,6393]} \texttt{22/\allowbreak{}14/\allowbreak{}84} & \texttt{-14,0 [-18,2; -9,6]} & \texttt{-0,000} / \texttt{-0,043} / \texttt{-0,039} & Exacto \\
+\textbf{Tabla 2: vs NSGA2@125} & Cobertura HV (media, IC95, G/E/P) & \texttt{-3,0 [-3,7; -2,3]} \texttt{26/\allowbreak{}0/\allowbreak{}94} & \texttt{-2,9694 [-3,6480; -2,3041]} \texttt{26/\allowbreak{}0/\allowbreak{}94} & \texttt{-3,0 [-3,6; -2,3]} & \texttt{+0,031} / \textbf{\texttt{+0,052}} / \texttt{-0,004} & \textbf{Doble redondeo:} \texttt{-3,6480} $\to$ \texttt{-3,65} (\texttt{summary.\allowbreak{}txt}) $\to$ \texttt{-3,7} \\
+\textbf{Tabla 2: vs NSGA2@125} & Interiores (media, IC95, G/E/P) & \texttt{-3,7 [-4,4; -3,1]} \texttt{11/\allowbreak{}12/\allowbreak{}97} & \texttt{-3,7417 [-4,3667; -3,1250]} \texttt{11/\allowbreak{}12/\allowbreak{}97} & \texttt{-3,7 [-4,4; -3,1]} & \texttt{-0,042} / \texttt{+0,033} / \texttt{-0,025} & Exacto \\
+\textbf{Tabla 3: Pórtico A} & CHVEI / Híb. / Dif [IC95] / $\Delta$HV & \texttt{5,0} / \texttt{17,5} / \texttt{+12,5 [+5,8; +19,2]} / \texttt{-2,3} & \texttt{5,00} / \texttt{17,50} / \texttt{+12,50 [+5,83; +19,17]} / \texttt{-2,30} & Idéntico & $\le 0,033$ & \texttt{14/\allowbreak{}14/\allowbreak{}2} en $\rho=0,1$ \\
+\textbf{Tabla 3: Pórtico B} & CHVEI / Híb. / Dif [IC95] / $\Delta$HV & \texttt{22,5} / \texttt{25,8} / \texttt{+3,3 [-8,3; +13,4]} / \texttt{-1,8} & \texttt{22,50} / \texttt{25,83} / \texttt{+3,33 [-8,33; +13,354]} / \texttt{-1,79} & Idéntico & $\le 0,046$ & \texttt{8/\allowbreak{}16/\allowbreak{}6} en $\rho=0,1$ \\
+\textbf{Tabla 3: Pórtico C} & CHVEI / Híb. / Dif [IC95] / $\Delta$HV & \texttt{13,3} / \texttt{26,0} / \texttt{+12,7 [+4,7; +20,7]} / \texttt{-3,1} & \texttt{13,33} / \texttt{26,00} / \texttt{+12,67 [+4,65; +20,67]} / \texttt{-3,13} & Idéntico & $\le 0,050$ & \texttt{18/\allowbreak{}8/\allowbreak{}4} en $\rho=0,1$ \\
+\textbf{Tabla 3: Pórtico D} & CHVEI / Híb. / Dif [IC95] / $\Delta$HV & \texttt{9,2} / \texttt{13,3} / \texttt{+4,2 [-3,3; +13,3]} / \texttt{-3,3} & \texttt{9,17} / \texttt{13,33} / \texttt{+4,17 [-3,33; +13,33]} / \texttt{-3,27} & Idéntico & $\le 0,033$ & \texttt{5/\allowbreak{}21/\allowbreak{}4} en $\rho=0,1$ \\
+\textbf{Texto: Ablación previa} & Cobertura HV \texttt{mix\_\allowbreak{}A} / \texttt{mix\_\allowbreak{}C} (RF, $B=50$) & \texttt{89,32} / \texttt{87,71} & \texttt{89,3175} / \texttt{87,7135} & \texttt{89,32} / \texttt{87,71} & \texttt{-0,003} / \texttt{+0,004} & Exacto sobre \texttt{runs.\allowbreak{}csv} (120 pares) \\
+\textbf{Texto: Puntos adicionales} & Ganancia absoluta media en rodilla $\rho=0,1$ vs CHVEI & \texttt{\textasciitilde{}0,4} puntos & \texttt{0,3583} puntos (\texttt{+43} puntos netos en 120 corridas) & \texttt{0,4} & \texttt{-0,042} & Exacto a 1 decimal \\
+\bottomrule
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\subsubsection*{Tabla 3.2. Recálculo y corrección de «Evaluaciones que necesita NSGA-II para igualar a la propuesta en $B = 50$»}\addcontentsline{toc}{subsubsection}{Tabla 3.2. Recálculo y corrección de «Evaluaciones que necesita NSGA-II para igualar a la propuesta en $B = 50$»}
+
+\begin{landscape}
+\begingroup\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.040\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.132\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.102\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.129\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.127\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.156\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.129\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.154\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Métrica} & \textbf{Pares con mejora post-inicio (\texttt{informativos /\allowbreak{} 120})} & \textbf{Alcanzados en $\le 125$ (\texttt{censurados >125})} & \textbf{Pre-corrección en \texttt{.\allowbreak{}log} (desde paso 1, 120 pares)} & \textbf{Reportada en informe (\texttt{median(reached)}, \textbf{sesgada})} & \textbf{\textbf{Mediana condicional exacta de supervivencia} (incluye \texttt{>125})} & \textbf{Mediana incondicional desde $B=20$ (los 120 pares)} & \textbf{\textbf{Cruce de curva media incondicional} (entero / interpolado)} \\
+\midrule
+\endhead
+Rodilla $\rho=0,1$ & \texttt{55 /\allowbreak{} 120} (65 sin mejora) & \texttt{39} (\texttt{16} en \texttt{>125}) & \texttt{1,0} (\texttt{104/\allowbreak{}120}) & \texttt{67,0} & \textbf{\texttt{91,0}} (\texttt{+24,0} eval.) & \textbf{\texttt{20,0}} & \textbf{\texttt{79}} (\texttt{78,3}) \\
+Rodilla $\rho=0,2$ & \texttt{82 /\allowbreak{} 120} (38 sin mejora) & \texttt{60} (\texttt{22} en \texttt{>125}) & \texttt{41,0} (\texttt{98/\allowbreak{}120}) & \texttt{70,5} & \textbf{\texttt{83,0}} (\texttt{+12,5} eval.) & \textbf{\texttt{62,0}} & \textbf{\texttt{87}} (\texttt{86,3}) \\
+Cobertura HV & \texttt{120 /\allowbreak{} 120} (0 sin mejora) & \texttt{94} (\texttt{26} en \texttt{>125}) & \texttt{77,5} (\texttt{94/\allowbreak{}120}) & \texttt{77,5} & \textbf{\texttt{86,5}} (\texttt{+9,0} eval.) & \textbf{\texttt{86,5}} & \textbf{\texttt{84}} (\texttt{83,6}) \\
+Interiores & \texttt{117 /\allowbreak{} 120} (3 sin mejora) & \texttt{106} (\texttt{11} en \texttt{>125}) & \texttt{75,0} (\texttt{109/\allowbreak{}120}) & \texttt{75,5} & \textbf{\texttt{83,0}} (\texttt{+7,5} eval.) & \textbf{\texttt{81,5}} & \textbf{\texttt{87}} (\texttt{86,6}) \\
+\bottomrule
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{figuras/diagnostico_revision.png}
+\caption*{Diagnósticos cuantitativos de la revisión independiente}
+\end{figure}
+
+
+\section*{4. Hallazgos}\addcontentsline{toc}{section}{4. Hallazgos}
+
+\subsection*{Hallazgo 1 — Sesgo por censura a la derecha y por condicionamiento post-tratamiento en el cálculo de evaluaciones de igualación de NSGA-II}\addcontentsline{toc}{subsection}{Hallazgo 1 — Sesgo por censura a la derecha y por condicionamiento post-tratamiento en el cálculo de evaluaciones de igualación de NSGA-II}
+\begin{itemize}
+\item \textbf{Severidad:} Importante.
+\item \textbf{Evidencia (verificada):}
+\begin{enumerate}
+\item Los registros forenses muestran que las 480 trayectorias y \texttt{data/\allowbreak{}results/\allowbreak{}planar\_\allowbreak{}oracle\_\allowbreak{}suite\_\allowbreak{}20261125.\allowbreak{}log} finalizaron a las \texttt{17:41:08} del \texttt{2026-11-25}, donde la línea \texttt{494} del \texttt{.\allowbreak{}log} imprimió \texttt{knee\_\allowbreak{}0.\allowbreak{}1: 104/\allowbreak{}120, 1.\allowbreak{}0; knee\_\allowbreak{}0.\allowbreak{}2: 98/\allowbreak{}120, 41.\allowbreak{}0; hv: 94/\allowbreak{}120, 77.\allowbreak{}5; interior: 109/\allowbreak{}120, 75.\allowbreak{}0}. Veintidós segundos después (\texttt{17:41:30}), se modificó \texttt{03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado/\allowbreak{}tests/\allowbreak{}run\_\allowbreak{}planar\_\allowbreak{}oracle\_\allowbreak{}suite.\allowbreak{}py} (líneas \texttt{229–245}) y se regeneró \texttt{summary.\allowbreak{}json} (\texttt{17:41:33}) sin alterar las trayectorias.
+\item La versión corregida (\texttt{run\_\allowbreak{}planar\_\allowbreak{}oracle\_\allowbreak{}suite.\allowbreak{}py}, líneas \texttt{238} y \texttt{243–245}) aplica dos operaciones: primero descarta todo par donde \texttt{target <= val(focus, 20) + 1e-12} (línea \texttt{238}), y después calcula \texttt{reached = [n for n in need if n is not None]} seguido de \texttt{np.\allowbreak{}median(reached)} (líneas \texttt{243–245}).
+\end{enumerate}
+\item \textbf{Impacto en las conclusiones (verificado + inferencia):}
+\begin{itemize}
+\item \emph{Sesgo por censura a la derecha (líneas 243–245):} Al eliminar los pares \texttt{None} (aquellos en que \texttt{NSGA-II} necesitó \textbf{más de 125 evaluaciones} para igualar), \texttt{np.\allowbreak{}median(reached)} calcula la mediana sólo entre los casos «fáciles» que sí igualaron antes de 125. En cobertura de HV —donde los \texttt{120/\allowbreak{}120} pares mejoran sobre el inicio y no existe ambigüedad de filtrado—, la mediana verdadera de los 120 tiempos de cruce (dado que \texttt{94 > 60}, los lugares 60 y 61 están observados sin censura) es exactamente \textbf{\texttt{86,5} evaluaciones} y no \texttt{77,5} (por pórtico: A \texttt{91,0} vs \texttt{82,0}, B \texttt{93,0} vs \texttt{79,0}, C \texttt{93,5} vs \texttt{80,0}, D \texttt{74,5} vs \texttt{74,5}). En rodilla $\rho=0,1$ sobre los 55 pares filtrados (\texttt{39} alcanzados y \texttt{16} con \texttt{>125}), el valor central es el 28.º de 55 (\textbf{\texttt{91,0}}) y no el 20.º de 39 (\texttt{67,0}). Además, si menos del 50 \% alcanzara el umbral dentro de 125, la fórmula actual devolvería un número $\le 125$ cuando la mediana verdadera sería $>125$.
+\item \emph{Condicionamiento post-tratamiento (línea 238):} En rodilla $\rho=0,1$, \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10} no obtiene ninguna mejora en las 30 consultas posteriores al inicio en \textbf{\texttt{65 de 120} pares (\texttt{54,2 \%})} (en el pórtico D, en \texttt{25 de 30} pares). En esos 65 pares \texttt{NSGA-II} ya iguala el valor final de la propuesta en $B=20$ (cero evaluaciones post-inicio requeridas), de modo que la mediana incondicional desde $B=20$ sobre los 120 pares es \textbf{\texttt{20}}. Condicionar en \texttt{target > val(20)} restringe la métrica al subconjunto favorable donde la propuesta tuvo éxito.
+\item \emph{Métrica insesgada de nivel agregado:} El cruce de la curva media incondicional de \texttt{NSGA-II} con la media de \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10@50} sobre los 120 pares no sufre ni selección post-tratamiento ni censura en $\le 125$, y se ubica entre \textbf{\texttt{79} y \texttt{87} evaluaciones} (\texttt{1,58$\times$} a \texttt{1,74$\times$} el presupuesto $B=50$).
+\end{itemize}
+\item \textbf{Corrección sugerida (propuesta):} En \texttt{run\_\allowbreak{}planar\_\allowbreak{}oracle\_\allowbreak{}suite.\allowbreak{}py} (líneas \texttt{243–245}), sustituir \texttt{np.\allowbreak{}median(reached)} por la mediana exacta de supervivencia tratando \texttt{None} como $+\infty$ (reportando \texttt{>125} si \texttt{len(reached) <= len(need)/\allowbreak{}2}), e informar conjuntamente el cruce de curvas medias sobre los 120 pares sin filtrar.
+\end{itemize}
+
+\subsection*{Hallazgo 2 — Desviaciones del GP en \texttt{CHVEI} respecto a Loka et al. (2024): kernel isotrópico sobre dominio fuertemente anisotrópico y varianza marginal no estimada por MLE}\addcontentsline{toc}{subsection}{Hallazgo 2 — Desviaciones del GP en \texttt{CHVEI} respecto a Loka et al. (2024): kernel isotrópico sobre dominio fuertemente anisotrópico y varianza marginal no estimada por MLE}
+\begin{itemize}
+\item \textbf{Severidad:} Importante.
+\item \textbf{Evidencia (verificada):}
+\begin{enumerate}
+\item En Loka et al. (2024, Apéndice 2, págs. 2153–2154, ecs. 35–38; verificado en \texttt{docs-local/\allowbreak{}extraccion-pdf/\allowbreak{}B24.\allowbreak{}paginas.\allowbreak{}json}), cada salida costosa se modela mediante un GP Matérn 5/2 con \textbf{ARD} (una escala de longitud $l_i$ por variable de diseño, $i=1,\dots,d$) y varianza de señal $\alpha$ optimizadas conjuntamente por máxima verosimilitud continua.
+\item En \texttt{03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado/\allowbreak{}tests/\allowbreak{}orejon\_\allowbreak{}chvei.\allowbreak{}py} (líneas \texttt{64–85}), \texttt{gp\_\allowbreak{}predict} estandariza \texttt{y = (target - center) /\allowbreak{} scale} con la desviación estándar muestral \texttt{scale = std(target)}, fija implícitamente $\alpha = 1$ (en vez del estimador MLE perfilado $\hat{\alpha}(l) = \frac{1}{N} y^\top K_l^{-1} y$) y elige una única escala de longitud \textbf{isotrópica} en una rejilla de 9 valores (\texttt{[0,05.\allowbreak{}.\allowbreak{}4,0]}).
+\item El análisis de varianza marginal sobre el oráculo completo (\texttt{verificacion.\allowbreak{}json}, \texttt{oracle\_\allowbreak{}gene\_\allowbreak{}variance\_\allowbreak{}shares}) demuestra una anisotropía física de un orden de magnitud: las secciones de columna explican entre \texttt{54,2 \%} y \texttt{57,7 \%} de la varianza de $\mu$ (piso 2: \texttt{35,7–43,6 \%}; piso 1: \texttt{13,7–18,5 \%}), mientras que las vigas explican apenas entre \texttt{5,0 \%} y \texttt{9,3 \%} (\texttt{2,3–5,5 \%} por piso), pese a contribuir fuertemente a la masa.
+\end{enumerate}
+\item \textbf{Impacto en las conclusiones (verificado + inferencia):}
+\begin{itemize}
+\item En una sensibilidad sobre los 120 pares sustituyendo únicamente $\alpha=1$ por varianza MLE perfilada $\hat{\alpha}(l)$, la cobertura de rodilla $\rho=0,1$ de \texttt{CHVEI} sube de \texttt{12,50 \%} a \texttt{14,58 \%} y la diferencia pareada se estrecha en un tercio, de \texttt{+8,17 pp} a \textbf{\texttt{+5,46 pp [+1,58; +9,50]}} (\texttt{32/\allowbreak{}70/\allowbreak{}18}, aún significativa).
+\item Al incorporar ARD (\texttt{l\_\allowbreak{}1.\allowbreak{}.\allowbreak{}l\_\allowbreak{}4} + $\hat{\alpha}$) en las primeras 10 semillas (\texttt{40} pares), \textbf{\texttt{CHVEI} casi duplica su cobertura de rodilla} (\texttt{13,88 \%} $\to$ \textbf{\texttt{24,50 \%}}) y eleva su HV (\texttt{92,89 \%} $\to$ \texttt{94,33 \%}); sin embargo, \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10} con el mismo GP ARD también escala de \texttt{22,88 \%} a \textbf{\texttt{40,88 \%}} (diferencia pareada \texttt{+16,38 pp [+7,50; +26,25]}, costo de HV \texttt{-4,84 pp}). Por tanto, el GP isotrópico degradó sustancialmente el desempeño absoluto de ambos métodos con sustituto, pero no fabricó artificialmente la ventaja direccional del operador de ventana.
+\end{itemize}
+\item \textbf{Corrección sugerida (propuesta):} Documentar en la tesis que el baseline evaluado corresponde a una adaptación isotrópica en rejilla de \texttt{CEHVI} sobre catálogo discreto (no idéntica al GP con ARD en Trieste de Loka et al.) e incorporar al menos MLE perfilada de $\alpha$ y ARD en campañas de mayor dimensión (14 genes en 3D).
+\end{itemize}
+
+\subsection*{Hallazgo 3 — No independencia estadística de los 120 pares por reutilización exacta de inicios y semillas entre los cuatro pórticos}\addcontentsline{toc}{subsection}{Hallazgo 3 — No independencia estadística de los 120 pares por reutilización exacta de inicios y semillas entre los cuatro pórticos}
+\begin{itemize}
+\item \textbf{Severidad:} Importante.
+\item \textbf{Evidencia (verificada):}
+\begin{enumerate}
+\item En \texttt{03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado/\allowbreak{}config/\allowbreak{}geometria\_\allowbreak{}20261103/\allowbreak{}gradient\_\allowbreak{}v2.\allowbreak{}json} (clave \texttt{initial}), las listas de 20 índices iniciales son idénticas en A, B, C y D para las 30 semillas (\texttt{same\_\allowbreak{}initial\_\allowbreak{}across\_\allowbreak{}frames\_\allowbreak{}all\_\allowbreak{}30\_\allowbreak{}seeds = True}).
+\item En \texttt{03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado/\allowbreak{}tests/\allowbreak{}run\_\allowbreak{}planar\_\allowbreak{}oracle\_\allowbreak{}suite.\allowbreak{}py} (líneas \texttt{78}, \texttt{88}, \texttt{89} y \texttt{124}), las semillas de los generadores \texttt{rng(seed, step, role)} no incluyen el identificador del pórtico. Como resultado verificado: \texttt{random} consulta exactamente los mismos 50 \texttt{design\_\allowbreak{}id} en A, B, C y D en \texttt{30/\allowbreak{}30} semillas; \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10} sortea exactamente la misma secuencia de ramas \texttt{knee}/\texttt{gap} en los 4 pórticos en \texttt{30/\allowbreak{}30} semillas; y \texttt{NSGA-II} presenta un índice de Jaccard medio de \texttt{0,223} en los 30 hijos post-inicio entre pórticos distintos de una misma semilla.
+\item La correlación media entre pórticos a lo largo de las 30 semillas para \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10 - CHVEI} es $r = 0,366$ en HV ($r = 0,481$ en el nivel de HV de la híbrida) y $r = 0,081$ en rodilla $\rho=0,1$.
+\end{enumerate}
+\item \textbf{Impacto en las conclusiones (verificado + inferencia):} El remuestreo simple de 120 pares en \texttt{boot\_\allowbreak{}ci} (\texttt{run\_\allowbreak{}planar\_\allowbreak{}oracle\_\allowbreak{}suite.\allowbreak{}py}, líneas \texttt{188–191}) supone independencia entre pares que en realidad forman \textbf{30 bloques de semilla} evaluados sobre \textbf{4 pórticos fijos}. Al recalcular mediante \emph{cluster bootstrap} por bloques de semilla ($n=30$), los intervalos se ensanchan ligeramente pero conservan el signo en todas las conclusiones principales: rodilla $\rho=0,1$ pasa de \texttt{[+3,83; +12,67]} a \textbf{\texttt{[+3,71; +13,25]}} ($p_{\text{perm bloques}}=9,1\times 10^{-4}$), rodilla $\rho=0,2$ de \texttt{[+1,74; +8,22]} a \textbf{\texttt{[+1,54; +8,62]}}, y HV de \texttt{[-3,20; -2,06]} a \textbf{\texttt{[-3,51; -1,85]}}. No obstante, si se pretendiera inferir hacia una población general de pórticos tratando A–D como muestra aleatoria de $K=4$ estructuras ($t$ con $\text{gl}=3$), el IC95 en rodilla $\rho=0,1$ se amplía a \textbf{\texttt{[+0,03; +16,30]}}, rozando cero.
+\item \textbf{Corrección sugerida (propuesta):} Reportar el IC95 por bloques de semilla ($n=30$) como inferencia primaria sobre el banco fijo A–D, acotar el alcance inferencial a estos cuatro marcos sin extrapolar poblacionalmente, y en futuras campañas incorporar un código numérico de edificio en \texttt{SeedSequence([seed, frame\_\allowbreak{}id, step, role])} y en el muestreo inicial.
+\end{itemize}
+
+\subsection*{Hallazgo 4 — Construcción del frente de la media del GP sólo sobre candidatos no consultados (\texttt{avail}) y efecto de «excavación» del ancla}\addcontentsline{toc}{subsection}{Hallazgo 4 — Construcción del frente de la media del GP sólo sobre candidatos no consultados (\texttt{avail}) y efecto de «excavación» del ancla}
+\begin{itemize}
+\item \textbf{Severidad:} Importante.
+\item \textbf{Evidencia (verificada):}
+\begin{enumerate}
+\item En \texttt{03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado/\allowbreak{}tests/\allowbreak{}run\_\allowbreak{}planar\_\allowbreak{}oracle\_\allowbreak{}suite.\allowbreak{}py} (líneas \texttt{77} y \texttt{86–95}), \texttt{Y = np.\allowbreak{}column\_\allowbreak{}stack([cheap, mean])} y \texttt{front = front\_\allowbreak{}indices(Y)} se calculan exclusivamente sobre \texttt{avail} (los diseños aún no consultados), omitiendo los diseños ya observados (\texttt{rows}).
+\item Luego, la ventana \texttt{[center - r\_\allowbreak{}applied, center + r\_\allowbreak{}applied]} calculada sobre ese frente residual (donde \texttt{n\_\allowbreak{}eligible} tiene mediana \texttt{6} y mínimo \texttt{3}) se proyecta en la línea \texttt{94} sobre \textbf{todos} los candidatos disponibles en \texttt{avail}, produciendo un conjunto elegible \texttt{n\_\allowbreak{}window} de \textbf{mediana \texttt{170} diseños y media \texttt{207,5}} (\texttt{IQR [125; 265]}, \textasciitilde{}35 \% del catálogo no consultado).
+\item En \texttt{659} de los \texttt{3 600} pasos post-inicio, \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10} consulta un diseño cuya masa coincide exactamente con el centro del ancla activa; al quedar excluido de \texttt{avail} en el paso siguiente, el frente residual pierde ese vértice («excavación del frente») y en \textbf{\texttt{310} de esos casos (\texttt{47,0 \%})} el ancla salta fuera de la ventana (\texttt{d > r\_\allowbreak{}applied}), provocando el \texttt{40,4 \%} de las \texttt{767} expansiones de radio observadas.
+\end{enumerate}
+\item \textbf{Impacto en las conclusiones (verificado + inferencia):} Este acoplamiento entre exclusión de \texttt{seen} y geometría del frente no invalida los resultados, pero modifica sustancialmente la dinámica declarada del radio. En una prueba diagnóstica construyendo el frente estimado sobre el catálogo completo (combinando respuestas exactas observadas en \texttt{seen} con predicciones GP en \texttt{avail} y restringiendo solo la elección final a \texttt{avail}), las expansiones caen de \texttt{767} a \texttt{332}, la cobertura de rodilla sube levemente (\texttt{20,67 \%} $\to$ \texttt{21,67 \%}), pero \textbf{el HV cae de \texttt{90,19 \%} a \texttt{88,22 \%} (\texttt{-4,60 pp} frente a \texttt{CHVEI})}. Se infiere que la excavación del frente sobre \texttt{avail} actuó inadvertidamente como mecanismo de diversificación al desalojar el ancla de zonas ya muestreadas.
+\item \textbf{Corrección sugerida (propuesta):} Explicitar en la formulación algorítmica de la tesis que el frente estimado se construye sobre el subcatálogo remanente no evaluado $\mathcal{X}\setminus\mathcal{D}_t$ (y que la ventana en masa admite candidatos dominados en media pero con alta incertidumbre de GP), en lugar de describirlo genéricamente como el frente estimado global del sustituto.
+\end{itemize}
+
+\subsection*{Hallazgo 5 — Asimetría de \texttt{chvei\_\allowbreak{}reference = [1.\allowbreak{}1, 0.\allowbreak{}0]} antes de observar la masa mínima y mezcla de escalas en los parámetros de ventana}\addcontentsline{toc}{subsection}{Hallazgo 5 — Asimetría de \texttt{chvei\_\allowbreak{}reference = [1.\allowbreak{}1, 0.\allowbreak{}0]} antes de observar la masa mínima y mezcla de escalas en los parámetros de ventana}
+\begin{itemize}
+\item \textbf{Severidad:} Menor.
+\item \textbf{Evidencia (verificada):}
+\begin{enumerate}
+\item En \texttt{run\_\allowbreak{}planar\_\allowbreak{}oracle\_\allowbreak{}suite.\allowbreak{}py} (líneas \texttt{67–71}), \texttt{chvei} recibe masa normalizada en \texttt{[0, 1]} con referencia \texttt{1,1}, pero $-\mu$ en unidades físicas crudas (\texttt{[-4,55; -1,74]}) con referencia \texttt{0,0}. Se demostró algebraica y numéricamente (\texttt{invariance\_\allowbreak{}after\_\allowbreak{}min\_\allowbreak{}mass\_\allowbreak{}observed\_\allowbreak{}max\_\allowbreak{}diff = 0,0}) que \texttt{ref\_\allowbreak{}response} interviene únicamente en la primera franja $(-\infty, m_{\min,\text{obs}}]$; sin embargo, mientras no se ha observado el diseño más ligero (\texttt{cheap = 0}), \texttt{0,0} infla \textbf{\texttt{5,83$\times$}} la mejora esperada de diseños ultraligeros respecto a un límite cercano al peor observado (\texttt{-1,8}), haciendo que \texttt{CHVEI} consulte el diseño de masa mínima en \textbf{\texttt{120/\allowbreak{}120} corridas en mediana en el paso \texttt{21}} (primer paso activo), frente a \texttt{104/\allowbreak{}120} en mediana en el paso \texttt{25} para \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10}.
+\item En \texttt{src/\allowbreak{}experiments/\allowbreak{}geometry\_\allowbreak{}ablation.\allowbreak{}py} (líneas \texttt{691–693} y \texttt{717}) invocado con \texttt{cheap\_\allowbreak{}min=0.\allowbreak{}0, cheap\_\allowbreak{}max=1.\allowbreak{}0}, \texttt{r\_\allowbreak{}init = 0,25} y \texttt{r\_\allowbreak{}max = 0,50} se escalan con el rango del catálogo (\texttt{1,0}), mientras que \texttt{region\_\allowbreak{}floor = 0,10 \char42{} np.\allowbreak{}ptp(front\_\allowbreak{}cheap)} se escala con el rango barato del frente estimado residual (en el pórtico A, incluso el frente verdadero abarca \texttt{0,8774} del catálogo y el frente estimado suele abarcar \texttt{0,65–0,75}, dando pisos efectivos de \texttt{\textasciitilde{}0,068}).
+\end{enumerate}
+\item \textbf{Impacto en las conclusiones:} No existe fuga del oráculo (precisamente \texttt{0,0} evita usar \texttt{reference\_\allowbreak{}\char42{}.\allowbreak{}json}) y el efecto neto sobre HV en la franja ligera \texttt{[0; 0,25]} es pequeño (\texttt{-0,19 pp}, Panel a de la figura diagnóstica).
+\item \textbf{Corrección sugerida (propuesta):} Documentar ambas decisiones de escala en la metodología; si en problemas sin cota física natural en $f_2$ se requiere referencia libre de oráculo, usar el peor valor observado más margen dinámico.
+\end{itemize}
+
+\subsection*{Hallazgo 6 — Configuración de \texttt{NSGA-II} a $B=50$ con \texttt{pop\_\allowbreak{}size = 20} (1,5 generaciones)}\addcontentsline{toc}{subsection}{Hallazgo 6 — Configuración de \texttt{NSGA-II} a $B=50$ con \texttt{pop\_\allowbreak{}size = 20} (1,5 generaciones)}
+\begin{itemize}
+\item \textbf{Severidad:} Menor.
+\item \textbf{Evidencia (verificada):} En \texttt{run\_\allowbreak{}planar\_\allowbreak{}oracle\_\allowbreak{}suite.\allowbreak{}py} (líneas \texttt{115–138}), con \texttt{n\_\allowbreak{}initial = 20} y \texttt{pop\_\allowbreak{}size = 20}, a $B=50$ \texttt{NSGA-II} solo ejecuta una generación completa (\texttt{21.\allowbreak{}.\allowbreak{}40}), aplica \texttt{environmental\_\allowbreak{}selection} por primera vez en la evaluación \texttt{40} y evalúa media generación adicional (\texttt{41.\allowbreak{}.\allowbreak{}50}). Esto explica que \texttt{NSGA2@50} obtenga menor HV (\texttt{85,88 \%}) que \texttt{random@50} (\texttt{87,65 \%}).
+\item \textbf{Impacto en las conclusiones (verificado):} En la sensibilidad de la sección 6.1, reducir \texttt{pop\_\allowbreak{}size} a \texttt{10} con \texttt{mutation\_\allowbreak{}prob = 0,25 = 1/\allowbreak{}d} (conservando exactamente los mismos 20 diseños iniciales y seleccionando los 10 mejores padres por dominancia/hacinamiento en $B=20$, completando \textbf{3 generaciones} hasta $B=50$) eleva a \texttt{NSGA-II@50} de \texttt{10,08 \%} a \textbf{\texttt{12,67 \%}} en rodilla $\rho=0,1$ y de \texttt{85,88 \%} a \textbf{\texttt{87,26 \%}} en HV. Aun frente al mejor \texttt{NSGA-II} afinado, \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10@50} mantiene una ventaja amplia y estadísticamente significativa (\texttt{+8,00 pp [+3,75; +12,42]} en rodilla $\rho=0,1$ y \texttt{+2,93 pp [+2,22; +3,65]} en HV). La conclusión cualitativa no cambia.
+\item \textbf{Corrección sugerida (propuesta):} Reportar en la tesis el matiz de que \texttt{pop\_\allowbreak{}size = 20} limita a \texttt{NSGA-II} a 1,5 generaciones en $B=50$ (explicando su desempeño inferior al muestreo aleatorio en HV) y mencionar que con \texttt{pop\_\allowbreak{}size = 10} la ventaja del sustituto persiste.
+\end{itemize}
+
+\subsection*{Hallazgo 7 — Sesgo hacia baja masa de la rodilla por cuerda en frentes escalonados (B, C, D) y dos discrepancias menores de doble redondeo}\addcontentsline{toc}{subsection}{Hallazgo 7 — Sesgo hacia baja masa de la rodilla por cuerda en frentes escalonados (B, C, D) y dos discrepancias menores de doble redondeo}
+\begin{itemize}
+\item \textbf{Severidad:} Menor.
+\item \textbf{Evidencia (verificada):}
+\begin{enumerate}
+\item En los frentes verdaderos de B, C y D, \texttt{find\_\allowbreak{}knee\_\allowbreak{}point\_\allowbreak{}index} (\texttt{src/\allowbreak{}optimization/\allowbreak{}geometry.\allowbreak{}py}, líneas \texttt{95–123}) sitúa la rodilla en $Z_f = (0,149;\ 0,661)$, $(0,145;\ 0,703)$ y $(0,116;\ 0,671)$ debido a un escalón abrupto de ductilidad al incrementar columnas en el extremo ligero; estas regiones $\rho=0,1$ tienen \textbf{intersección vacía ($\text{Jaccard}=0,0$)} con la región de compromiso equilibrado $L_2$/Nash situada hacia el centro del frente ($z_1 \in [0,35;\ 0,39],\ z_2 \in [0,43;\ 0,47]$).
+\item En la Tabla 2 del informe (\texttt{04\_\allowbreak{}Analisis\_\allowbreak{}y\_\allowbreak{}Discusion/\allowbreak{}Oraculo\_\allowbreak{}2D\_\allowbreak{}Hibrida\_\allowbreak{}CHVEI\_\allowbreak{}NSGA2\_\allowbreak{}20261125.\allowbreak{}md}, líneas \texttt{50–51}), dos límites de IC95 difieren en \texttt{0,1} del redondeo directo de \texttt{summary.\allowbreak{}json}: \texttt{-3,6480} se publicó como \texttt{-3,7} (vía \texttt{-3,65} en \texttt{summary.\allowbreak{}txt}) y \texttt{+3,6500} como \texttt{+3,7}.
+\end{enumerate}
+\item \textbf{Impacto en las conclusiones:} Bajo compromiso equilibrado $L_2$/Nash, la ventaja de \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10} sobre \texttt{CHVEI} no desaparece sino que aumenta a \textbf{\texttt{+11,10 pp [+7,67; +14,50]}} (sección 6.3). Los dos redondeos no afectan ninguna interpretación.
+\item \textbf{Corrección sugerida (propuesta):} Redondear tablas directamente desde \texttt{summary.\allowbreak{}json} y discutir en el análisis estructural que la máxima distancia a la cuerda en catálogos discretos puede señalar codos locales de baja masa distintos del punto de mínima distancia al ideal.
+\end{itemize}
+
+
+\section*{5. Amenazas a la validez}\addcontentsline{toc}{section}{5. Amenazas a la validez}
+
+\subsection*{5.1. Validez interna (aislamiento del oráculo, presupuesto y cronología de $\phi = 0,10$)}\addcontentsline{toc}{subsection}{5.1. Validez interna (aislamiento del oráculo, presupuesto y cronología de $\phi = 0,10$)}
+\begin{itemize}
+\item \textbf{Ausencia de fugas del oráculo (verificada):} Mediante una prueba canario que envenenó con \texttt{NaN} los \texttt{605} valores de \texttt{mu} no consultados al inicio y anuló \texttt{lower}, \texttt{span}, \texttt{hv\_\allowbreak{}ref}, \texttt{front\_\allowbreak{}keys}, \texttt{knee}, \texttt{regions} y \texttt{extremes}, revelando únicamente la entrada consultada en cada llamada a \texttt{query(i)}, los cuatro métodos reprodujeron el \texttt{100 \%} de sus trayectorias (\texttt{575} \texttt{NaN} intactos al final en $B=50$ y \texttt{500} en $B=125$). No existe fuga de \texttt{reference\_\allowbreak{}\char42{}.\allowbreak{}json} ni del frente verdadero hacia ningún selector, ni consultas duplicadas (\texttt{len(ids) == len(set(ids))} en las \texttt{480} corridas). Se anota únicamente que, a diferencia de \texttt{geometry\_\allowbreak{}ablation.\allowbreak{}worker} (aislado por proceso), \texttt{run\_\allowbreak{}planar\_\allowbreak{}oracle\_\allowbreak{}suite.\allowbreak{}py} pasa el diccionario \texttt{data} en memoria por convención.
+\item \textbf{Trazabilidad de $\phi = 0,10$ (verificada + límite documental):} La secuencia en \texttt{CONTEXTO.\allowbreak{}md}, los archivos \texttt{loka\_\allowbreak{}suite\_\allowbreak{}20261124\_\allowbreak{}piso.\allowbreak{}json} (modificado \texttt{2026-11-23 20:35:44}) y \texttt{planar\_\allowbreak{}oracle\_\allowbreak{}suite\_\allowbreak{}20261125.\allowbreak{}json} (\texttt{2026-11-25 17:39:17}, con \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10} como única variante híbrida) son coherentes con que $\phi=0,10$ se eligió sobre BNH/SRN y llegó fijo a este banco. Además, la sensibilidad post-hoc en la sección 6.4 muestra que $\phi=0,10$ ni siquiera es el máximo empírico en el banco 2D ($\phi=0,05$ alcanza \texttt{21,25 \%} frente a \texttt{20,67 \%}). \textbf{No obstante, dado que ningún archivo de las campañas del 23 al 25 de noviembre cuenta con commits en Git ni registro externo sellado, la cronología declarada y la ausencia de pruebas exploratorias previas no pueden certificarse únicamente a partir de los archivos locales.}
+\end{itemize}
+
+\subsection*{5.2. Validez de constructo (métrica de rodilla, circularidad y mecanismo del costo en HV)}\addcontentsline{toc}{subsection}{5.2. Validez de constructo (métrica de rodilla, circularidad y mecanismo del costo en HV)}
+\begin{itemize}
+\item \textbf{Circularidad:} Aunque la métrica principal emplea la misma definición de cuerda que la rama \texttt{knee} del selector (\texttt{5/\allowbreak{}8} de los pasos), la ventaja se mantiene bajo cuatro definiciones independientes de compromiso ($\rho=0,1$: Utopía $L_2$ \texttt{+11,10 pp}, Nash \texttt{+11,10 pp}, Tchebycheff $L_\infty$ \texttt{+7,07 pp}, utilidad marginal lineal de Branke \texttt{+6,61 pp}; todas con $p_{\text{Wilcoxon}} < 0,01$). Con $\rho=0,2$ bajo Branke EMU, el intervalo roza cero (\texttt{+3,41 pp [-0,003; +6,89]}, $p=0,073$).
+\item \textbf{Mecanismo interno verificado (\texttt{3 600} pasos activos de \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10}):}
+\begin{itemize}
+\item \emph{Ramas:} \texttt{requested} = \texttt{2 264} \texttt{knee} (\texttt{62,89 \%}, nominal \texttt{62,5 \%}) y \texttt{1 336} \texttt{gap} (\texttt{37,11 \%}, nominal \texttt{37,5 \%}); \texttt{effective} = idéntico (\texttt{2 264} / \texttt{1 336}), con \textbf{\texttt{0} respaldos (\texttt{fallback = None} en \texttt{3 600 /\allowbreak{} 3 600})} porque los frentes de la media del GP siempre tuvieron $\ge 3$ puntos y algún bolsillo no convexo $>10^{-12}$.
+\item \emph{Reglas base del radio:} \texttt{initial\_\allowbreak{}radius} en \texttt{120} pasos (\texttt{3,33 \%}, paso 21 de cada corrida; \texttt{0} reinicios), \texttt{anchor\_\allowbreak{}stable\_\allowbreak{}contract} ($\times 0,5$) en \texttt{2 030} (\texttt{56,39 \%}), \texttt{anchor\_\allowbreak{}left\_\allowbreak{}window\_\allowbreak{}expand} ($\times 2,0$) en \texttt{767} (\texttt{21,31 \%}) y \texttt{anchor\_\allowbreak{}moved\_\allowbreak{}keep} en \texttt{683} (\texttt{18,97 \%}).
+\item \emph{Pisos y topes efectivos:} El piso de región $\phi=0,10$ (\texttt{+floor\_\allowbreak{}region}) actuó en \textbf{\texttt{1 062} pasos (\texttt{29,50 \%})}, el piso de 3 diseños del frente (\texttt{+floor\_\allowbreak{}min\_\allowbreak{}eligible}) en \textbf{\texttt{286} pasos (\texttt{7,94 \%})}, y la saturación \texttt{+saturated\_\allowbreak{}r\_\allowbreak{}max} ($r=0,50$) en \texttt{29} pasos (\texttt{0,81 \%}); en \texttt{2 223} pasos (\texttt{61,75 \%}) el radio propuesto se aplicó sin recorte. El radio aplicado tuvo mediana \texttt{0,115} (\texttt{IQR [0,081; 0,183]}, media \texttt{0,145}).
+\item \emph{Regla de mejora esperada nula:} \textbf{\texttt{0} de \texttt{3 600} pasos} cayeron en \texttt{no\_\allowbreak{}improvement\_\allowbreak{}max\_\allowbreak{}mean} (tanto en \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10} como en \texttt{CHVEI}, el \texttt{100 \%} de las adquisiciones tuvo \texttt{CHVEI > 0}).
+\item \emph{Explicación espacial exacta del costo de \texttt{-2,62 pp} en HV:} Al descomponer aditivamente el HV normalizado sobre el eje de masa en tres franjas (\texttt{[0; 0,25]}, \texttt{[0,25; 0,75]} y \texttt{[0,75; 1,10]}, Panel a de la figura), la diferencia \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10 - CHVEI} es \textbf{\texttt{-0,19 pp}\textbf{ en la zona ligera, }\texttt{-0,03 pp}\textbf{ en la zona central de compromiso y }\texttt{-2,40 pp} (\texttt{91,5 \%} de la pérdida total)} en la zona pesada de máxima ductilidad (\texttt{F[-1]} exacto recuperado en \texttt{9/\allowbreak{}120} corridas vs \texttt{19/\allowbreak{}120} en \texttt{CHVEI}). Concentrar la ventana alrededor de \texttt{knee} y \texttt{gap} (centros típicos en \texttt{[0,12; 0,58]}) deja subexplorada la cola pesada \texttt{[0,75; 1,00]}, cuya franja domina el extremo superior derecho respecto a $(1,1;\ 1,1)$.
+\end{itemize}
+\end{itemize}
+
+\subsection*{5.3. Validez de conclusión estadística (discreción, empates, agrupamiento y multiplicidad)}\addcontentsline{toc}{subsection}{5.3. Validez de conclusión estadística (discreción, empates, agrupamiento y multiplicidad)}
+\begin{itemize}
+\item \textbf{Discreción y empates:} Con regiones de \texttt{4} o \texttt{5} puntos, cada corrida solo admite saltos de \texttt{25 \%} o \texttt{20 \%}. En \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10 - CHVEI} ($\rho=0,1$) hay \texttt{59/\allowbreak{}120} empates (\texttt{49,2 \%}, mediana de la diferencia \texttt{0,0 \%}). Pese a ello, las pruebas pareadas exactas libres de supuestos distribucionales confirman contundentemente el resultado agregado: prueba exacta binomial de signos sobre los 61 pares no empatados (\texttt{45} vs \texttt{16}) con $p = \mathbf{2,64\times 10^{-4}}$; prueba de rangos con signo de Wilcoxon ($W^+=1410,\ W^-=481,\ z=3,38$) con $p = \mathbf{7,25\times 10^{-4}}$; y permutación de signos por bloques de semilla ($n=30$) con $p = \mathbf{9,10\times 10^{-4}}$. Conviene reportar Wilcoxon y signos junto al bootstrap debido a la asimetría discreta y a la masa de probabilidad en cero.
+\item \textbf{Heterogeneidad y multiplicidad por pórtico:} La heterogeneidad entre los cuatro pórticos en $\rho=0,1$ es baja-moderada ($Q=3,99,\ \text{gl}=3,\ I^2=24,8 \text{\%},\ F_{3,116}=1,30$). Al corregir por multiplicidad (Holm–Bonferroni sobre los 4 pórticos), la ventaja sigue siendo estadísticamente significativa en \textbf{A} ($p_{\text{perm,Holm}}=0,0123$, $p_{\text{Wilc,Holm}}=0,0125$) y en \textbf{C} ($p_{\text{perm,Holm}}=0,0274$, $p_{\text{Wilc,Holm}}=0,0351$), mientras que en \textbf{B} ($p_{\text{Holm}}=1,00$) y \textbf{D} ($p_{\text{Holm}}=1,00$) es indistinguible de cero. En los tres contrastes globales prerregistrados (\texttt{vs CHVEI@50}, \texttt{vs NSGA2@50}, \texttt{vs NSGA2@125}), todos superan Holm–Bonferroni con $p < 0,003$.
+\end{itemize}
+
+\subsection*{5.4. Validez externa y coherencia con campañas previas}\addcontentsline{toc}{subsection}{5.4. Validez externa y coherencia con campañas previas}
+\begin{itemize}
+\item \textbf{Cruce pareado con la ablación 2D previa (\texttt{geometria\_\allowbreak{}gradient\_\allowbreak{}v2\_\allowbreak{}run}):} Sobre exactamente los mismos \texttt{120} pares \texttt{(pórtico, semilla)}, \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10@50} (\texttt{90,19 \%} HV; \texttt{20,67 \%} rodilla $\rho=0,1$) supera de forma pareada tanto a \texttt{mix\_\allowbreak{}A} con RF (\texttt{89,32 \%} HV, dif. \textbf{\texttt{+0,88 pp [+0,31; +1,43]}}, \texttt{72/\allowbreak{}0/\allowbreak{}48}; \texttt{16,21 \%} en rodilla, dif. \textbf{\texttt{+4,46 pp}}) como a \texttt{mix\_\allowbreak{}C} con RF (\texttt{87,71 \%} HV, dif. \textbf{\texttt{+2,48 pp [+1,91; +3,05]}}, \texttt{91/\allowbreak{}0/\allowbreak{}29}; \texttt{17,96 \%} en rodilla, dif. \textbf{\texttt{+2,71 pp}}), \texttt{knee100} (\texttt{85,69 \%} HV; \texttt{12,92 \%} rodilla) y \texttt{gap100} (\texttt{85,46 \%} HV; \texttt{18,17 \%} rodilla). Nótese un hecho relevante no destacado en el informe original: en rodilla $\rho=0,1$, incluso \texttt{mix\_\allowbreak{}A} (\texttt{16,21 \%}) y \texttt{mix\_\allowbreak{}C} (\texttt{17,96 \%}) con RF superaban a \texttt{CHVEI} isotrópico sin ventana (\texttt{12,50 \%}), porque \texttt{CHVEI} global distribuye su presupuesto reducido hacia los extremos del frente para maximizar HV (\texttt{92,82 \%}).
+\item \textbf{Explicación verificada de la diferencia en costo de HV respecto a BNH/SRN (\texttt{-2,62 pp} vs \texttt{-0,12} a \texttt{-0,15 pp}):} Dos factores cuantificables explican la brecha:
+\begin{enumerate}
+\item \emph{Geometría del punto de referencia:} Expresados en unidades normalizadas del frente verdadero $[0,1]^2$, los puntos de referencia de Loka et al. se ubican en \textbf{\texttt{(1,10; 2,09)} para BNH\textbf{ y }\texttt{(3,68; 1,90)} para SRN}, frente a \texttt{(1,10; 1,10)} en el banco 2D. Por ello, el \textbf{\texttt{51,6 \%} del HV verdadero en BNH\textbf{ y el }\texttt{88,5 \%} en SRN} corresponden a un rectángulo de fondo fuera de $[1,1;\ 1,1]$ dominado trivialmente por cualquier solución central, lo que comprime mecánicamente las diferencias porcentuales de HV entre \texttt{2,1$\times$} y \texttt{8,7$\times$}. Al recalcular BNH y SRN con referencia apretada \texttt{[1,1; 1,1]} y \texttt{30} pasos post-iniciales ($B=53$), el costo en HV de \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10} sube de \texttt{-0,15 pp} a \textbf{\texttt{-0,63 pp} en BNH} y de \texttt{-0,12 pp} a \textbf{\texttt{-0,32 pp} en SRN}.
+\item \emph{Saturación, dimensionalidad y anisotropía:} En BNH/SRN ($d=2$, polinomios suaves), a 30 pasos post-inicio \texttt{CHVEI\_\allowbreak{}C} ya alcanza \texttt{98,9 \%} y \texttt{97,2 \%} del HV apretado; en los pórticos 2D ($d=4$ discreto, anisotropía columna/viga 10$\times$ con GP isotrópico), \texttt{CHVEI@50} está en \texttt{92,82 \%}, lejos de la saturación, por lo que desviar consultas de la cola \texttt{[0,75; 1,00]} hacia el centro tiene un costo marginal real (\texttt{-2,40 pp}).
+\end{enumerate}
+\item \textbf{Límites de generalización al caso 3D:} Este banco tiene \texttt{4} genes discretos, catálogo enumerable de \texttt{625} diseños (optimización interna exacta de la adquisición) y \texttt{0 \%} de censura física. En los pórticos 3D (\texttt{14} genes, $5^{14} \approx 6,1\times 10^9$ diseños, censura pospico documentada de \texttt{65–95 \%} en \texttt{CONTEXTO.\allowbreak{}md}), la maximización exhaustiva del catálogo no es viable y la conversión temporal citada en el informe (\texttt{20–30 min} a \texttt{\textasciitilde{}60 s/\allowbreak{}pushover}) es una ilustración condicional que presupone mantener la misma ventaja muestral bajo \texttt{14} variables y censura, lo cual aún no está demostrado.
+\end{itemize}
+
+
+\section*{6. Sensibilidades adicionales (separadas de la campaña principal)}\addcontentsline{toc}{section}{6. Sensibilidades adicionales (separadas de la campaña principal)}
+
+Todas las pruebas siguientes se ejecutaron exclusivamente como controles de auditoría en memoria/archivos dentro de \texttt{docs-local/\allowbreak{}revision-oraculo-2d/\allowbreak{}}, sin modificar la campaña original.
+
+\subsection*{6.1. Sensibilidad de hiperparámetros y tamaño de población de \texttt{NSGA-II} (120 pares)}\addcontentsline{toc}{subsection}{6.1. Sensibilidad de hiperparámetros y tamaño de población de \texttt{NSGA-II} (120 pares)}
+
+\begin{landscape}
+\begingroup\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.242\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.150\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.112\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.194\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.048\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.170\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.053\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Configuración de \texttt{NSGA-II}} & \textbf{Generaciones post-inicio a $B=50$} & \textbf{Rodilla $\rho=0,1$ @50 (\%)} & \textbf{Híbrida@50 $-$ NSGA-II@50 ($\rho=0,1$) [IC95]} & \textbf{HV @50 (\%)} & \textbf{Híbrida@50 $-$ NSGA-II@50 (HV) [IC95]} & \textbf{HV @125 (\%)} \\
+\midrule
+\endhead
+\textbf{Campaña original (\texttt{pop=20, mut=0,20, init=20})} & 1,5 & 10,08 & \texttt{+10,58 [+6,17; +15,04]} & 85,88 & \texttt{+4,32 [+3,59; +5,05]} & 93,16 \\
+\texttt{pop=10, mut=0,20, init=20} (élite 10 en $B=20$) & 3,0 & 10,17 & \texttt{+10,50 [+6,08; +14,96]} & 87,07 & \texttt{+3,13 [+2,37; +3,86]} & 93,76 \\
+\texttt{pop=10, mut=0,25, init=20} (élite 10 en $B=20$) & 3,0 & \textbf{12,67} & \textbf{\texttt{+8,00 [+3,75; +12,42]}} & 87,26 & \textbf{\texttt{+2,93 [+2,22; +3,65]}} & \textbf{93,97} \\
+\texttt{pop=10, mut=0,35, init=20} (élite 10 en $B=20$) & 3,0 & 10,46 & \texttt{+10,21 [+5,83; +14,58]} & 86,88 & \texttt{+3,31 [+2,57; +4,05]} & 93,87 \\
+\texttt{pop=6, mut=0,25, init=20} (élite 6 en $B=20$) & 5,0 & 10,88 & \texttt{+9,79 [+5,29; +14,25]} & \textbf{87,42} & \texttt{+2,77 [+2,05; +3,50]} & 93,49 \\
+\texttt{pop=10, mut=0,25, init=10} (4 gen. desde \texttt{init[:10]}) & 4,0 & 10,96 & \texttt{+9,71 [+5,08; +14,33]} & 86,01 & \texttt{+4,18 [+3,37; +4,98]} & 93,88 \\
+\bottomrule
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\subsection*{6.2. Sensibilidad a la especificación del GP en \texttt{CHVEI} y \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10}}\addcontentsline{toc}{subsection}{6.2. Sensibilidad a la especificación del GP en \texttt{CHVEI} y \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10}}
+
+\begin{landscape}
+\begingroup\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.319\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.035\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.099\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.110\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.186\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.070\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.081\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.070\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Variante de sustituto GP} & \textbf{Pares} & \textbf{\texttt{CHVEI} $\rho=0,1$ (\%)} & \textbf{Híbrida $\rho=0,1$ (\%)} & \textbf{Dif. $\rho=0,1$ [IC95] (G/E/P)} & \textbf{\texttt{CHVEI} HV (\%)} & \textbf{Híbrida HV (\%)} & \textbf{Dif. HV (pp)} \\
+\midrule
+\endhead
+\textbf{Original isotrópico ($\alpha=1$ muestral)} & 120 & 12,50 & 20,67 & \texttt{+8,17 [+3,83; +12,67]} (45/59/16) & 92,82 & 90,19 & \texttt{-2,62} \\
+Isotrópico con varianza MLE perfilada $\hat{\alpha}(l)$ & 120 & 14,58 & 20,04 & \texttt{+5,46 [+1,58; +9,50]} (32/70/18) & 92,90 & 90,24 & \texttt{-2,66} \\
+Original isotrópico (submuestra primeras 10 semillas) & 40 & 13,88 & 22,88 & \texttt{+9,00 [+2,13; +16,13]} (14/22/4) & 92,89 & 89,15 & \texttt{-3,74} \\
+\textbf{Matérn 5/2 con ARD ($l_1..l_4$ + $\hat{\alpha}$, Loka ec. 35)} & 40 & \textbf{24,50} & \textbf{40,88} & \textbf{\texttt{+16,38 [+7,50; +26,25]}} (18/17/5) & \textbf{94,33} & \textbf{89,49} & \textbf{\texttt{-4,84}} \\
+\bottomrule
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\subsection*{6.3. Sensibilidad a definiciones alternativas de la rodilla verdadera (120 pares, trayectorias fijas)}\addcontentsline{toc}{subsection}{6.3. Sensibilidad a definiciones alternativas de la rodilla verdadera (120 pares, trayectorias fijas)}
+
+\begin{landscape}
+\begingroup\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.302\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.090\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.101\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.170\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.042\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.095\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.170\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Definición de punto de compromiso en $Z_f \in [0,1]^2$} & \textbf{\texttt{CHVEI} $\rho=0,1$ (\%)} & \textbf{Híbrida $\rho=0,1$ (\%)} & \textbf{Híbrida $-$ \texttt{CHVEI} ($\rho=0,1$) [IC95]} & \textbf{G/E/P} & \textbf{$p_{\text{Wilcoxon}}$} & \textbf{Híbrida $-$ \texttt{CHVEI} ($\rho=0,2$) [IC95]} \\
+\midrule
+\endhead
+\textbf{Cuerda extrema (original de campaña)} & 12,50 & 20,67 & \texttt{+8,17 [+3,88; +12,71]} & 45/59/16 & \texttt{7,25e-4} & \texttt{+4,99 [+1,61; +8,21]} \\
+Distancia euclídea mínima al ideal $(0,0)$ (\texttt{utopia\_\allowbreak{}l2}) & 13,19 & 24,29 & \textbf{\texttt{+11,10 [+7,67; +14,50]}} & 51/62/7 & \texttt{9,45e-8} & \texttt{+6,91 [+4,44; +9,50]} \\
+Compromiso min-máx de Tchebycheff (\texttt{tchebycheff\_\allowbreak{}linf}) & 14,06 & 21,13 & \texttt{+7,07 [+3,90; +10,25]} & 40/71/9 & \texttt{1,21e-4} & \texttt{+7,10 [+4,73; +9,41]} \\
+Producto de Nash desde el nadir $(1,1)$ (\texttt{nash\_\allowbreak{}product}) & 13,19 & 24,29 & \textbf{\texttt{+11,10 [+7,67; +14,51]}} & 51/62/7 & \texttt{9,45e-8} & \texttt{+6,91 [+4,40; +9,47]} \\
+Utilidad marginal lineal esperada interior (Branke, 2004) & 18,39 & 25,00 & \texttt{+6,61 [+2,03; +11,32]} & 39/64/17 & \texttt{9,72e-3} & \texttt{+3,41 [-0,003; +6,89]} \\
+\bottomrule
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\subsection*{6.4. Sensibilidad al piso de radio $\phi$ y a la excavación del frente estimado (120 pares)}\addcontentsline{toc}{subsection}{6.4. Sensibilidad al piso de radio $\phi$ y a la excavación del frente estimado (120 pares)}
+
+\begin{landscape}
+\begingroup\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.304\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.125\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.139\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.125\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.132\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.040\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.106\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Variante evaluada ($B=50$)} & \textbf{Rodilla $\rho=0,1$ (\%)} & \textbf{Dif. vs \texttt{CHVEI} [IC95]} & \textbf{Rodilla $\rho=0,2$ (\%)} & \textbf{Dif. vs \texttt{CHVEI} [IC95]} & \textbf{HV (\%)} & \textbf{Dif. HV vs \texttt{CHVEI}} \\
+\midrule
+\endhead
+\texttt{anchor\_\allowbreak{}CHVEI} sin piso de región ($\phi=0,00$) & 21,08 & \texttt{+8,58 [+4,04; +13,17]} & 22,06 & \texttt{+5,16 [+1,85; +8,45]} & 90,06 & \texttt{-2,76} \\
+\texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f05} ($\phi=0,05$) & 21,25 & \texttt{+8,75 [+4,38; +13,29]} & 22,46 & \texttt{+5,56 [+2,37; +8,77]} & 89,91 & \texttt{-2,91} \\
+\textbf{\texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10} ($\phi=0,10$, campaña principal)} & \textbf{20,67} & \textbf{\texttt{+8,17 [+3,83; +12,67]}} & \textbf{21,89} & \textbf{\texttt{+4,99 [+1,74; +8,22]}} & \textbf{90,19} & \textbf{\texttt{-2,62}} \\
+\texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f20} ($\phi=0,20$) & 18,42 & \texttt{+5,92 [+1,67; +10,25]} & 21,21 & \texttt{+4,31 [+1,16; +7,46]} & 90,41 & \texttt{-2,41} \\
+Frente completo sin excavar \texttt{seen} ($\phi=0,10$) & 21,67 & \texttt{+9,17} & 23,27 & \texttt{+6,37} & \textbf{88,22} & \textbf{\texttt{-4,60}} \\
+\bottomrule
+\end{longtable}
+\endgroup
+\end{landscape}
+
+
+\section*{7. Dictamen por conclusión}\addcontentsline{toc}{section}{7. Dictamen por conclusión}
+
+Evaluación individual de las cinco interpretaciones formuladas en la sección «Interpretación» de \texttt{04\_\allowbreak{}Analisis\_\allowbreak{}y\_\allowbreak{}Discusion/\allowbreak{}Oraculo\_\allowbreak{}2D\_\allowbreak{}Hibrida\_\allowbreak{}CHVEI\_\allowbreak{}NSGA2\_\allowbreak{}20261125.\allowbreak{}md} (líneas \texttt{75–82}):
+
+\begin{landscape}
+\begingroup\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.034\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.402\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.132\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.402\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{\#} & \textbf{Conclusión original resumida} & \textbf{Dictamen} & \textbf{Justificación en una línea} \\
+\midrule
+\endhead
+\textbf{1} & Se confirma la hipótesis principal fijada antes de correr (\texttt{+8,2 pp} frente a \texttt{CHVEI} y \texttt{+10,6 pp} frente a \texttt{NSGA-II} en $\rho=0,1$, y también en $\rho=0,2$). & \textbf{Se sostiene con matices} & Las ganancias se verifican exactamente y resisten remuestreo por bloques de semilla, pruebas no paramétricas y cuatro definiciones externas de rodilla, pero la fijación previa de $\phi=0,10$ no es certificable solo con archivos sin historial Git y la magnitud exacta depende de la especificación del GP (\texttt{+5,5 pp} con MLE de varianza; \texttt{+16,4 pp} con ARD). \\
+\textbf{2} & El efecto absoluto es modesto (\texttt{\textasciitilde{}0,4} puntos adicionales por corrida), la mitad de los pares empata y la ventaja es clara en A y C pero no significativa en B y D. & \textbf{Se sostiene} & La ganancia neta media es exactamente \texttt{0,36} puntos de rodilla por corrida con \texttt{49,2 \%} de empates (\texttt{59/\allowbreak{}120}), manteniéndose significativa tras corrección de Holm–Bonferroni en A ($p=0,012$) y C ($p=0,027$) y nula en B y D ($p=1,00$). \\
+\textbf{3} & El costo en HV (\texttt{-2,6 pp} vs \texttt{0,05–0,2 pp} en BNH/SRN) proviene de restar exploración al resto de un frente discreto de \textasciitilde{}30 puntos; aun así supera el HV de las mezclas con RF previas e iguala los puntos interiores de \texttt{CHVEI}. & \textbf{Se sostiene} & El \texttt{91,5 \%} de la pérdida (\texttt{-2,40} de \texttt{-2,62 pp}) ocurre en la franja pesada/dúctil \texttt{[0,75; 1,10]} (mientras BNH/SRN estaban amortiguados en \texttt{52–88 \%} por referencias lejanas y saturación), la híbrida supera en pareo exacto a \texttt{mix\_\allowbreak{}A} (\texttt{+0,88 pp}) y \texttt{mix\_\allowbreak{}C} (\texttt{+2,48 pp}), e iguala en interiores a \texttt{CHVEI} (\texttt{6,13} vs \texttt{6,20}, $p=0,73$). \\
+\textbf{4} & Frente a \texttt{NSGA-II} a igual presupuesto gana en todo; \texttt{NSGA-II} necesita en mediana \texttt{67–78} evaluaciones (\texttt{1,3–1,6$\times$}) para igualarla, a \texttt{125} la supera en todo, y \texttt{20–30} evaluaciones equivalen a \texttt{20–30 min} en 3D. & \textbf{Se sostiene con matices} & La superioridad en $B=50$ (aun frente a \texttt{NSGA-II} con \texttt{pop\_\allowbreak{}size=10}) y la inversión en $B=125$ se confirman, pero la mediana \texttt{67–78} está subestimada por excluir los pares censurados \texttt{>125} (\textbf{corregida: \texttt{83–91} condicional o \texttt{79–87} por cruce de curva media}, y \texttt{20} incondicional en $\rho=0,1$ por \texttt{65/\allowbreak{}120} pares sin mejora), y el ahorro en 3D es sólo una proyección condicional no demostrada bajo 14 variables y censura. \\
+\textbf{5} & Formulación defendible para la tesis: el operador de región desplaza la adquisición hacia la zona de compromiso con un costo global medible y dependiente del pórtico, sin ser una mejora uniforme sobre \texttt{CHVEI}. & \textbf{Se sostiene} & La evidencia empírica respalda de forma transparente un compromiso diseño-específico entre densidad local en la región de rodilla y cobertura del extremo de máxima ductilidad, plenamente defendible en una tesis de pregrado si se incorporan las correcciones estadísticas señaladas. \\
+\bottomrule
+\end{longtable}
+\endgroup
+\end{landscape}
+
+
+\section*{8. Recomendaciones}\addcontentsline{toc}{section}{8. Recomendaciones}
+
+\subsection*{8.1. Para la redacción de la tesis y del capítulo de análisis}\addcontentsline{toc}{subsection}{8.1. Para la redacción de la tesis y del capítulo de análisis}
+\begin{enumerate}
+\item \textbf{Corregir la métrica de igualación de \texttt{NSGA-II}:} Reemplazar la mediana truncada sobre pares alcanzados (\texttt{67–78}) por dos indicadores complementarios y libres de sesgo: (i) el \textbf{cruce de las curvas medias incondicionales} sobre los 120 pares (\texttt{79} evaluaciones en rodilla $\rho=0,1$, \texttt{87} en $\rho=0,2$, \texttt{84} en HV y \texttt{87} en interiores), y (ii) la \textbf{mediana condicional exacta de supervivencia} incluyendo los pares censurados \texttt{>125} (\texttt{91,0}, \texttt{83,0}, \texttt{86,5} y \texttt{83,0}), declarando explícitamente que en \texttt{65/\allowbreak{}120} corridas la propuesta no incrementó la cobertura inicial de rodilla $\rho=0,1$.
+\item \textbf{Adecuar la inferencia estadística a la estructura experimental:} Reportar como intervalo principal el \emph{bootstrap} por bloques de semilla ($n=30$) acompañado de las pruebas pareadas de signos y de rangos con signo de Wilcoxon (más informativas ante \textasciitilde{}50 \% de empates), aplicar Holm–Bonferroni al desagregar por pórtico y declarar que la inferencia es condicional a los cuatro pórticos estudiados (A–D).
+\item \textbf{Precisar la descripción algorítmica y el alcance de los competidores:} Explicitar que (i) el frente estimado se construye sobre el catálogo aún no evaluado (\texttt{avail}) y la ventana filtra en masa sobre todo \texttt{avail} (\texttt{mediana = 170} diseños), (ii) el sustituto implementa un GP Matérn 5/2 isotrópico en rejilla (distinto del GP con ARD de Loka et al., 2024), (iii) la diferencia en costo de HV respecto a BNH/SRN se explica por la lejanía del punto de referencia de Loka y la menor saturación a $B=50$, y (iv) corregir los dos bordes de IC95 con doble redondeo en la Tabla 2 (\texttt{-3,6} en lugar de \texttt{-3,7} para HV vs \texttt{NSGA2@125}; \texttt{+3,6} o mantener criterio explícito de redondeo comercial en \texttt{+3,65} para interiores vs \texttt{NSGA2@50}).
+\item \textbf{Declarar con rigor la trazabilidad documental:} Indicar que $\phi=0,10$ provino del estudio previo en BNH/SRN, añadiendo una tabla de sensibilidad ($\phi \in \{0; 0,05; 0,10; 0,20\}$) que demuestra estabilidad de las conclusiones sin reclamar prerregistro formal verificable por terceros.
+\end{enumerate}
+
+\subsection*{8.2. Para la siguiente campaña (extensión 3D o cierre experimental)}\addcontentsline{toc}{subsection}{8.2. Para la siguiente campaña (extensión 3D o cierre experimental)}
+\begin{enumerate}
+\item \textbf{Incorporar ARD y varianza MLE perfilada en el GP:} Con \texttt{14} variables de columnas y vigas en 3D, la anisotropía entre elementos estructurales es crítica; en el banco 2D, pasar de un kernel isotrópico a ARD casi duplicó la cobertura de rodilla tanto de \texttt{CHVEI} (\texttt{13,9 \%} $\to$ \texttt{24,5 \%}) como de \texttt{anchor\_\allowbreak{}CHVEI\_\allowbreak{}f10} (\texttt{22,9 \%} $\to$ \texttt{40,9 \%}).
+\item \textbf{Desacoplar semillas entre estructuras y fijar trazabilidad criptográfica previa:} Incluir un identificador entero del pórtico/edificio en \texttt{SeedSequence} (tanto para el diseño inicial como para \texttt{rng}), y registrar un commit en Git del archivo de configuración y del script de análisis \textbf{antes} de lanzar las simulaciones.
+\item \textbf{Incluir un competidor \texttt{NSGA-II} con tamaño de población acorde al presupuesto corto:} En presupuestos del orden de $B=50\text{--}100$, evaluar \texttt{pop\_\allowbreak{}size = 10} (permitiendo $\ge 3$ generaciones elitistas tras la inicialización) evita subestimar la capacidad evolutiva a bajo presupuesto.
+\item \textbf{Definir de antemano el criterio de compromiso sin oráculo exhaustivo en 3D:} Dado que en 3D no existirá frente exhaustivo de $5^{14}$ diseños y que la regla de cuerda puede desplazarse hacia escalones ligeros de baja ductilidad, conviene evaluar complementariamente distancia normalizada al punto utópico empírico de la unión observada.
+\end{enumerate}
+
+\clearpage
+\part*{Parte II. Auditoría de la ablación de ventana y de la confirmación prerregistrada}\addcontentsline{toc}{part}{Parte II. Auditoría de la ablación de ventana y de la confirmación prerregistrada}
+
+\textbf{Fecha de auditoría:} 2026-11-25\\
+\textbf{Campañas auditadas:} \texttt{03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado/\allowbreak{}data/\allowbreak{}results/\allowbreak{}window\_\allowbreak{}ablation\_\allowbreak{}2d\_\allowbreak{}20261125/\allowbreak{}} (Ablacion\_Ventana\_2D\_20261125.md) y \texttt{03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado/\allowbreak{}data/\allowbreak{}results/\allowbreak{}confirm\_\allowbreak{}fixed25\_\allowbreak{}2d\_\allowbreak{}20261125/\allowbreak{}} (Confirmacion\_Ventana\_Fija\_2D\_20261125.md).\\
+\textbf{Material de respaldo:} \texttt{docs-local/\allowbreak{}auditoria-confirmacion-2d/\allowbreak{}\{verificacion.\allowbreak{}json, scripts/\allowbreak{}01.\allowbreak{}.\allowbreak{}07\_\allowbreak{}\char42{}.\allowbreak{}py, rerun\_\allowbreak{}ablation/\allowbreak{}, rerun\_\allowbreak{}confirm/\allowbreak{}, figuras/\allowbreak{}diagnostico\_\allowbreak{}auditoria\_\allowbreak{}2d.\allowbreak{}png\}}.
+
+
+\section*{1. Resumen ejecutivo}\addcontentsline{toc}{section}{1. Resumen ejecutivo}
+
+\begin{itemize}
+\item \textbf{Prerregistro y reproducibilidad (verificados):} Los commits \texttt{0f8cfe0} y \texttt{9242005} preceden en disco a las \texttt{720 + 720 = 1 440} trayectorias, sus huellas SHA-256 coinciden, las 60 semillas de confirmación son disjuntas de las 13 listas previas, las \texttt{23/\allowbreak{}23} pruebas pasan y la reejecución íntegra reproduce los \texttt{1 440} conjuntos de \texttt{design\_\allowbreak{}id} y las \texttt{181/\allowbreak{}181} cifras reportadas con diferencia \texttt{0,0}.
+\item \textbf{Integridad del protocolo (verificada con matiz de implementación):} El envenenamiento activo con \texttt{NaN} en \texttt{132} corridas demuestra cero fugas del oráculo y desacoplamiento efectivo entre pórticos ($r = 0,030$), pero se detectó un defecto de \textbf{trinquete monótono} en \texttt{geometry\_\allowbreak{}ablation.\allowbreak{}py:709-724}: cuando el piso de 3 elegibles supera $r_0$, las ventanas «fijas» (\texttt{expand=1,0}, \texttt{contract=1,0}) jamás regresan a $r_0$ (\texttt{23/\allowbreak{}7 200} pasos en \texttt{win\_\allowbreak{}fixed25} de confirmación y \texttt{543/\allowbreak{}3 600} pasos en \texttt{49/\allowbreak{}120} corridas de \texttt{win\_\allowbreak{}fixed10} en ablación).
+\item \textbf{Impacto de los errores detectados (no altera ninguna decisión):} Al corregir el trinquete en nuestra carpeta, \texttt{C1} permanece idéntico (\texttt{+5,46 pp [+2,35; +8,60]}, $p_{\text{bloq}} = 0,0009$), \texttt{P1} no cambia (\texttt{-1,50 pp}) y \texttt{P2} pasa de \texttt{+0,62} a \texttt{+0,75 pp} ($p_{\text{Holm}} = 1,000$); asimismo, una ruptura de empates por \texttt{1 ULP} en \texttt{wilcoxon\_\allowbreak{}p} (\texttt{run\_\allowbreak{}window\_\allowbreak{}ablation\_\allowbreak{}2d.\allowbreak{}py:224,230}) afecta \texttt{20} contrastes secundarios pero ninguno en \texttt{knee\_\allowbreak{}chord\_\allowbreak{}0.\allowbreak{}1}.
+\item \textbf{Dictamen sustantivo:} Se sostienen tanto el rechazo de la ley adaptativa de radio (que pierde \texttt{-2,29 pp} de HV frente a \texttt{win\_\allowbreak{}fixed25} sin ganar rodilla) como la mejora confirmada pero modesta de \texttt{win\_\allowbreak{}fixed25} sobre \texttt{CHVEI\_\allowbreak{}ard} (\texttt{+5,46 pp} en cuerda, \texttt{+6,05} a \texttt{+6,55 pp} en cuatro métricas no circulares, equivalente a \texttt{+0,225} puntos de rodilla/corrida con \texttt{115/\allowbreak{}240} empates a cambio de \texttt{-1,78 pp} de HV concentrados en la cola pesada) y sobre \texttt{NSGA-II} a igual presupuesto (\texttt{+21,46 pp}).
+\item \textbf{Corrección documental requerida:} Debe armonizarse la sección «Consecuencia para la tesis» de \texttt{Ablacion\_\allowbreak{}Ventana\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md:84-89} —cuya afirmación general contra toda guía geométrica excedía la potencia de $n=30$ semillas ($\text{MDE}_{80\,\text{\text{\%}}} \approx 7,1\text{--}8,6\text{ pp}$)— con la confirmación positiva de \texttt{win\_\allowbreak{}fixed25}, declarando que el radio \texttt{0,25} se seleccionó post hoc en este mismo banco de 4 pórticos.
+\end{itemize}
+
+
+\section*{2. Alcance y método}\addcontentsline{toc}{section}{2. Alcance y método}
+
+La auditoría inspeccionó los dos ensayos ejecutados en el submódulo \texttt{03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado} (rama \texttt{ablacion-ventana-2d}, \texttt{HEAD = 9242005c65379a6f239e5b8e3fb062334a1007cf}) sin modificar ningún archivo de \texttt{src/\allowbreak{}}, \texttt{config/\allowbreak{}}, \texttt{tests/\allowbreak{}}, \texttt{data/\allowbreak{}results/\allowbreak{}} ni \texttt{04\_\allowbreak{}Analisis\_\allowbreak{}y\_\allowbreak{}Discusion/\allowbreak{}}, y sin efectuar operaciones de escritura en Git. En todo el documento se distingue entre \textbf{hecho verificado} (respaldado por comando o script y su salida en \texttt{verificacion.\allowbreak{}json}), \textbf{inferencia metodológica} (deducción estadística o geométrica a partir de lo verificado) y \textbf{propuesta} (recomendación de corrección o redacción).
+
+Comandos ejecutados desde \texttt{d:\textbackslash{}\allowbreak{}02.\allowbreak{}Estudios\textbackslash{}\allowbreak{}1.\allowbreak{}UNI\textbackslash{}\allowbreak{}2026-II\textbackslash{}\allowbreak{}TESIS\textbackslash{}\allowbreak{}03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado} con Python 3.12 (\texttt{.\allowbreak{}venv\textbackslash{}\allowbreak{}Scripts\textbackslash{}\allowbreak{}python.\allowbreak{}exe -X utf8}, entorno sin SciPy):
+
+\begin{Verbatim}[fontsize=\scriptsize,frame=single,framerule=0.3pt,breaklines,breakanywhere]
+# 1. Auditoría forense de Git, marcas temporales NTFS, regeneración de summary.txt y disjuntitud de semillas
+.\.venv\Scripts\python.exe -X utf8 "..\docs-local\auditoria-confirmacion-2d\scripts\01_audit_git_and_chronology.py"
+
+# 2. Ejecución de las cuatro suites de pruebas unitarias (23 pruebas)
+.\.venv\Scripts\python.exe -X utf8 -m unittest -v tests.test_window_ablation_2d tests.test_planar_oracle_suite tests.test_mix_c_anchor tests.test_loka_suite
+
+# 3. Reejecución íntegra aislada de ambas campañas (720 + 720 = 1 440 trayectorias) y chequeo SHA-256
+.\.venv\Scripts\python.exe -X utf8 -m tests.run_window_ablation_2d --config config/window_ablation_2d.json --output "../docs-local/auditoria-confirmacion-2d/rerun_ablation"
+.\.venv\Scripts\python.exe -X utf8 -m tests.run_window_ablation_2d --config config/confirm_fixed25_2d.json --output "../docs-local/auditoria-confirmacion-2d/rerun_confirm"
+.\.venv\Scripts\python.exe -X utf8 "..\docs-local\auditoria-confirmacion-2d\scripts\02_verify_reproducibility.py"
+
+# 4. Recálculo 100 % independiente (sin importar módulos del proyecto) y auditoría exacta de funciones estadísticas
+.\.venv\Scripts\python.exe -X utf8 "..\docs-local\auditoria-confirmacion-2d\scripts\03_independent_recalc.py"
+
+# 5. Envenenamiento activo con NaN, auditoría de radio/piso/trinquete, GP-ARD fino, semillas antiguas, NSGA-II y validez
+.\.venv\Scripts\python.exe -X utf8 "..\docs-local\auditoria-confirmacion-2d\scripts\04_audit_protocol_fairness_validity.py"
+
+# 6. Barrido adicional de sensibilidad del radio fijo y consolidación de verificacion.json + figura diagnóstica
+.\.venv\Scripts\python.exe -X utf8 "..\docs-local\auditoria-confirmacion-2d\scripts\07_radius_sensitivity.py"
+.\.venv\Scripts\python.exe -X utf8 "..\docs-local\auditoria-confirmacion-2d\scripts\05_build_verificacion_and_plots.py"
+\end{Verbatim}
+
+
+\section*{3. Prerregistro y cronología}\addcontentsline{toc}{section}{3. Prerregistro y cronología}
+
+\subsection*{3.1. Cronología verificada de commits y artefactos}\addcontentsline{toc}{subsection}{3.1. Cronología verificada de commits y artefactos}
+
+Mediante \texttt{git log}, \texttt{git show --stat}, \texttt{git show <commit>:<ruta>} y las marcas temporales NTFS (\texttt{ctime} y \texttt{mtime}) leídas en \texttt{01\_\allowbreak{}audit\_\allowbreak{}git\_\allowbreak{}and\_\allowbreak{}chronology.\allowbreak{}py}, se verificó la secuencia temporal completa (huso \texttt{UTC-05:00}, fecha \texttt{2026-11-25}):
+
+\begin{landscape}
+\begingroup\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.279\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.148\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.159\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.384\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Evento / artefacto} & \textbf{Hora exacta (\texttt{-05:00})} & \textbf{Diferencia respecto al commit} & \textbf{Evidencia verificada} \\
+\midrule
+\endhead
+Commit \texttt{0f8cfe0} (ablación) & \texttt{18:53:57.\allowbreak{}000} & \texttt{0,000 s} & \texttt{0f8cfe001ac233a9478a652e0c73b7140c5ecdf4} (75 archivos) \\
+Inicio \texttt{window\_\allowbreak{}ablation\_\allowbreak{}2d\_\allowbreak{}20261125.\allowbreak{}log} & \texttt{18:54:04.\allowbreak{}103} & \texttt{+7,103 s} & Creación del registro de ejecución \\
+\texttt{window\_\allowbreak{}ablation\_\allowbreak{}2d\_\allowbreak{}20261125/\allowbreak{}provenance.\allowbreak{}json} & \texttt{18:54:05.\allowbreak{}751} & \texttt{+8,751 s} & \texttt{uncommitted\_\allowbreak{}inputs = []}, \texttt{git\_\allowbreak{}head = 0f8cfe0.\allowbreak{}.\allowbreak{}.\allowbreak{}} \\
+720 trayectorias de la ablación & \texttt{18:54:08.\allowbreak{}860} $\to$ \texttt{18:56:11.\allowbreak{}094} & \texttt{+11,860 s} $\to$ \texttt{+134,094 s} & \texttt{720/\allowbreak{}720} escritas después del commit \texttt{0f8cfe0} \\
+Cierre original de ablación (\texttt{summary} y \texttt{.\allowbreak{}log}) & \texttt{18:56:18.\allowbreak{}555} & \texttt{+141,555 s} & Duración total extremo a extremo: \texttt{134,5 s} (\texttt{125 s} de cómputo paralelo) \\
+Análisis exploratorio \texttt{posthoc\_\allowbreak{}fixed25\_\allowbreak{}vs\_\allowbreak{}chvei.\allowbreak{}json} & \texttt{19:15:32.\allowbreak{}064} & \texttt{+1 295,064 s} & Contraste post hoc \texttt{win\_\allowbreak{}fixed25 - CHVEI\_\allowbreak{}ard} sobre ablación \\
+Regeneración de \texttt{summary.\allowbreak{}\{json,txt\}} de ablación & \texttt{19:19:46.\allowbreak{}155} & \texttt{+1 549,155 s} & Tras generalizar \texttt{analyze()} antes del segundo commit \\
+Commit \texttt{9242005} (confirmación) & \texttt{19:20:31.\allowbreak{}000} & \texttt{0,000 s} & \texttt{9242005c65379a6f239e5b8e3fb062334a1007cf} (2 archivos modificados/añadidos) \\
+Inicio \texttt{confirm\_\allowbreak{}fixed25\_\allowbreak{}2d\_\allowbreak{}20261125.\allowbreak{}log} & \texttt{19:20:31.\allowbreak{}967} & \texttt{+0,967 s} & Creación del registro de confirmación \\
+\texttt{confirm\_\allowbreak{}fixed25\_\allowbreak{}2d\_\allowbreak{}20261125/\allowbreak{}provenance.\allowbreak{}json} & \texttt{19:20:33.\allowbreak{}648} & \texttt{+2,648 s} & \texttt{uncommitted\_\allowbreak{}inputs = []}, \texttt{git\_\allowbreak{}head = 9242005.\allowbreak{}.\allowbreak{}.\allowbreak{}} \\
+720 trayectorias de la confirmación & \texttt{19:20:37.\allowbreak{}060} $\to$ \texttt{19:22:31.\allowbreak{}876} & \texttt{+6,060 s} $\to$ \texttt{+120,876 s} & \texttt{720/\allowbreak{}720} escritas después del commit \texttt{9242005} \\
+Cierre de confirmación (\texttt{summary.\allowbreak{}\{json,txt\}}) & \texttt{19:22:39.\allowbreak{}908} & \texttt{+128,908 s} & Sin ninguna modificación posterior (\texttt{ctime == mtime}) \\
+\bottomrule
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\subsection*{3.2. Verificación de huellas SHA-256 y cambios entre commits}\addcontentsline{toc}{subsection}{3.2. Verificación de huellas SHA-256 y cambios entre commits}
+
+\begin{landscape}
+\begingroup\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.194\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.294\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.136\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.346\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Archivo registrado en \texttt{provenance.\allowbreak{}json}} & \textbf{SHA-256 en \texttt{provenance.\allowbreak{}json} (ablación / confirmación)} & \textbf{Coincide con blob Git} & \textbf{Observación técnica} \\
+\midrule
+\endhead
+\texttt{config/\allowbreak{}window\_\allowbreak{}ablation\_\allowbreak{}2d.\allowbreak{}json} & \texttt{7865db7e.\allowbreak{}.\allowbreak{}.\allowbreak{}a14e1624} (abl.) & Exacto (\texttt{0f8cfe0}) & Sin cambios posteriores \\
+\texttt{config/\allowbreak{}confirm\_\allowbreak{}fixed25\_\allowbreak{}2d.\allowbreak{}json} & \texttt{cda8d784.\allowbreak{}.\allowbreak{}.\allowbreak{}df47c2f} (conf.) & Exacto (\texttt{9242005}) & Creado antes de ejecutar confirmación \\
+\texttt{tests/\allowbreak{}run\_\allowbreak{}window\_\allowbreak{}ablation\_\allowbreak{}2d.\allowbreak{}py} & \texttt{7f007ded.\allowbreak{}.\allowbreak{}.\allowbreak{}64f055b7} (abl.) / \texttt{0841bd0a.\allowbreak{}.\allowbreak{}.\allowbreak{}163a369d} (conf.) & Exacto (\texttt{0f8cfe0} y \texttt{9242005}) & Generalizado únicamente en \texttt{analyze()} (\texttt{69+/\allowbreak{}11-} líneas) \\
+\texttt{src/\allowbreak{}ml/\allowbreak{}gp\_\allowbreak{}ard.\allowbreak{}py} & \texttt{dbf8e1dc.\allowbreak{}.\allowbreak{}.\allowbreak{}5442e} (ambas) & Exacto & Idéntico en ambas campañas \\
+\texttt{src/\allowbreak{}experiments/\allowbreak{}geometry\_\allowbreak{}ablation.\allowbreak{}py} & \texttt{edca112f.\allowbreak{}.\allowbreak{}.\allowbreak{}2ae9} (ambas) & Exacto tras \texttt{LF $\to$ CRLF} & Blob Git LF \texttt{a07ae228.\allowbreak{}.\allowbreak{}.\allowbreak{}}; copia de trabajo Windows CRLF \texttt{edca112f.\allowbreak{}.\allowbreak{}.\allowbreak{}} \\
+\texttt{tests/\allowbreak{}orejon\_\allowbreak{}chvei.\allowbreak{}py} & \texttt{21ecd9df.\allowbreak{}.\allowbreak{}.\allowbreak{}efcad} (ambas) & Exacto & Idéntico en ambas campañas \\
+\texttt{tests/\allowbreak{}run\_\allowbreak{}planar\_\allowbreak{}oracle\_\allowbreak{}suite.\allowbreak{}py} & \texttt{ad50fee7.\allowbreak{}.\allowbreak{}.\allowbreak{}a4857} (ambas) & Exacto & Idéntico en ambas campañas \\
+\texttt{src/\allowbreak{}optimization/\allowbreak{}nsga2.\allowbreak{}py} & \texttt{552d2818.\allowbreak{}.\allowbreak{}.\allowbreak{}6ea19} (ambas) & Exacto & Idéntico en ambas campañas \\
+\bottomrule
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\begin{itemize}
+\item \textbf{Verificación de la regeneración de \texttt{summary.\allowbreak{}txt} de la ablación (\texttt{19:19:46}):} El cotejo línea por línea entre la salida original preservada en \texttt{data/\allowbreak{}results/\allowbreak{}window\_\allowbreak{}ablation\_\allowbreak{}2d\_\allowbreak{}20261125.\allowbreak{}log} (\texttt{18:56:18}) y el archivo \texttt{summary.\allowbreak{}txt} regenerado (\texttt{19:19:46}) demuestra que \textbf{ninguna cifra numérica cambió}. Las únicas diferencias textuales fueron añadir el sufijo \texttt{@50} a los nombres de los comparadores en las tres líneas prerregistradas (\texttt{win\_\allowbreak{}fixed25} $\to$ \texttt{win\_\allowbreak{}fixed25@50}, etc.) e insertar la línea \texttt{Contrastes que superan el criterio: \{'P1': False, 'P2': False, 'P3': False\}}.
+\item \textbf{Disjuntitud de semillas (verificada):} Las 30 semillas de la ablación y las 60 semillas de la confirmación tienen cardinalidad única (\texttt{30} y \texttt{60}) e intersección vacía (\texttt{0} coincidencias) entre sí, con las 30 semillas de \texttt{config/\allowbreak{}geometria\_\allowbreak{}20261103/\allowbreak{}gradient\_\allowbreak{}v2.\allowbreak{}json} y con las 13 listas históricas de semillas existentes en \texttt{03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado/\allowbreak{}config/\allowbreak{}\char42{}\char42{}/\allowbreak{}\char42{}.\allowbreak{}json}.
+\end{itemize}
+
+\subsection*{3.3. Evaluación crítica del alcance real del prerregistro en la confirmación}\addcontentsline{toc}{subsection}{3.3. Evaluación crítica del alcance real del prerregistro en la confirmación}
+
+\begin{enumerate}
+\item \textbf{Qué quedó protegido por el prerregistro (\texttt{confirm\_\allowbreak{}fixed25\_\allowbreak{}2d\_\allowbreak{}20261125}):} La hipótesis puntual (\texttt{win\_\allowbreak{}fixed25 > CHVEI\_\allowbreak{}ard} en \texttt{knee\_\allowbreak{}chord\_\allowbreak{}0.\allowbreak{}1} a $B=50$), la regla de decisión conjunta sobre \texttt{C1} y \texttt{C2}, el código exacto y las 60 semillas nuevas quedaron fijados en \texttt{9242005} antes de evaluar una sola corrida. Esto \textbf{elimina el sesgo de reutilización de datos} (\emph{double dipping}) sobre el ruido de muestreo de las semillas e inicios de la ablación.
+\item \textbf{Qué se decidió después de ver los datos de la ablación (hecho verificado e inferencia metodológica):}
+\begin{itemize}
+\item \textbf{Elección del brazo y del radio \texttt{0,25}:} En la ablación se evaluaron tres brazos con ventana (\texttt{win\_\allowbreak{}adapt}, \texttt{win\_\allowbreak{}fixed25}, \texttt{win\_\allowbreak{}fixed10}). Tras observar que \texttt{P1–P3} fallaron y que \texttt{win\_\allowbreak{}fixed25} obtuvo la media más alta (\texttt{30,04 \%}, \texttt{+3,75 pp} sobre \texttt{CHVEI\_\allowbreak{}ard}, $p_{\text{bloq}} = 0,085$ en \texttt{summary.\allowbreak{}json} / \texttt{0,087} en \texttt{posthoc\_\allowbreak{}fixed25\_\allowbreak{}vs\_\allowbreak{}chvei.\allowbreak{}json}), se descartaron los otros dos brazos y se seleccionó el mejor de los tres sobre el \textbf{mismo banco fijo de cuatro pórticos A–D}.
+\item \textbf{Duplicación del tamaño muestral a 60 semillas:} Con la desviación típica observada entre bloques de semilla en la ablación ($\text{SD} \approx 11,3\text{--}13,9\text{ pp}$, $\text{SE}_{n=30} \approx 2,07\text{--}2,54\text{ pp}$), un efecto verdadero de \texttt{+3,75} a \texttt{+5,5 pp} tenía potencia insuficiente con $n=30$ (\texttt{53,9 \%} con ajuste de Holm para \texttt{+5,46 pp}), mientras que subir a $n=60$ reduce el error estándar a \texttt{\textasciitilde{}1,5–1,6 pp} (\texttt{1,60 pp} observado), otorgando potencia \texttt{> 85 \%} para efectos de \texttt{\textasciitilde{}5 pp}. Dimensionar $n=60$ usando la varianza de la etapa previa en semillas independientes es estadísticamente legítimo y recomendable; en cambio, haber elegido $r_0 = 0,25$ sobre los mismos cuatro pórticos A–D implica que la optimización implícita de $r_0 \in \{0,10; \text{adapt}; 0,25\}$ es condicional a la geometría de A–D y no se ha validado en pórticos nuevos fuera del banco.
+\end{itemize}
+\end{enumerate}
+
+
+\section*{4. Reproducibilidad y recálculo}\addcontentsline{toc}{section}{4. Reproducibilidad y recálculo}
+
+\subsection*{4.1. Pruebas unitarias y reejecución exacta de las 1 440 trayectorias}\addcontentsline{toc}{subsection}{4.1. Pruebas unitarias y reejecución exacta de las 1 440 trayectorias}
+
+\begin{itemize}
+\item \textbf{Pruebas unitarias:} Las 23 pruebas de \texttt{test\_\allowbreak{}window\_\allowbreak{}ablation\_\allowbreak{}2d} (7), \texttt{test\_\allowbreak{}planar\_\allowbreak{}oracle\_\allowbreak{}suite} (2), \texttt{test\_\allowbreak{}mix\_\allowbreak{}c\_\allowbreak{}anchor} (10) y \texttt{test\_\allowbreak{}loka\_\allowbreak{}suite} (4) pasaron en \texttt{0,985 s} (\texttt{OK}).
+\item \textbf{Reejecución completa:} Al reejecutar \texttt{window\_\allowbreak{}ablation\_\allowbreak{}2d.\allowbreak{}json} (\texttt{720} corridas en \texttt{rerun\_\allowbreak{}ablation/\allowbreak{}}) y \texttt{confirm\_\allowbreak{}fixed25\_\allowbreak{}2d.\allowbreak{}json} (\texttt{720} corridas en \texttt{rerun\_\allowbreak{}confirm/\allowbreak{}}), \texttt{02\_\allowbreak{}verify\_\allowbreak{}reproducibility.\allowbreak{}py} verificó \textbf{\texttt{0} discrepancias de \texttt{design\_\allowbreak{}id}} paso a paso en las \texttt{1 440} corridas, \textbf{\texttt{0} discrepancias de regla}, diferencia máxima absoluta \texttt{0,0} en todas las curvas, filas y \texttt{summary.\allowbreak{}json}, e identidad carácter por carácter de ambos \texttt{summary.\allowbreak{}txt}. Incluso ejecutando la ablación bajo el commit posterior \texttt{9242005}, los \texttt{720} resultados son bit a bit idénticos a los obtenidos bajo \texttt{0f8cfe0}.
+\end{itemize}
+
+\subsection*{4.2. Geometría recalculada de los frentes verdaderos y regiones de rodilla}\addcontentsline{toc}{subsection}{4.2. Geometría recalculada de los frentes verdaderos y regiones de rodilla}
+
+El script autónomo \texttt{03\_\allowbreak{}independent\_\allowbreak{}recalc.\allowbreak{}py} (sin importar ningún módulo de \texttt{src/\allowbreak{}} ni de \texttt{tests/\allowbreak{}}) reconstruyó los catálogos de 625 diseños, los frentes de Pareto verdaderos, \texttt{lower}, \texttt{span} y \texttt{hv\_\allowbreak{}reference} con diferencia exacta \texttt{0,00e+00} frente a \texttt{reference\_\allowbreak{}\{A.\allowbreak{}.\allowbreak{}D\}.\allowbreak{}json}, y verificó las \texttt{1 440} curvas paso a paso con error máximo \texttt{0,0}:
+
+\begin{landscape}
+\begingroup\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.042\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.060\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.060\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.048\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.238\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.143\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.238\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.143\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Pórtico} & \textbf{Frente $|F|$} & \textbf{Interiores} & \textbf{\texttt{hv\_\allowbreak{}ref}} & \textbf{Rodilla cuerda $z^{\text{cuerda}}$ (índice)} & \textbf{Pts cuerda $\rho=0,1 / 0,2$} & \textbf{Rodilla utopía $z^{\text{utopía}}$ (índice)} & \textbf{Pts utopía $\rho=0,1 / 0,2$} \\
+\midrule
+\endhead
+\textbf{A} & 31 & 29 & \texttt{0,896053} & \texttt{(0,315; 0,459)} (\texttt{\#14}) & \texttt{4 /\allowbreak{} 9} & \texttt{(0,315; 0,459)} (\texttt{\#14}) & \texttt{4 /\allowbreak{} 9} \\
+\textbf{B} & 29 & 27 & \texttt{0,808435} & \texttt{(0,149; 0,661)} (\texttt{\#6}) & \texttt{4 /\allowbreak{} 8} & \texttt{(0,386; 0,433)} (\texttt{\#14}) & \texttt{4 /\allowbreak{} 8} \\
+\textbf{C} & 32 & 30 & \texttt{0,782009} & \texttt{(0,145; 0,703)} (\texttt{\#7}) & \texttt{5 /\allowbreak{} 10} & \texttt{(0,382; 0,473)} (\texttt{\#17}) & \texttt{5 /\allowbreak{} 10} \\
+\textbf{D} & 31 & 29 & \texttt{0,842197} & \texttt{(0,116; 0,671)} (\texttt{\#4}) & \texttt{4 /\allowbreak{} 7} & \texttt{(0,347; 0,468)} (\texttt{\#12}) & \texttt{6 /\allowbreak{} 10} \\
+\bottomrule
+\end{longtable}
+\endgroup
+\end{landscape}
+
+> \textbf{Observación geométrica clave:} Solo en el pórtico A coinciden la rodilla por cuerda y la rodilla por distancia euclídea a la utopía (\texttt{\#14}). En \textbf{B, C y D}, la rodilla por cuerda se ubica en un codo agudo de baja masa ($z_1 \in [0,116; 0,149]$), mientras que la rodilla por utopía se ubica en el centro equilibrado del frente ($z_1 \in [0,347; 0,386]$), a distancia $> 0,30$, por lo que sus vecindades $\rho = 0,1$ son \textbf{completamente disjuntas}.
+
+\subsection*{4.3. Tabla exhaustiva «reportado frente a recalculado» (\texttt{181/\allowbreak{}181} cifras verificadas)}\addcontentsline{toc}{subsection}{4.3. Tabla exhaustiva «reportado frente a recalculado» (\texttt{181/\allowbreak{}181} cifras verificadas)}
+
+Se comprobaron las \textbf{181 cifras numéricas} contenidas en ambos informes con tolerancia explícita de media unidad del último decimal impreso (\texttt{$\pm$0,005} para 2 decimales, \texttt{$\pm$0,05} para 1 decimal, \texttt{$\pm$0,0005} / \texttt{$\pm$0,00005} para valores $p$ a 3 / 4 decimales y \texttt{0} para conteos enteros). Las \texttt{181/\allowbreak{}181} cifras coinciden dentro de la tolerancia de redondeo (el desglose individual completo consta en \texttt{verificacion.\allowbreak{}json -> independent\_\allowbreak{}recalculation -> reported\_\allowbreak{}vs\_\allowbreak{}recalculated}).
+
+\subsubsection*{A. Informe \texttt{Ablacion\_\allowbreak{}Ventana\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md} — Tabla de medias (\texttt{120} pares)}\addcontentsline{toc}{subsubsection}{A. Informe \texttt{Ablacion\_\allowbreak{}Ventana\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md} — Tabla de medias (\texttt{120} pares)}
+
+\begin{landscape}
+\begingroup\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.066\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.172\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.172\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.172\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.128\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.119\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.141\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Brazo} & \textbf{Rodilla cuerda $\rho=0,1$ (rep. / recalc.)} & \textbf{Rodilla cuerda $\rho=0,2$ (rep. / recalc.)} & \textbf{Rodilla utopía $\rho=0,1$ (rep. / recalc.)} & \textbf{Cobertura HV (rep. / recalc.)} & \textbf{Interiores (rep. / recalc.)} & \textbf{\emph{(Utopía $\rho=0,2$ en \texttt{summary.\allowbreak{}json})}} \\
+\midrule
+\endhead
+\texttt{random @50} & \texttt{8,25} / \texttt{8,2500} & \texttt{7,45} / \texttt{7,4514} & \texttt{8,26} / \texttt{8,2639} & \texttt{86,21} / \texttt{86,2060} & \texttt{2,26} / \texttt{2,2583} & \texttt{8,2431} \\
+\texttt{NSGA-II @50} & \texttt{8,92} / \texttt{8,9167} & \texttt{9,01} / \texttt{9,0089} & \texttt{11,36} / \texttt{11,3611} & \texttt{86,64} / \texttt{86,6378} & \texttt{2,95} / \texttt{2,9500} & \texttt{10,7708} \\
+\texttt{CHVEI\_\allowbreak{}ard @50} & \texttt{26,29} / \texttt{26,2917} & \texttt{27,07} / \texttt{27,0747} & \texttt{21,32} / \texttt{21,3194} & \texttt{94,57} / \texttt{94,5675} & \texttt{8,12} / \texttt{8,1250}* & \texttt{24,0926} \\
+\texttt{win\_\allowbreak{}adapt @50} & \texttt{28,54} / \texttt{28,5417} & \texttt{29,32} / \texttt{29,3198} & \texttt{28,12} / \texttt{28,1250}* & \texttt{90,41} / \texttt{90,4143} & \texttt{7,21} / \texttt{7,2083} & \texttt{30,0370} \\
+\texttt{win\_\allowbreak{}fixed25 @50} & \texttt{30,04} / \texttt{30,0417} & \texttt{31,16} / \texttt{31,1614} & \texttt{24,47} / \texttt{24,4722} & \texttt{92,71} / \texttt{92,7090} & \texttt{8,25} / \texttt{8,2500} & \texttt{28,1227} \\
+\texttt{win\_\allowbreak{}fixed10 @50} & \texttt{27,92} / \texttt{27,9167} & \texttt{29,84} / \texttt{29,8380} & \texttt{28,29} / \texttt{28,2917} & \texttt{89,94} / \texttt{89,9353} & \texttt{7,35} / \texttt{7,3500} & \texttt{31,1713} \\
+\texttt{NSGA-II @125} & \texttt{38,25} / \texttt{38,2500} & \texttt{34,72} / \texttt{34,7249} & \texttt{38,92} / \texttt{38,9167} & \texttt{94,34} / \texttt{94,3432} & \texttt{10,02} / \texttt{10,0167} & \texttt{35,6921} \\
+\bottomrule
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\emph{\textasteriskcentered{}Nota: \texttt{8,1250 $\to$ 8,12} y \texttt{28,1250 $\to$ 28,12} corresponden al redondeo bancario al par estándar de Python (\texttt{f"\{x:.\allowbreak{}2f\}"}).}
+
+\subsubsection*{B. Informe \texttt{Ablacion\_\allowbreak{}Ventana\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md} — Contrastes prerregistrados, secundarios, igualación y diagnóstico}\addcontentsline{toc}{subsubsection}{B. Informe \texttt{Ablacion\_\allowbreak{}Ventana\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md} — Contrastes prerregistrados, secundarios, igualación y diagnóstico}
+
+\begin{landscape}
+\begingroup\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.225\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.234\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.229\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.253\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.029\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Magnitud en \texttt{Ablacion\_\allowbreak{}Ventana\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md}} & \textbf{Reportado} & \textbf{Recalculado exacto (\texttt{analysis\_\allowbreak{}seed=20261126})} & \textbf{Verificación independiente (\texttt{20k} / DP exacto)} & \textbf{Estado} \\
+\midrule
+\endhead
+\textbf{P1} \texttt{win\_\allowbreak{}adapt - win\_\allowbreak{}fixed25} (\texttt{cuerda 0,1}) & \texttt{-1,50 [-6,42; +3,33]} & \texttt{-1,5000 [-6,4167; +3,3333]} & \texttt{[-6,3750; +3,3750]} & Exacto \\
+\textbf{P1} \texttt{p\_\allowbreak{}bloq /\allowbreak{} p\_\allowbreak{}Holm /\allowbreak{} p\_\allowbreak{}Wilc /\allowbreak{} G-E-P} & \texttt{0,570 /\allowbreak{} 1,000 /\allowbreak{} 0,893 /\allowbreak{} 34-50-36} & \texttt{0,5697 /\allowbreak{} 1,0000 /\allowbreak{} 0,8930 /\allowbreak{} 34-50-36} & $p_{\text{Wilc-DP}} = 0,8926$, $p_{\text{signos}} = 0,9050$ & Exacto \\
+\textbf{P2} \texttt{win\_\allowbreak{}adapt - win\_\allowbreak{}fixed10} (\texttt{cuerda 0,1}) & \texttt{+0,62 [-4,17; +5,46]} & \texttt{+0,6250 [-4,1667; +5,4583]} & \texttt{[-4,1667; +5,5000]} & Exacto \\
+\textbf{P2} \texttt{p\_\allowbreak{}bloq /\allowbreak{} p\_\allowbreak{}Holm /\allowbreak{} p\_\allowbreak{}Wilc /\allowbreak{} G-E-P} & \texttt{0,817 /\allowbreak{} 1,000 /\allowbreak{} 0,951 /\allowbreak{} 35-52-33} & \texttt{0,8170 /\allowbreak{} 1,0000 /\allowbreak{} 0,9505 /\allowbreak{} 35-52-33} & $p_{\text{Wilc-DP}} = 0,9492$, $p_{\text{signos}} = 0,9036$ & Exacto \\
+\textbf{P3} \texttt{win\_\allowbreak{}adapt - CHVEI\_\allowbreak{}ard} (\texttt{cuerda 0,1}) & \texttt{+2,25 [-2,42; +7,00]} & \texttt{+2,2500 [-2,4167; +7,0000]} & \texttt{[-2,5000; +7,0833]} & Exacto \\
+\textbf{P3} \texttt{p\_\allowbreak{}bloq /\allowbreak{} p\_\allowbreak{}Holm /\allowbreak{} p\_\allowbreak{}Wilc /\allowbreak{} G-E-P} & \texttt{0,376 /\allowbreak{} 1,000 /\allowbreak{} 0,269 /\allowbreak{} 32-59-29} & \texttt{0,3759 /\allowbreak{} 1,0000 /\allowbreak{} 0,2686 /\allowbreak{} 32-59-29} & $p_{\text{Wilc-DP}} = 0,2694$, $p_{\text{signos}} = 0,7982$ & Exacto \\
+\texttt{win\_\allowbreak{}adapt - CHVEI\_\allowbreak{}ard} HV y G/E/P & \texttt{-4,15 [-4,71; -3,61]}, \texttt{9/\allowbreak{}0/\allowbreak{}111} & \texttt{-4,1532 [-4,7125; -3,6109]}, \texttt{9/\allowbreak{}0/\allowbreak{}111} & \texttt{[-4,7056; -3,6158]} & Exacto \\
+\texttt{win\_\allowbreak{}adapt - CHVEI\_\allowbreak{}ard} \texttt{utopía 0,1} & \texttt{+6,81 [+2,18; +11,42]} & \texttt{+6,8056 [+2,1806; +11,4167]} & $p_{\text{Wilc-DP}} = 0,0029$ & Exacto \\
+\texttt{win\_\allowbreak{}adapt - CHVEI\_\allowbreak{}ard} \texttt{utopía 0,2} & \texttt{+5,94 [+2,80; +9,34]} & \texttt{+5,9444 [+2,8008; +9,3404]} & $p_{\text{Wilc-DP}} = 0,0007$ & Exacto \\
+\texttt{win\_\allowbreak{}adapt - win\_\allowbreak{}fixed25} HV & \texttt{-2,29 [-2,79; -1,84]} & \texttt{-2,2946 [-2,7942; -1,8353]} & $p_{\text{bloq}} = 5,0 \times 10^{-5}$ & Exacto \\
+\texttt{win\_\allowbreak{}adapt - NSGA-II@50} (\texttt{cuerda 0,1} / HV) & \texttt{+19,6 pp} / \texttt{+3,8 pp} & \texttt{+19,6250 pp} / \texttt{+3,7766 pp} & Gana en las 6 métricas & Exacto \\
+\texttt{win\_\allowbreak{}adapt - NSGA-II@125} (todas las métricas) & «pierde en todo» & \texttt{-9,71}, \texttt{-5,41}, \texttt{-10,79}, \texttt{-5,66}, \texttt{-3,93}, \texttt{-2,81} & Negativo en las 6 métricas & Exacto \\
+Igualación \texttt{NSGA-II} a \texttt{win\_\allowbreak{}adapt@50} en HV & Mediana \texttt{78,5}; cruce \texttt{73} & \texttt{78,5} (\texttt{104/\allowbreak{}120} alcanzan); cruce \texttt{73} & Mediana cond. \texttt{78,5} (\texttt{120/\allowbreak{}120}) & Exacto \\
+Igualación \texttt{NSGA-II} a \texttt{win\_\allowbreak{}adapt@50} en \texttt{cuerda 0,1} & Mediana \texttt{59}; cruce \texttt{103} & \texttt{59,0} (\texttt{91/\allowbreak{}120} alcanzan); cruce \texttt{103} & \texttt{52/\allowbreak{}120} empatan en \texttt{B=20}; cond. \texttt{113,5} & Exacto \\
+Por pórtico \texttt{P3} (A; B descriptivo) & A \texttt{+8,3 [+2,5; +14,2]}; B neg. & A \texttt{+8,33 [+2,50; +14,17]}; B \texttt{-5,83 [-15,00; +2,50]} & C \texttt{+0,67}; D \texttt{+5,83} & Exacto \\
+Diagnóstico 10 semillas antiguas (\texttt{40} pares) & \texttt{CHVEI 28,38 \%}, \texttt{adapt 29,88 \%}; HV \texttt{94,46 \%}, \texttt{89,09 \%} & \texttt{28,3750 \%}, \texttt{29,8750 \%}; HV \texttt{94,4629 \%}, \texttt{89,0871 \%} & Reproducido en \texttt{04\_\allowbreak{}audit\_\allowbreak{}\char42{}.\allowbreak{}py} & Exacto \\
+\bottomrule
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\subsubsection*{C. Informe \texttt{Confirmacion\_\allowbreak{}Ventana\_\allowbreak{}Fija\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md} — Tabla de medias (\texttt{240} pares)}\addcontentsline{toc}{subsubsection}{C. Informe \texttt{Confirmacion\_\allowbreak{}Ventana\_\allowbreak{}Fija\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md} — Tabla de medias (\texttt{240} pares)}
+
+\begin{landscape}
+\begingroup\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.075\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.154\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.154\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.154\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.154\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.144\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.134\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Brazo} & \textbf{Cuerda $\rho=0,1$ (rep. / recalc.)} & \textbf{Cuerda $\rho=0,2$ (rep. / recalc.)} & \textbf{Utopía $\rho=0,1$ (rep. / recalc.)} & \textbf{Utopía $\rho=0,2$ (rep. / recalc.)} & \textbf{Cobertura HV (rep. / recalc.)} & \textbf{Interiores (rep. / recalc.)} \\
+\midrule
+\endhead
+\texttt{NSGA-II @50} & \texttt{11,42} / \texttt{11,4167} & \texttt{11,23} / \texttt{11,2292} & \texttt{10,51} / \texttt{10,5069} & \texttt{11,07} / \texttt{11,0729} & \texttt{87,10} / \texttt{87,1027} & \texttt{3,19} / \texttt{3,1917} \\
+\texttt{CHVEI\_\allowbreak{}ard @50} & \texttt{27,42} / \texttt{27,4167} & \texttt{26,12} / \texttt{26,1167} & \texttt{17,53} / \texttt{17,5278} & \texttt{20,65} / \texttt{20,6539} & \texttt{94,64} / \texttt{94,6393} & \texttt{7,87} / \texttt{7,8667} \\
+\texttt{win\_\allowbreak{}fixed25 @50} & \texttt{32,88} / \texttt{32,8750} & \texttt{33,31} / \texttt{33,3117} & \texttt{24,08} / \texttt{24,0764} & \texttt{28,42} / \texttt{28,4248} & \texttt{92,86} / \texttt{92,8591} & \texttt{8,26} / \texttt{8,2583} \\
+\texttt{NSGA-II @125} & \texttt{34,62} / \texttt{34,6250}* & \texttt{33,12} / \texttt{33,1197} & \texttt{34,14} / \texttt{34,1389} & \texttt{33,14} / \texttt{33,1435} & \texttt{94,20} / \texttt{94,2023} & \texttt{9,79} / \texttt{9,7875} \\
+\bottomrule
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\subsubsection*{D. Informe \texttt{Confirmacion\_\allowbreak{}Ventana\_\allowbreak{}Fija\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md} — Contrastes prerregistrados, secundarios e igualación}\addcontentsline{toc}{subsubsection}{D. Informe \texttt{Confirmacion\_\allowbreak{}Ventana\_\allowbreak{}Fija\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md} — Contrastes prerregistrados, secundarios e igualación}
+
+\begin{landscape}
+\begingroup\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.225\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.208\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.221\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.268\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.048\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Magnitud en \texttt{Confirmacion\_\allowbreak{}Ventana\_\allowbreak{}Fija\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md}} & \textbf{Reportado} & \textbf{Recalculado exacto (\texttt{analysis\_\allowbreak{}seed=20261128})} & \textbf{Verificación independiente (\texttt{20k} / DP exacto)} & \textbf{Estado} \\
+\midrule
+\endhead
+Origen post hoc ablación (\texttt{win\_\allowbreak{}fixed25 - CHVEI\_\allowbreak{}ard}) & \texttt{+3,75 [-0,12; +7,79]} & \texttt{+3,7500 [-0,1250; +7,7917]} & $p_{\text{bloq}} = 0,0852$ (\texttt{32/\allowbreak{}66/\allowbreak{}22}) & Exacto \\
+\textbf{C1} \texttt{win\_\allowbreak{}fixed25 - CHVEI\_\allowbreak{}ard} (\texttt{cuerda 0,1}) & \texttt{+5,46 [+2,29; +8,56]} & \texttt{+5,4583 [+2,2911; +8,5625]} & \texttt{[+2,3542; +8,5625]} & Exacto \\
+\textbf{C1} \texttt{p\_\allowbreak{}bloq /\allowbreak{} p\_\allowbreak{}Holm /\allowbreak{} p\_\allowbreak{}Wilc /\allowbreak{} p\_\allowbreak{}signos /\allowbreak{} G-E-P} & \texttt{0,0016 /\allowbreak{} 0,0016 /\allowbreak{} 0,0007 /\allowbreak{} 0,0003 /\allowbreak{} 83-115-42} & \texttt{0,00165 /\allowbreak{} 0,00165 /\allowbreak{} 0,00074 /\allowbreak{} 0,00031 /\allowbreak{} 83-115-42} & $p_{\text{Wilc-DP}} = 0,00065$, $p_{\text{Wilc-semilla}} = 0,00127$ & Exacto \\
+\textbf{C2} \texttt{win\_\allowbreak{}fixed25 - NSGA-II@50} (\texttt{cuerda 0,1}) & \texttt{+21,46 [+18,33; +24,56]} & \texttt{+21,4583 [+18,3333; +24,5625]} & \texttt{[+18,3542; +24,5417]} & Exacto \\
+\textbf{C2} \texttt{p\_\allowbreak{}bloq /\allowbreak{} p\_\allowbreak{}Holm /\allowbreak{} p\_\allowbreak{}Wilc /\allowbreak{} p\_\allowbreak{}signos /\allowbreak{} G-E-P} & \texttt{<0,0001 /\allowbreak{} 0,0001 /\allowbreak{} <0,0001 /\allowbreak{} <0,0001 /\allowbreak{} 155-69-16} & \texttt{0,000050 /\allowbreak{} 0,000100 /\allowbreak{} 2,0e-23 /\allowbreak{} 9,8e-28 /\allowbreak{} 155-69-16} & \texttt{1/\allowbreak{}20001 = 5,0e-5}, \texttt{Holm = 2/\allowbreak{}20001 = 1,0e-4} & Exacto \\
+\texttt{win\_\allowbreak{}fixed25 - CHVEI\_\allowbreak{}ard} \texttt{cuerda 0,2} & \texttt{+7,19 [+5,10; +9,27]} & \texttt{+7,1949 [+5,0970; +9,2655]} & $p_{\text{Wilc-DP}} = 2,3 \times 10^{-9}$ & Exacto \\
+\texttt{win\_\allowbreak{}fixed25 - CHVEI\_\allowbreak{}ard} \texttt{utopía 0,1} & \texttt{+6,55 [+4,08; +9,06]} & \texttt{+6,5486 [+4,0833; +9,0556]} & $p_{\text{Wilc-DP}} = 7,4 \times 10^{-6}$ & Exacto \\
+\texttt{win\_\allowbreak{}fixed25 - CHVEI\_\allowbreak{}ard} \texttt{utopía 0,2} & \texttt{+7,77 [+5,93; +9,74]} & \texttt{+7,7708 [+5,9316; +9,7400]} & $p_{\text{Wilc-DP}} = 1,9 \times 10^{-11}$ & Exacto \\
+\texttt{win\_\allowbreak{}fixed25 - CHVEI\_\allowbreak{}ard} \texttt{interiores} & \texttt{+0,39 [+0,06; +0,71]} & \texttt{+0,3917 [+0,0625; +0,7125]} & \texttt{99/\allowbreak{}54/\allowbreak{}87}, $p_{\text{bloq}} = 0,0195$ & Exacto \\
+\texttt{win\_\allowbreak{}fixed25 - CHVEI\_\allowbreak{}ard} \texttt{HV} & \texttt{-1,78 [-2,11; -1,45]} & \texttt{-1,7802 [-2,1107; -1,4453]} & \texttt{56/\allowbreak{}0/\allowbreak{}184}, $p_{\text{bloq}} = 5,0 \times 10^{-5}$ & Exacto \\
+\texttt{win\_\allowbreak{}fixed25@50 - NSGA-II@125} \texttt{cuerda 0,1} & \texttt{-1,75 [-6,27; +2,73]} & \texttt{-1,7500 [-6,2708; +2,7292]} & $p_{\text{bloq}} = 0,4499$ & Exacto \\
+\texttt{win\_\allowbreak{}fixed25@50 - NSGA-II@125} \texttt{cuerda 0,2} & \texttt{+0,19 [-2,96; +3,38]} & \texttt{+0,1920 [-2,9555; +3,3825]} & $p_{\text{bloq}} = 0,9061$ & Exacto \\
+\texttt{win\_\allowbreak{}fixed25@50 - NSGA-II@125} \texttt{utopía 0,1} & \texttt{-10,06 [-13,55; -6,60]} & \texttt{-10,0625 [-13,5490; -6,6042]} & $p_{\text{bloq}} = 5,0 \times 10^{-5}$ & Exacto \\
+\texttt{win\_\allowbreak{}fixed25@50 - NSGA-II@125} \texttt{HV} & \texttt{-1,34 [-1,75; -0,92]} & \texttt{-1,3432 [-1,7525; -0,9238]} & $p_{\text{bloq}} = 5,0 \times 10^{-5}$ & Exacto \\
+\texttt{CHVEI\_\allowbreak{}ard@50 - NSGA-II@125} \texttt{HV} & \texttt{+0,44 [-0,07; +0,94]} & \texttt{+0,4370 [-0,0686; +0,9410]} & Pierde en las 4 métricas de rodilla & Exacto \\
+Igualación \texttt{NSGA-II} en \texttt{cuerda 0,1} & Mediana \texttt{78,5} (\texttt{170/\allowbreak{}240}); cruce \texttt{120} & \texttt{78,5} (\texttt{170/\allowbreak{}240}); cruce \texttt{120} & \texttt{62/\allowbreak{}240} empatan en \texttt{B=20}; cond. \texttt{106,5} & Exacto \\
+Igualación \texttt{NSGA-II} en \texttt{HV} & Mediana \texttt{103,5}; cruce \texttt{105} & \texttt{103,5} (\texttt{162/\allowbreak{}240}); cruce \texttt{105} & \texttt{0/\allowbreak{}240} empatan en \texttt{B=20}; cond. \texttt{103,5} & Exacto \\
+Por pórtico \textbf{C1} (\texttt{A /\allowbreak{} B /\allowbreak{} C /\allowbreak{} D}) & \texttt{+6,25 /\allowbreak{} +7,50 /\allowbreak{} +2,67 /\allowbreak{} +5,42} & \texttt{+6,250 /\allowbreak{} +7,500 /\allowbreak{} +2,667 /\allowbreak{} +5,417} & IC95 coinciden al centésimo en los 4 & Exacto \\
+Ganancia media en puntos de rodilla/corrida & «unos 0,25 puntos» (\texttt{115/\allowbreak{}240} empates) & \textbf{\texttt{+0,2250} puntos/corrida} (\texttt{+54} en \texttt{240}) & Histograma: \texttt{-3:2, -2:7, -1:33, 0:115, +1:63, +2:17, +3:2, +4:1} & Consistente \\
+\bottomrule
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\subsection*{4.4. Revisión de la implementación estadística (\texttt{tests/\allowbreak{}run\_\allowbreak{}window\_\allowbreak{}ablation\_\allowbreak{}2d.\allowbreak{}py:192-264})}\addcontentsline{toc}{subsection}{4.4. Revisión de la implementación estadística (\texttt{tests/\allowbreak{}run\_\allowbreak{}window\_\allowbreak{}ablation\_\allowbreak{}2d.\allowbreak{}py:192-264})}
+
+\begin{enumerate}
+\item \textbf{\texttt{block\_\allowbreak{}bootstrap} (\texttt{líneas 192-199}):} Remuestrea bloques completos de semilla con reemplazo (\texttt{20 000} réplicas) y pondera por tamaño de bloque (\texttt{sums[idx].\allowbreak{}sum(axis=1) /\allowbreak{} sizes[idx].\allowbreak{}sum(axis=1)}), lo cual coincide exactamente con la media de medias por semilla porque todo bloque tiene 4 pórticos.
+\item \textbf{\texttt{block\_\allowbreak{}sign\_\allowbreak{}flip\_\allowbreak{}p} (\texttt{líneas 202-207}):} Aplica permutación bilateral de signos por bloque con el estimador insesgado de Phipson y Smyth \texttt{(conteo + 1) /\allowbreak{} (reps + 1)}. Esto explica por qué en \texttt{C2} (\texttt{0} permutaciones extremas de \texttt{20 000}) \texttt{p\_\allowbreak{}block\_\allowbreak{}perm = 1/\allowbreak{}20001 = 0,000050} se formatea como \texttt{<0,0001}, mientras que tras multiplicar por $m=2$ en Holm resulta \texttt{2/\allowbreak{}20001 = 0,000100}.
+\item \textbf{\texttt{holm} (\texttt{líneas 248-254}):} Implementa correctamente el ajuste escalonado de Holm–Bonferroni con imposición de monotonía acumulada (\texttt{max(running, min(1.\allowbreak{}0, (m - rank) \char42{} p))}).
+\item \textbf{\texttt{wilcoxon\_\allowbreak{}p} (\texttt{líneas 210-235}):}
+\begin{itemize}
+\item \emph{Corrección por continuidad (\texttt{línea 234}):} Aunque la expresión \texttt{w - mean - 0.\allowbreak{}5 \char42{} np.\allowbreak{}sign(w - mean)} invertiría signo si $0 < |W^+ - \mu| < 0,5$, se demostró algebraicamente en \texttt{03\_\allowbreak{}independent\_\allowbreak{}recalc.\allowbreak{}py} que tanto $2W^+$ (suma de rangos medios semienteros) como $2\mu = n(n+1)/2$ son siempre enteros, por lo que $|W^+ - \mu| \in \{0; 0,5; 1,0; \dots\}$ y jamás cae en $(0; 0,5)$. Frente al valor $p$ exacto de permutación calculado por programación dinámica entera sobre $2r_i$, la aproximación normal en \texttt{C1} da \texttt{0,00074} frente a \texttt{0,00065} exacto.
+\item \emph{Defecto real en empates flotantes (\texttt{líneas 224 y 230}):} documentado abajo como Hallazgo H3.
+\end{itemize}
+\end{enumerate}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{../auditoria-confirmacion-2d/figuras/diagnostico_auditoria_2d.png}
+\caption*{Síntesis diagnóstica de la auditoría independiente}
+\end{figure}
+
+
+\section*{5. Hallazgos}\addcontentsline{toc}{section}{5. Hallazgos}
+
+No se encontró ningún defecto de severidad \textbf{crítica} que invalide o invierta las decisiones prerregistradas de la ablación ni de la confirmación. Se documentan dos hallazgos \textbf{importantes} y cuatro \textbf{menores}:
+
+\subsection*{H1 — Defecto de «trinquete» monótono en las ventanas de radio fijo (\texttt{win\_\allowbreak{}fixed25} y \texttt{win\_\allowbreak{}fixed10})}\addcontentsline{toc}{subsection}{H1 — Defecto de «trinquete» monótono en las ventanas de radio fijo (\texttt{win\_\allowbreak{}fixed25} y \texttt{win\_\allowbreak{}fixed10})}
+\begin{itemize}
+\item \textbf{Severidad:} Importante (defecto algorítmico verificado; no cambia las conclusiones prerregistradas tras recalcular).
+\item \textbf{Evidencia:} \texttt{03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado/\allowbreak{}src/\allowbreak{}experiments/\allowbreak{}geometry\_\allowbreak{}ablation.\allowbreak{}py:709-724}, \texttt{03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado/\allowbreak{}config/\allowbreak{}window\_\allowbreak{}ablation\_\allowbreak{}2d.\allowbreak{}json:16-19}, \texttt{03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado/\allowbreak{}config/\allowbreak{}confirm\_\allowbreak{}fixed25\_\allowbreak{}2d.\allowbreak{}json:16-17} y \texttt{03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado/\allowbreak{}tests/\allowbreak{}test\_\allowbreak{}window\_\allowbreak{}ablation\_\allowbreak{}2d.\allowbreak{}py:78-79}.
+\item \textbf{Mecanismo:} Las ventanas fijas se configuraron reutilizando \texttt{update\_\allowbreak{}anchor\_\allowbreak{}centered\_\allowbreak{}branch} con \texttt{expand = 1.\allowbreak{}0} y \texttt{contract = 1.\allowbreak{}0}. Sin embargo, la línea \texttt{709} toma \texttt{r\_\allowbreak{}prev = float(prev\_\allowbreak{}state["r\_\allowbreak{}applied"])} (el radio aplicado en el paso previo, no \texttt{r\_\allowbreak{}init}) y calcula \texttt{r\_\allowbreak{}prop = 1.\allowbreak{}0 \char42{} r\_\allowbreak{}prev}. Cuando en un paso $t$ el piso de 3 diseños elegibles en el frente (\texttt{r\_\allowbreak{}floor}) supera $r_0$, las líneas \texttt{723-724} elevan \texttt{r\_\allowbreak{}applied = r\_\allowbreak{}floor}. En todos los pasos posteriores $s > t$ de esa rama (\texttt{knee} o \texttt{gap}), aunque \texttt{r\_\allowbreak{}floor} vuelva a caer por debajo de $r_0$, el radio propuesto permanece atrapado en $r_{\text{applied},t} > r_0$. Es decir, el código ejecuta $r_t = \max_{s \le t}(r_0, r_{\text{floor},s})$ en lugar de $r_t = \max(r_0, r_{\text{floor},t})$. La prueba \texttt{test\_\allowbreak{}fixed\_\allowbreak{}window\_\allowbreak{}keeps\_\allowbreak{}radius\_\allowbreak{}and\_\allowbreak{}shared\_\allowbreak{}initial} (\texttt{línea 79}) no lo detectó porque solo verifica \texttt{abs(x - 0.\allowbreak{}25) < 1e-12 or x > 0.\allowbreak{}25} sin exigir que \texttt{x > 0.\allowbreak{}25} ocurra únicamente cuando el piso está activo en ese mismo paso.
+\item \textbf{Incidencia e impacto verificados (\texttt{04\_\allowbreak{}audit\_\allowbreak{}protocol\_\allowbreak{}fairness\_\allowbreak{}validity.\allowbreak{}py}):}
+\begin{itemize}
+\item En \textbf{\texttt{win\_\allowbreak{}fixed25} de Confirmación (\texttt{7 200} pasos, 240 corridas):} el piso de 3 elegibles superó \texttt{0,25} en \textbf{\texttt{2} pasos} (\texttt{2} corridas: \texttt{A/\allowbreak{}910394063} y \texttt{B/\allowbreak{}2400345993}), pero el trinquete mantuvo $r_{\text{applied}} > 0,25$ sin piso activo durante \textbf{\texttt{23} pasos} subsiguientes (hasta \texttt{r = 0,363}). Al reejecutar sin trinquete (\texttt{prev\_\allowbreak{}anchors=None}), solo cambian \texttt{2/\allowbreak{}240} trayectorias y \textbf{\texttt{C1} permanece exactamente en \texttt{+5,4583 pp}} (\texttt{32,875 \%} vs \texttt{27,417 \%}, IC95 \texttt{[+2,35; +8,60]}, $p_{\text{bloq}} = 0,0009$), mientras el costo en HV pasa de \texttt{-1,7802} a \texttt{-1,7778 pp}.
+\item En \textbf{\texttt{win\_\allowbreak{}fixed25} de Ablación (\texttt{3 600} pasos, 120 corridas):} el piso superó \texttt{0,25} en \textbf{\texttt{3} pasos\textbf{ y el trinquete afectó }\texttt{37} pasos} (\texttt{3} corridas); sin trinquete cambian \texttt{2/\allowbreak{}120} trayectorias y \textbf{\texttt{P1} permanece idéntico en \texttt{-1,5000 pp}} (HV mejora de \texttt{92,71 \%} a \texttt{92,74 \%}).
+\item En \textbf{\texttt{win\_\allowbreak{}fixed10} de Ablación (\texttt{3 600} pasos, 120 corridas):} al ser $r_0 = 0,10$ más estrecho que el espaciamiento típico de 3 puntos del frente estimado, el piso actuó en \textbf{\texttt{47} pasos} (\texttt{35} corridas) y el trinquete arrastró un radio inflado sin piso activo en \textbf{\texttt{543} pasos (\texttt{15,1 \%} del total) a lo largo de \texttt{49/\allowbreak{}120} corridas (\texttt{40,8 \%})}, llegando hasta \texttt{r = 0,373}. Sin trinquete cambian \texttt{44/\allowbreak{}120} trayectorias: la media de \texttt{win\_\allowbreak{}fixed10} en \texttt{knee\_\allowbreak{}chord\_\allowbreak{}0.\allowbreak{}1} pasa de \texttt{27,92 \%} a \textbf{\texttt{27,79 \%}} (por lo que \texttt{P2 = win\_\allowbreak{}adapt - win\_\allowbreak{}fixed10} pasa de \texttt{+0,625 pp} a \textbf{\texttt{+0,750 pp}}, IC95 \texttt{[-4,42; +6,08]}, $p_{\text{bloq}} = 0,793$, $p_{\text{Holm}} = 1,000$) y su HV baja de \texttt{89,94 \%} a \texttt{89,73 \%}. Ninguna conclusión cambia.
+\end{itemize}
+\item \textbf{Corrección sugerida:} Cuando \texttt{expand == 1.\allowbreak{}0 and contract == 1.\allowbreak{}0} (o mediante un parámetro explícito \texttt{fixed\_\allowbreak{}radius=True} / pasando \texttt{prev\_\allowbreak{}anchors=None}), fijar \texttt{r\_\allowbreak{}prop = r\_\allowbreak{}init} en \texttt{geometry\_\allowbreak{}ablation.\allowbreak{}py:709} y fortalecer \texttt{test\_\allowbreak{}window\_\allowbreak{}ablation\_\allowbreak{}2d.\allowbreak{}py:79} para exigir \texttt{abs(r\_\allowbreak{}applied - r0) < 1e-12 or "+floor\_\allowbreak{}min\_\allowbreak{}eligible" in w["rule"]}.
+\end{itemize}
+
+\subsection*{H2 — Contradicción argumental entre la «Consecuencia para la tesis» del informe de ablación y el informe de confirmación}\addcontentsline{toc}{subsection}{H2 — Contradicción argumental entre la «Consecuencia para la tesis» del informe de ablación y el informe de confirmación}
+\begin{itemize}
+\item \textbf{Severidad:} Importante (coherencia científica entre entregables de la etapa 04).
+\item \textbf{Evidencia:} \texttt{04\_\allowbreak{}Analisis\_\allowbreak{}y\_\allowbreak{}Discusion/\allowbreak{}Ablacion\_\allowbreak{}Ventana\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md:84-89} frente a \texttt{04\_\allowbreak{}Analisis\_\allowbreak{}y\_\allowbreak{}Discusion/\allowbreak{}Confirmacion\_\allowbreak{}Ventana\_\allowbreak{}Fija\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md:40-43,66-77}.
+\item \textbf{Impacto:} El cierre del informe de ablación afirma que la hipótesis de mejora geométrica \emph{«con o sin ventana adaptativa [...] no se sostiene en este banco»} y que \emph{«sus ventajas en la región de compromiso desaparecen cuando el sustituto del competidor está bien especificado»}. Esa conclusión trataba un resultado no significativo con $n=30$ semillas (\texttt{win\_\allowbreak{}fixed25 - CHVEI\_\allowbreak{}ard = +3,75 pp}, $\text{SE} = 2,07\text{ pp}$, potencia de solo \texttt{53,9 \%} tras Holm para un efecto real de \texttt{+5,46 pp}) como demostración de efecto nulo. La confirmación posterior con $n=60$ semillas nuevas demostró que el efecto de \texttt{win\_\allowbreak{}fixed25} no desaparece (\texttt{+5,46 pp}, $p_{\text{Holm}} = 0,0016$), siendo ambas estimaciones plenamente consistentes entre sí ($\Delta = +1,71 \pm 2,61\text{ pp}$, $z = 0,65$, $p = 0,51$).
+\item \textbf{Corrección sugerida:} Añadir una nota de alcance al final de \texttt{Ablacion\_\allowbreak{}Ventana\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md} aclarando que la ablación refutó la \textbf{ley adaptativa de radio}, mientras que el efecto positivo pero moderado de la ventana fija \texttt{0,25} quedó pendiente de potencia y fue confirmado en \texttt{Confirmacion\_\allowbreak{}Ventana\_\allowbreak{}Fija\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md}.
+\end{itemize}
+
+\subsection*{H3 — Ruptura de empates exactos por error de \texttt{1 ULP} en \texttt{wilcoxon\_\allowbreak{}p}}\addcontentsline{toc}{subsection}{H3 — Ruptura de empates exactos por error de \texttt{1 ULP} en \texttt{wilcoxon\_\allowbreak{}p}}
+\begin{itemize}
+\item \textbf{Severidad:} Menor (no afecta a \texttt{knee\_\allowbreak{}chord\_\allowbreak{}0.\allowbreak{}1} ni a ninguna prueba principal por bloques).
+\item \textbf{Evidencia:} \texttt{03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado/\allowbreak{}tests/\allowbreak{}run\_\allowbreak{}window\_\allowbreak{}ablation\_\allowbreak{}2d.\allowbreak{}py:224,230}.
+\item \textbf{Mecanismo e impacto:} \texttt{wilcoxon\_\allowbreak{}p} agrupa rangos empatados con igualdad exacta en punto flotante (\texttt{sa[j + 1] == sa[i]}) y calcula la corrección de varianza con \texttt{np.\allowbreak{}unique(a, return\_\allowbreak{}counts=True)}. En regiones con cardinalidad \texttt{7} o \texttt{9} (\texttt{knee\_\allowbreak{}chord\_\allowbreak{}0.\allowbreak{}2} en A y D; \texttt{knee\_\allowbreak{}utopia\_\allowbreak{}0.\allowbreak{}1} en D con \texttt{6}; \texttt{knee\_\allowbreak{}utopia\_\allowbreak{}0.\allowbreak{}2} en A con \texttt{9}), incrementos racionales idénticos de un punto como \texttt{100\char42{}3/\allowbreak{}9 - 100\char42{}2/\allowbreak{}9 = 11,111111111111114} y \texttt{100\char42{}1/\allowbreak{}9 - 0 = 11,11111111111111} difieren en \texttt{3,55 $\times$ 10⁻¹⁵} (\texttt{1 ULP}). Esto rompe grupos de empate en \textbf{\texttt{13} contrastes secundarios de la ablación} (desviación máxima de $p$ de \texttt{0,0420} en \texttt{win\_\allowbreak{}adapt - win\_\allowbreak{}fixed10} sobre \texttt{knee\_\allowbreak{}utopia\_\allowbreak{}0.\allowbreak{}1}: \texttt{0,9179} $\to$ \texttt{0,8759}, DP exacto \texttt{0,8755}) y \textbf{\texttt{7} de la confirmación} (máxima \texttt{0,0538} en \texttt{win\_\allowbreak{}fixed25@50 - NSGA2@125} sobre \texttt{knee\_\allowbreak{}chord\_\allowbreak{}0.\allowbreak{}2}: \texttt{0,9029} $\to$ \texttt{0,9567}). En \texttt{knee\_\allowbreak{}chord\_\allowbreak{}0.\allowbreak{}1}, las regiones tienen \texttt{4, 4, 5, 4} puntos, cuyos porcentajes (\texttt{25,0} y \texttt{20,0}) son exactos en coma flotante binaria (\texttt{dif = 0,0}).
+\item \textbf{Corrección sugerida:} Redondear \texttt{a = np.\allowbreak{}round(np.\allowbreak{}abs(d), 11)} antes de ordenar y de invocar \texttt{np.\allowbreak{}unique}, tras filtrar \texttt{np.\allowbreak{}abs(d) > 1e-12}.
+\end{itemize}
+
+\subsection*{H4 — Masa puntual en $B = 20$ en la mediana de supervivencia de \texttt{evals\_\allowbreak{}to\_\allowbreak{}match}}\addcontentsline{toc}{subsection}{H4 — Masa puntual en $B = 20$ en la mediana de supervivencia de \texttt{evals\_\allowbreak{}to\_\allowbreak{}match}}
+\begin{itemize}
+\item \textbf{Severidad:} Menor (sesgo interpretativo si se cita la mediana sin el cruce de curvas medias).
+\item \textbf{Evidencia:} \texttt{03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado/\allowbreak{}tests/\allowbreak{}run\_\allowbreak{}window\_\allowbreak{}ablation\_\allowbreak{}2d.\allowbreak{}py:267-281}.
+\item \textbf{Impacto:} \texttt{evals\_\allowbreak{}to\_\allowbreak{}match} busca el primer $t \ge 20$ donde \texttt{NSGA-II} iguala el valor final del brazo focal en $B=50$. En métricas discretas de rodilla, cuando el brazo focal obtiene ganancia nula entre $B=20$ y $B=50$ (\texttt{62/\allowbreak{}240} pares = \texttt{25,8 \%} en \texttt{knee\_\allowbreak{}chord\_\allowbreak{}0.\allowbreak{}1} y \textbf{\texttt{87/\allowbreak{}240} pares = \texttt{36,2 \%} en \texttt{knee\_\allowbreak{}utopia\_\allowbreak{}0.\allowbreak{}1}} en Confirmación; \texttt{52/\allowbreak{}120} = \texttt{43,3 \%} en Ablación), el empate se registra instantáneamente en $t = 20$. Esa masa puntual en \texttt{20} desplaza la mediana incondicional a \texttt{78,5} en \texttt{knee\_\allowbreak{}chord\_\allowbreak{}0.\allowbreak{}1} (frente al cruce de curvas medias en \texttt{120} y a la mediana condicional de \texttt{106,5} sobre los \texttt{178} pares con mejora post-inicial) e incluso a \textbf{\texttt{48,5 < 50}} en \texttt{knee\_\allowbreak{}utopia\_\allowbreak{}0.\allowbreak{}1} (pese a que \texttt{win\_\allowbreak{}fixed25@50} supera a \texttt{NSGA2@50} en \texttt{+13,57 pp} y el cruce de medias ocurre en \texttt{92}).
+\item \textbf{Corrección sugerida:} Conservar en la tesis el par \texttt{(mediana de supervivencia, cruce de curvas medias)} ya reportado y explicitar cuántos pares quedan empatados en $B = n_0 = 20$.
+\end{itemize}
+
+\subsection*{H5 — Cobertura incompleta de archivos en \texttt{provenance()} y normalización \texttt{CRLF}}\addcontentsline{toc}{subsection}{H5 — Cobertura incompleta de archivos en \texttt{provenance()} y normalización \texttt{CRLF}}
+\begin{itemize}
+\item \textbf{Severidad:} Menor (trazabilidad preventiva; sin impacto en estas campañas).
+\item \textbf{Evidencia:} \texttt{03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado/\allowbreak{}tests/\allowbreak{}run\_\allowbreak{}window\_\allowbreak{}ablation\_\allowbreak{}2d.\allowbreak{}py:366-380}.
+\item \textbf{Impacto:} \texttt{provenance()} verifica \texttt{git status} y calcula SHA-256 únicamente sobre una lista fija de 7 rutas, omitiendo dependencias transitivas críticas (\texttt{src/\allowbreak{}optimization/\allowbreak{}geometry.\allowbreak{}py}, \texttt{src/\allowbreak{}optimization/\allowbreak{}metrics.\allowbreak{}py}, \texttt{src/\allowbreak{}optimization/\allowbreak{}pareto.\allowbreak{}py} y \texttt{config/\allowbreak{}geometria\_\allowbreak{}20261103/\allowbreak{}gradient\_\allowbreak{}v2.\allowbreak{}json}). En \texttt{05\_\allowbreak{}build\_\allowbreak{}verificacion\_\allowbreak{}and\_\allowbreak{}plots.\allowbreak{}py} se verificó que los cuatro archivos omitidos estaban commiteados y coincidían bit a bit con los blobs de \texttt{0f8cfe0} y \texttt{9242005}. Asimismo, calcular el SHA-256 sobre bytes crudos del árbol de trabajo en Windows hace que archivos con \texttt{CRLF} (\texttt{geometry\_\allowbreak{}ablation.\allowbreak{}py}) difieran del hash del blob \texttt{LF} en Git.
+\item \textbf{Corrección sugerida:} Incluir todos los módulos importados bajo \texttt{src/\allowbreak{}} y \texttt{source\_\allowbreak{}config} en \texttt{provenance()}, registrando tanto el SHA-256 en disco como el \texttt{git rev-parse HEAD:<ruta>} o normalizando finales de línea.
+\end{itemize}
+
+\subsection*{H6 — Sesgo inicial de un paso en \texttt{CHVEI} por \texttt{chvei\_\allowbreak{}reference = [1.\allowbreak{}1, 0.\allowbreak{}0]}}\addcontentsline{toc}{subsection}{H6 — Sesgo inicial de un paso en \texttt{CHVEI} por \texttt{chvei\_\allowbreak{}reference = [1.\allowbreak{}1, 0.\allowbreak{}0]}}
+\begin{itemize}
+\item \textbf{Severidad:} Menor (acotado a 1 de las 30 consultas activas).
+\item \textbf{Evidencia:} \texttt{03\_\allowbreak{}Ensayos\_\allowbreak{}y\_\allowbreak{}Modelado/\allowbreak{}config/\allowbreak{}confirm\_\allowbreak{}fixed25\_\allowbreak{}2d.\allowbreak{}json:21} y \texttt{tests/\allowbreak{}run\_\allowbreak{}window\_\allowbreak{}ablation\_\allowbreak{}2d.\allowbreak{}py:81-82}.
+\item \textbf{Impacto:} Usar $y_{\text{ref}} = 0,0$ en escala cruda $-\mu$ (donde toda respuesta real satisface $-\mu \lesssim -1,9$) sobredimensiona la ganancia esperada de hipervolumen en la franja extrema izquierda $[0, x_{(1)}]$ mientras el diseño más ligero del catálogo (\texttt{design\_\allowbreak{}id = 0}, \texttt{cheap = 0,0}) no haya sido consultado. En Confirmación, de las \texttt{236/\allowbreak{}240} corridas donde \texttt{design\_\allowbreak{}id = 0} no cayó en los 20 diseños iniciales, \texttt{CHVEI\_\allowbreak{}ard} lo consulta inmediatamente en el \textbf{paso 21 en \texttt{219} ocasiones (\texttt{92,8 \%})}, frente a \texttt{64} en el paso 21 (\texttt{223} antes de $B=50$) en \texttt{win\_\allowbreak{}fixed25}. Como demostró la verificación analítica (\texttt{04\_\allowbreak{}audit\_\allowbreak{}protocol\_\allowbreak{}fairness\_\allowbreak{}validity.\allowbreak{}py}), una vez evaluado \texttt{cheap = 0,0}, la franja $[0, x_{(1)}]$ desaparece y \texttt{CHVEI} pasa a ser \textbf{exactamente invariante} (\texttt{dif = 0,0}) respecto a $y_{\text{ref}}$. En ninguno de los brazos ocurrió jamás el respaldo \texttt{no\_\allowbreak{}improvement\_\allowbreak{}max\_\allowbreak{}mean} (\texttt{0/\allowbreak{}7 200} pasos).
+\item \textbf{Corrección sugerida:} Documentar en la tesis que $(1,1; 0,0)$ induce la evaluación temprana del extremo de masa mínima (1 evaluación de 30), punto que por definición pertenece al frente de Pareto verdadero.
+\end{itemize}
+
+
+\section*{6. Amenazas a la validez}\addcontentsline{toc}{section}{6. Amenazas a la validez}
+
+\begin{enumerate}
+\item \textbf{Validez interna (alta):}
+\begin{itemize}
+\item \emph{Ausencia de fugas del oráculo:} En \texttt{04\_\allowbreak{}audit\_\allowbreak{}protocol\_\allowbreak{}fairness\_\allowbreak{}validity.\allowbreak{}py} se ejecutaron \texttt{132} corridas completas (\texttt{72} de ablación en los 6 brazos y \texttt{60} de confirmación en los 3 brazos) enmascarando con \texttt{NaN} todos los $\mu$ no consultados y anulando con \texttt{None}/\texttt{NaN} \texttt{front\_\allowbreak{}keys}, \texttt{extremes}, \texttt{lower}, \texttt{span} y \texttt{hv\_\allowbreak{}ref}. Las \texttt{132} trayectorias reprodujeron exactamente los \texttt{design\_\allowbreak{}id} guardados (\texttt{0} discrepancias).
+\item \emph{Presupuestos, no repetición y desacoplamiento:} En las \texttt{1 440} trayectorias hubo \texttt{0} consultas duplicadas, presupuestos exactos (\texttt{50} y \texttt{125}) e inicios idénticos entre brazos de cada par \texttt{(pórtico, semilla)}. Entre pórticos distintos de una misma semilla, el solapamiento medio de los 20 diseños iniciales fue \texttt{0,59} (ablación) y \texttt{0,68} (confirmación), indistinguible del valor esperado bajo muestreo independiente $20^2/625 = 0,64$ (\texttt{0} pares idénticos), y la correlación media entre pórticos de las diferencias \texttt{C1} cayó a $r = 0,030$ (rango \texttt{[-0,052; +0,127]}). Esto corrige por completo el acoplamiento detectado en la campaña previa.
+\end{itemize}
+\item \textbf{Validez de constructo (sólida, con intercambio explícito):}
+\begin{itemize}
+\item \emph{Circularidad superada:} Aunque \texttt{knee\_\allowbreak{}chord\_\allowbreak{}0.\allowbreak{}1} emplea la misma definición geométrica que la rama \texttt{knee} (sorteada con peso \texttt{5/\allowbreak{}8}), en los pórticos B, C y D la región \texttt{knee\_\allowbreak{}utopia\_\allowbreak{}0.\allowbreak{}1} es espacialmente disjunta de \texttt{knee\_\allowbreak{}chord\_\allowbreak{}0.\allowbreak{}1}, y aun así \texttt{win\_\allowbreak{}fixed25} supera a \texttt{CHVEI\_\allowbreak{}ard} en \textbf{\texttt{+6,55 pp [+4,08; +9,06]}} ($p_{\text{Wilc-DP}} = 7,4 \times 10^{-6}$). Tres métricas no circulares adicionales evaluadas en esta auditoría confirman el mismo tamaño de efecto (\texttt{+6,05} a \texttt{+6,55 pp}; Sección 7).
+\item \emph{Magnitud práctica frente al costo en HV:} En términos físicos del catálogo, \texttt{+5,46 pp} en regiones de 4–5 diseños equivalen a \textbf{\texttt{+0,225} diseños verdaderos de rodilla adicionales por corrida} (\texttt{+54} diseños netos en \texttt{240} corridas; aproximadamente 1 diseño adicional cada \texttt{4,4} corridas, con \texttt{115/\allowbreak{}240} empates, \texttt{83} victorias y \texttt{42} derrotas). A cambio, se pierden \texttt{-1,78 pp} de cobertura de HV global. La descomposición espacial por bandas de masa normalizada demuestra que \texttt{win\_\allowbreak{}fixed25} \textbf{gana \texttt{+0,27 pp} de HV en la banda media-ligera de compromiso \texttt{[0,25; 0,50]}}, queda casi neutra en \texttt{[0,00; 0,25]} (\texttt{-0,01 pp}) y \texttt{[0,50; 0,75]} (\texttt{-0,10 pp}), y concentra el \textbf{\texttt{108,9 \%} de su pérdida neta (\texttt{-1,94 pp}) en la banda pesada/dúctil \texttt{[0,75; 1,10]}}. Por tanto, el método actúa genuinamente como un operador de preferencia hacia la región de compromiso, no como un mejorador global de Pareto.
+\end{itemize}
+\item \textbf{Validez estadística (adecuada en confirmación; potencia limitada en ablación para efectos pequeños):}
+\begin{itemize}
+\item \emph{Discreción y empates:} Pese a los saltos de \texttt{20–25 \%} y a los \texttt{115/\allowbreak{}240} empates en \texttt{C1}, la inferencia primaria se apoya en promedios por bloque de 4 pórticos ($n=60$ semillas independientes) mediante permutación exacta Monte Carlo de signos ($p = 0,00165$), respaldada por el valor $p$ exacto de programación dinámica de Wilcoxon sobre los 240 pares ($p = 0,00065$), sobre las 60 medias por semilla ($p = 0,00127$) y por la prueba exacta de signos ($p = 0,00031$).
+\item \emph{Potencia de la ablación ($n=30$):} Con la dispersión empírica entre bloques de semilla en la ablación ($\text{SE}_{n=30} = 2,46\text{--}2,54\text{ pp}$ en \texttt{P1–P3}), el efecto mínimo detectable al \texttt{80 \%} de potencia era \textbf{\texttt{7,14–7,37 pp}} ($\alpha = 0,05$) u \textbf{\texttt{8,36–8,63 pp}} con ajuste de Holm ($m=3$). Esto implica que la ablación tenía potencia alta para descartar ganancias grandes de la ley adaptativa (y potencia $>99,9\,\text{\text{\%}}$ para detectar su pérdida de \texttt{-2,29 pp} en HV frente a \texttt{win\_\allowbreak{}fixed25}, donde $\text{SE} \approx 0,24\text{ pp}$), pero solo \textbf{\texttt{37 \%–54 \%} de potencia} tras Holm para detectar mejoras moderadas de \texttt{3,5–5,5 pp} frente a \texttt{CHVEI\_\allowbreak{}ard}.
+\item \emph{Selección post hoc de $r_0 = 0,25$:} Las 60 semillas nuevas eliminan el sesgo optimista por ruido de semilla, pero la elección de \texttt{0,25} entre \texttt{\{0,10; adapt; 0,25\}} sigue condicionada a los mismos cuatro pórticos A–D.
+\end{itemize}
+\item \textbf{Validez externa (acotada al dominio 2D discreto sin censura):}
+\begin{itemize}
+\item \emph{Alcance inferencial entre pórticos:} En Confirmación, \texttt{C1} es positivo en los cuatro pórticos (\texttt{A: +6,25}, \texttt{B: +7,50}, \texttt{C: +2,67}, \texttt{D: +5,42 pp}), con heterogeneidad nula ($Q = 1,59$, $\text{gl} = 3$, $I^2 = 0,0\,\text{\text{\%}}$). Incluso si se tratan los 4 pórticos como una muestra aleatoria simple ($t$ de Student con $\text{gl} = 3$, $\text{SE}_{\text{pórticos}} = 1,024\text{ pp}$), la media sigue siendo estadísticamente positiva: $t_3 = 5,33$, $p = 0,0129$, \textbf{IC95 ($\text{gl}=3$) \texttt{[+2,20; +8,72] pp}}. Aun así, $K=4$ geometrías planas de 2 pisos y 4 variables discretas (\texttt{625} diseños, \texttt{0 \%} de censura) no permiten extrapolar cuantitativamente el resultado ni el valor óptimo $r_0 = 0,25$ al problema 3D de 14 variables con censura no lineal de pushover (\texttt{Piloto\_\allowbreak{}Censura\_\allowbreak{}Pushover\_\allowbreak{}3D\_\allowbreak{}20261107.\allowbreak{}md}).
+\end{itemize}
+\end{enumerate}
+
+
+\section*{7. Sensibilidades adicionales (separadas de las campañas auditadas)}\addcontentsline{toc}{section}{7. Sensibilidades adicionales (separadas de las campañas auditadas)}
+
+Todos los ensayos siguientes se ejecutaron exclusivamente dentro de \texttt{docs-local/\allowbreak{}auditoria-confirmacion-2d/\allowbreak{}} y no forman parte de los resultados prerregistrados originales:
+
+\begin{enumerate}
+\item \textbf{Corrección del trinquete en ventanas fijas (\texttt{prev\_\allowbreak{}anchors=None}, campaña completa):} Descrita en H1 (\texttt{C1 = +5,46 pp} invariante; \texttt{P1 = -1,50 pp} invariante; \texttt{P2 = +0,75 pp}).
+\item \textbf{Calidad del GP con ARD y optimización continua más fina (\texttt{04\_\allowbreak{}audit\_\allowbreak{}protocol\_\allowbreak{}fairness\_\allowbreak{}validity.\allowbreak{}py}):}
+\begin{itemize}
+\item \emph{Escalas ARD aprendidas:} En las 240 corridas de confirmación (\texttt{CHVEI\_\allowbreak{}ard}, paso 50), las medianas de escala $(c_1, c_2, b_1, b_2)$ identifican consistentemente mayor sensibilidad estructural en columnas del primer piso y vigas inferiores ($\ell_{c_1} \approx 0,24\text{--}0,34$, $\ell_{b_1} \approx 0,34\text{--}0,49$) que en elementos superiores ($\ell_{c_2} \approx 0,99$, $\ell_{b_2} \approx 0,99\text{--}1,41$), tocando los bordes de la rejilla \texttt{[0,04; 12,0]} en menos del \texttt{0,55 \%} de las coordenadas. En 40 pares de prueba, el RMSE fuera de muestra cae de \texttt{0,313} (GP isotrópico) a \texttt{0,285} (\texttt{GPARD} en $B=50$).
+\item \emph{Comparación contra GP fino (\texttt{33} puntos \texttt{[0,015; 40]}, \texttt{6} barridos, refinamiento continuo por sección áurea y media GLS exacta) en 48 pares (12 semillas $\times$ 4 pórticos):} El NLL medio mejora (\texttt{-21,98 $\to$ -22,38} en $B=20$; \texttt{-67,07 $\to$ -68,87} en $B=50$) y la ventaja \texttt{win\_\allowbreak{}fixed25 - CHVEI\_\allowbreak{}ard} en esa submuestra sube de \texttt{+0,31 pp} (GP por defecto en esas 12 semillas) a \textbf{\texttt{+6,35 pp}} en cuerda $\rho=0,1$ (\texttt{31,46 \%} vs \texttt{25,10 \%}) y de \texttt{+5,80} a \textbf{\texttt{+9,55 pp}} en utopía $\rho=0,1$, con menor pérdida de HV (\texttt{-1,66} vs \texttt{-1,86 pp}). Mejorar aún más la optimización de verosimilitud no debilita a \texttt{win\_\allowbreak{}fixed25}.
+\end{itemize}
+\item \textbf{Reproducción del diagnóstico con semillas antiguas y coherencia global (\texttt{40} pares de \texttt{gradient\_\allowbreak{}v2.\allowbreak{}json}):}
+\begin{itemize}
+\item Se reprodujeron exactamente las cuatro cifras reportadas en \texttt{Ablacion\_\allowbreak{}Ventana\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md:70}: \texttt{CHVEI\_\allowbreak{}ard = 28,38 \%} (\texttt{28,375 \%}), \texttt{win\_\allowbreak{}adapt = 29,88 \%} (\texttt{29,875 \%}), HV \texttt{94,46 \%} y \texttt{89,09 \%} (además, \texttt{win\_\allowbreak{}fixed25} alcanza \texttt{31,88 \%}). En esos mismos 40 pares en $B=20$, \texttt{GPARD} (\texttt{17} valores, arranque isotrópico óptimo) logra mejor verosimilitud que el GP grueso de \texttt{9} puntos y arranque fijo \texttt{1,0} usado en la revisión previa (\texttt{NLL -24,93} vs \texttt{-24,54}), confirmando que el \texttt{+16,4 pp} exploratorio anterior provenía de un ajuste subóptimo de \texttt{CHVEI}.
+\item \textbf{Coherencia global entre las tres campañas:} La progresión de \texttt{CHVEI} (\texttt{12,5 \%} isotrópico $\to$ \texttt{26,29 \%} ARD ablación $\to$ \texttt{27,42 \%} ARD confirmación) y de los brazos con ventana (\texttt{20,67 \%} adaptativa isotrópica $\to$ \texttt{28,54 \%} adaptativa ARD; \texttt{30,04 \%} fija \texttt{0,25} en ablación $\to$ \texttt{32,88 \%} fija \texttt{0,25} en confirmación) es internamente coherente y libre de contradicciones: pasar de un kernel isotrópico sin MLE de varianza a Matérn 5/2 con ARD duplica el rendimiento base de \texttt{CHVEI} (\texttt{+14} a \texttt{+15 pp}) y reduce la ganancia adicional de restringir la búsqueda a una ventana de \texttt{+8,2 pp} a \texttt{+3,8}–\texttt{+5,5 pp}, mientras que eliminar la contracción adaptativa evita colapsar prematuramente la ventana sobre frentes sustitutos ruidosos.
+\end{itemize}
+\item \textbf{Sensibilidad de hiperparámetros de \texttt{NSGA-II} (\texttt{120} pares de Confirmación, \texttt{pop\_\allowbreak{}size $\in$ \{8, 10, 14, 20\}}, \texttt{mutation\_\allowbreak{}prob $\in$ \{0,15; 0,25; 0,35\}}):}
+\end{enumerate}
+
+\begingroup\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.289\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.227\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.103\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.237\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.114\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Configuración \texttt{NSGA-II}} & \textbf{Cuerda $\rho=0,1$ @50 (\%)} & \textbf{HV @50 (\%)} & \textbf{Cuerda $\rho=0,1$ @125 (\%)} & \textbf{HV @125 (\%)} \\
+\midrule
+\endhead
+\texttt{pop=8, mut=0,15} & \texttt{14,04} & \texttt{87,20} & \texttt{38,42} & \texttt{94,30} \\
+\texttt{pop=8, mut=0,25} & \texttt{11,92} & \texttt{87,40} & \textbf{\texttt{38,50}} & \textbf{\texttt{94,67}} \\
+\texttt{pop=10, mut=0,25} \emph{(usada)} & \texttt{11,04} & \texttt{86,94} & \texttt{34,46} & \texttt{94,07} \\
+\texttt{pop=14, mut=0,15} & \texttt{13,21} & \texttt{86,88} & \texttt{37,00} & \texttt{93,77} \\
+\texttt{pop=20, mut=0,25} \emph{(campaña 1)} & \texttt{9,67} & \texttt{86,40} & \texttt{29,71} & \texttt{93,64} \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+La elección \texttt{pop\_\allowbreak{}size = 10, mut = 0,25} es razonable y sustancialmente más competitiva que \texttt{pop\_\allowbreak{}size = 20}; incluso frente al mejor ajuste explorado en $B=50$ (\texttt{pop=8, mut=0,15}: \texttt{14,04 \%}), \texttt{win\_\allowbreak{}fixed25@50} conserva más de \texttt{+18 pp} de ventaja. A $B=125$, en cambio, \texttt{pop=8} supera ligeramente a \texttt{win\_\allowbreak{}fixed25@50} en rodilla (\texttt{38,5 \%} vs \texttt{32,9 \%}).
+\begin{enumerate}
+\item \textbf{Definiciones no circulares adicionales de compromiso en Confirmación (\texttt{240} pares):}
+\end{enumerate}
+
+\begingroup\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.251\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.093\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.122\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.137\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.216\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr0.151\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Métrica de compromiso (no circular)} & \textbf{Tamaños A–D} & \textbf{\texttt{CHVEI\_\allowbreak{}ard @50} (\%)} & \textbf{\texttt{win\_\allowbreak{}fixed25 @50} (\%)} & \textbf{Diferencia [IC95 bloques] (pp)} & \textbf{$p$ permutación bloques} \\
+\midrule
+\endhead
+Tchebycheff $L_\infty$ ($\rho=0,1$) & \texttt{4, 4, 5, 6} & \texttt{16,98} & \texttt{23,03} & \textbf{\texttt{+6,06 [+3,49; +8,72]}} & \texttt{0,00010} \\
+Tchebycheff $L_\infty$ ($\rho=0,2$) & \texttt{10, 8, 11, 10} & \texttt{21,77} & \texttt{28,16} & \textbf{\texttt{+6,40 [+4,84; +8,01]}} & \texttt{0,00005} \\
+Producto de Nash ($\rho=0,1$) & \texttt{4, 4, 5, 6} & \texttt{17,53} & \texttt{24,08} & \textbf{\texttt{+6,55 [+4,06; +9,13]}} & \texttt{0,00005} \\
+Producto de Nash ($\rho=0,2$) & \texttt{9, 8, 10, 10} & \texttt{20,65} & \texttt{28,42} & \textbf{\texttt{+7,77 [+5,90; +9,77]}} & \texttt{0,00005} \\
+Ángulo reflejo de Branke ($\rho=0,1$) & \texttt{4, 4, 5, 6} & \texttt{24,15} & \texttt{30,20} & \textbf{\texttt{+6,05 [+3,00; +8,97]}} & \texttt{0,00045} \\
+Ángulo reflejo de Branke ($\rho=0,2$) & \texttt{9, 8, 10, 10} & \texttt{24,25} & \texttt{31,47} & \textbf{\texttt{+7,22 [+5,10; +9,25]}} & \texttt{0,00005} \\
+\bottomrule
+\end{longtable}
+\endgroup
+
+\begin{enumerate}
+\item \textbf{Barrido de sensibilidad del radio fijo sin trinquete ($r_0 \in [0,10; 0,50]$, \texttt{60} pares, \texttt{07\_\allowbreak{}radius\_\allowbreak{}sensitivity.\allowbreak{}py}):} Al variar $r_0$ en \texttt{\{0,10; 0,15; 0,20; 0,25; 0,30; 0,35; 0,50\}}, el intercambio sobre \texttt{CHVEI\_\allowbreak{}ard} en compromiso equilibrado (\texttt{utopía 0,1}) frente a cobertura de HV sigue una frontera monótona suave: \texttt{+11,81 /\allowbreak{} -4,11 pp} ($r_0=0,10$), \texttt{+9,33 /\allowbreak{} -3,25 pp} ($0,15$), \texttt{+6,47 /\allowbreak{} -2,26 pp} ($0,20$), \texttt{+6,58 /\allowbreak{} -1,66 pp} ($0,25$), \texttt{+3,56 /\allowbreak{} -1,23 pp} ($0,30$), \texttt{+1,44 /\allowbreak{} -0,78 pp} ($0,35$) y \texttt{-1,31 /\allowbreak{} +0,07 pp} ($0,50$). Esto demuestra que \texttt{r\_\allowbreak{}0 = 0,25} no es un pico espurio aislado, sino un punto intermedio de compromiso sobre una curva continua precisión-cobertura.
+\end{enumerate}
+
+
+\section*{8. Dictamen por conclusión}\addcontentsline{toc}{section}{8. Dictamen por conclusión}
+
+\subsection*{A. Informe de ablación (\texttt{04\_\allowbreak{}Analisis\_\allowbreak{}y\_\allowbreak{}Discusion/\allowbreak{}Ablacion\_\allowbreak{}Ventana\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md})}\addcontentsline{toc}{subsection}{A. Informe de ablación (\texttt{04\_\allowbreak{}Analisis\_\allowbreak{}y\_\allowbreak{}Discusion/\allowbreak{}Ablacion\_\allowbreak{}Ventana\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md})}
+
+\begin{enumerate}
+\item \textbf{Interpretación 1 («La ley de radio no aporta...»):} \textbf{Se sostiene} — \texttt{win\_\allowbreak{}adapt} no mejora la cobertura de rodilla frente a \texttt{win\_\allowbreak{}fixed25} (\texttt{-1,50 pp}, $p_{\text{Holm}} = 1,000$) ni \texttt{win\_\allowbreak{}fixed10} (\texttt{+0,62 pp}; \texttt{+0,75 pp} sin trinquete) y pierde \texttt{-2,29 pp} de HV frente a \texttt{win\_\allowbreak{}fixed25} ($p = 5 \times 10^{-5}$).
+\item \textbf{Interpretación 2 («La ventaja de la ventana sobre CHVEI venía, en gran parte, de un sustituto mal especificado...»):} \textbf{Se sostiene con matices} — pasar del GP isotrópico al GP con ARD eleva a \texttt{CHVEI} de \texttt{12,5 \%} a \texttt{26,3–27,4 \%} y explica la mayor parte de la brecha previa, aunque subsiste una mejora residual real (\texttt{\textasciitilde{}4–5,5 pp}) que \texttt{n = 30} no tenía potencia para detectar.
+\item \textbf{Interpretación 3 («Lo que queda a favor de la ventana es secundario...»):} \textbf{Se sostiene} — dentro del protocolo prerregistrado de la ablación ($n=30$), la ganancia de \texttt{+6,81 pp} en \texttt{knee\_\allowbreak{}utopia\_\allowbreak{}0.\allowbreak{}1} era secundaria y correctamente insuficiente por sí sola para declarar confirmada la mejora sin una campaña independiente.
+\item \textbf{Interpretación 4 («El sustituto con adquisición basada en HV gana a NSGA-II con el mismo presupuesto en todas las métricas...»):} \textbf{Se sostiene con matices} — a $B=50$ supera ampliamente a \texttt{NSGA-II} en las seis métricas y los cruces de curvas medias ocurren en \texttt{73–113} evaluaciones (\texttt{1,46–2,26$\times$}), aunque la mediana de supervivencia en \texttt{cuerda 0,1} (\texttt{59}, \texttt{1,18$\times$}) queda por debajo de \texttt{1,5$\times$} debido a \texttt{52/\allowbreak{}120} empates iniciales en $B=20$.
+\item \textbf{Consecuencia para la tesis (\texttt{líneas 84-89}: «La hipótesis de que una adquisición guiada por la geometría [...] mejora a una adquisición basada en HV con un sustituto bien especificado no se sostiene en este banco...»):\textbf{ }No se sostiene} — generalizar el rechazo de \texttt{win\_\allowbreak{}adapt} ($n=30$, $\text{MDE}_{80\,\text{\text{\%}}} \approx 8,4\text{ pp}$) a toda ventana geométrica queda contradicho por la confirmación prerregistrada posterior de \texttt{win\_\allowbreak{}fixed25} (\texttt{+5,46 pp}, $p_{\text{Holm}} = 0,0016$).
+\end{enumerate}
+
+\subsection*{B. Informe de confirmación (\texttt{04\_\allowbreak{}Analisis\_\allowbreak{}y\_\allowbreak{}Discusion/\allowbreak{}Confirmacion\_\allowbreak{}Ventana\_\allowbreak{}Fija\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md})}\addcontentsline{toc}{subsection}{B. Informe de confirmación (\texttt{04\_\allowbreak{}Analisis\_\allowbreak{}y\_\allowbreak{}Discusion/\allowbreak{}Confirmacion\_\allowbreak{}Ventana\_\allowbreak{}Fija\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md})}
+
+\begin{enumerate}
+\item \textbf{Interpretación 1 («Se confirma con datos nuevos que CHVEI restringido a una ventana fija alrededor del ancla aumenta la cobertura de la región de rodilla...»):} \textbf{Se sostiene con matices} — \texttt{C1} supera el criterio prerregistrado en 60 semillas nuevas (\texttt{+5,46 pp [+2,29; +8,56]}, $p_{\text{Holm}} = 0,0016$, idéntico tras corregir el trinquete y respaldado por \texttt{+6,05} a \texttt{+6,55 pp} en cuatro métricas no circulares), con la salvedad de que el radio \texttt{0,25} fue elegido post hoc sobre los mismos cuatro pórticos A–D.
+\item \textbf{Interpretación 2 («El efecto es modesto y tiene un costo...»):} \textbf{Se sostiene} — la ganancia equivale exactamente a \texttt{+0,225} puntos verdaderos de rodilla por corrida (\texttt{115/\allowbreak{}240} empates) a cambio de \texttt{-1,78 pp} de HV global concentrados en la franja pesada \texttt{[0,75; 1,10]} (\texttt{-1,94 pp}), configurando un intercambio controlado y no una dominancia uniforme.
+\item \textbf{Interpretación 3 («Frente a NSGA-II, el requisito del evaluador...»):} \textbf{Se sostiene con matices} — a $B=50$ \texttt{win\_\allowbreak{}fixed25} gana ampliamente en todas las métricas (\texttt{+21,46 pp} en rodilla, incluso frente a \texttt{NSGA-II} reajustado) y en HV requiere una mediana de \texttt{103,5} evaluaciones (\texttt{cruce 105}), mientras que a $B=125$ empata en cuerda (\texttt{-1,75 pp}, no significativo), pero pierde en utopía (\texttt{-10,06 pp}) y frente a \texttt{NSGA-II} con \texttt{pop\_\allowbreak{}size = 8} (\texttt{38,5 \%}).
+\item \textbf{Interpretación 4 («Qué conservar del método: restricción de la adquisición a una vecindad fija del ancla geométrica...»):} \textbf{Se sostiene con matices} — la evidencia conjunta de ambas campañas respalda conservar la ventana fija sobre el ancla y descartar la regla adaptativa de radio, debiendo corregirse el trinquete de \texttt{r\_\allowbreak{}previous} en el código para que la implementación coincida exactamente con su definición matemática $r_t = \max(r_0, r_{\text{floor},t})$.
+\end{enumerate}
+
+
+\section*{9. Recomendaciones para la redacción de la tesis}\addcontentsline{toc}{section}{9. Recomendaciones para la redacción de la tesis}
+
+\begin{enumerate}
+\item \textbf{Presentar las dos campañas como una secuencia metodológica ejemplar de depuración y contraste:} Exponer con transparencia la progresión \emph{(i) hallazgos de auditoría sobre el GP isotrópico $\to$ (ii) ablación prerregistrada ($n=30$) que falsifica la ley adaptativa de radio e identifica post hoc a \texttt{win\_\allowbreak{}fixed25} $\to$ (iii) confirmación prerregistrada ($n=60$ semillas nuevas) que valida la ventana fija}, actualizando el párrafo final de \texttt{Ablacion\_\allowbreak{}Ventana\_\allowbreak{}2D\_\allowbreak{}20261125.\allowbreak{}md} para evitar contradicciones internas en el manuscrito.
+\item \textbf{Formular la contribución como un operador de preferencia hacia la región de compromiso con intercambio explícito:} Evitar presentar \texttt{win\_\allowbreak{}fixed25} como superior globalmente a \texttt{CHVEI\_\allowbreak{}ard}; mostrar la descomposición por bandas de masa (\texttt{+0,27 pp} en \texttt{[0,25; 0,50]} frente a \texttt{-1,94 pp} en \texttt{[0,75; 1,10]}) y la traducción física (\texttt{+0,225} puntos de rodilla/corrida a $B=50$) junto con las cuatro métricas de compromiso no circulares (utopía $L_2$, Tchebycheff $L_\infty$, Nash y ángulo reflejo).
+\item \textbf{Declarar explícitamente el alcance inferencial del radio \texttt{0,25} y del banco 2D:} Señalar que las 60 semillas nuevas eliminan el sesgo por ruido muestral, pero que $r_0 = 0,25$ se eligió entre tres candidatos observando los mismos cuatro pórticos 2D sin censura, por lo que su transferencia al caso 3D (14 variables, censura de pushover) constituye trabajo futuro y no un resultado demostrado.
+\item \textbf{Corregir antes de futuros ensayos (3D) los tres detalles técnicos de código identificados:} (a) reiniciar \texttt{r\_\allowbreak{}prop = r\_\allowbreak{}init} en ventanas fijas (\texttt{geometry\_\allowbreak{}ablation.\allowbreak{}py:709}) y ajustar su test unitario (\texttt{test\_\allowbreak{}window\_\allowbreak{}ablation\_\allowbreak{}2d.\allowbreak{}py:79}); (b) agrupar empates con tolerancia \texttt{1e-11} en \texttt{wilcoxon\_\allowbreak{}p} (\texttt{run\_\allowbreak{}window\_\allowbreak{}ablation\_\allowbreak{}2d.\allowbreak{}py:224,230}); y (c) ampliar \texttt{provenance()} a todos los módulos de \texttt{src/\allowbreak{}} y configuraciones de origen.
+\end{enumerate}
+
+\clearpage
+\end{document}

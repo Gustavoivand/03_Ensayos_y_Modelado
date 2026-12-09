@@ -1,0 +1,260 @@
+{
+  "config": {
+    "name": "loka_suite_20261124_piso",
+    "description": "Validación con semillas nuevas del piso de radio ligado a la región de interés en la híbrida anchor_CHVEI. anchor_CHVEI_fXX: piso = XX/100 del rango barato del frente estimado. Hipótesis fijada antes de correr: f20 recupera la cobertura de la región amplia (rho=0,2) frente a CHVEI_C sin perder la ventaja en rho=0,1; f10 se evalúa en rho=0,1. Mismo protocolo BNH/SRN que loka_suite_20261123.",
+    "problems": [
+      "BNH",
+      "SRN"
+    ],
+    "swap_objectives": false,
+    "methods": [
+      "CHVEI_C",
+      "mix_A_gp",
+      "anchor_CHVEI",
+      "anchor_CHVEI_f10",
+      "anchor_CHVEI_f20"
+    ],
+    "seeds": [
+      3296104139,
+      973665357,
+      1151057519,
+      3929387032,
+      1513936171,
+      3988539691,
+      2175774170,
+      1013284867,
+      2344958909,
+      3196684546
+    ],
+    "n_initial": null,
+    "budget": 100,
+    "candidate_count": 2048,
+    "rf": {
+      "n_estimators": 60,
+      "max_depth": 10
+    },
+    "gp_lengths": [
+      0.05,
+      0.1,
+      0.2,
+      0.35,
+      0.55,
+      0.8,
+      1.2,
+      2.0,
+      4.0
+    ],
+    "mix_c_local_weights": [
+      0.625,
+      0.375
+    ],
+    "mix_c_anchor": {
+      "weights": [
+        0.625,
+        0.375
+      ],
+      "initial_fraction": 0.25,
+      "max_fraction": 0.5,
+      "expand": 2.0,
+      "contract": 0.5,
+      "contract_below": 0.25,
+      "min_eligible": 3
+    },
+    "reference_grid_per_axis": 2000,
+    "knee_metric": {
+      "eps": 0.01,
+      "rho": 0.1,
+      "sensitivity_eps": [
+        0.005,
+        0.01,
+        0.02
+      ],
+      "sensitivity_rho": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "definition": "Punto factible observado tras el diseño inicial con distancia IGD+ <= eps al frente verdadero normalizado y cuyo punto más cercano del frente está a <= rho de la rodilla verdadera (máxima distancia a la cuerda)."
+    }
+  },
+  "references": {
+    "BNH": {
+      "hv": 13245.105065510776,
+      "cheap_min": 0.0,
+      "cheap_max": 136.0,
+      "n_grid": 4000000,
+      "mass_star": 68.0
+    },
+    "SRN": {
+      "hv": 308396.36416277854,
+      "cheap_min": 2.0001714213785236,
+      "cheap_max": 299.0506676549881,
+      "n_grid": 4000000,
+      "mass_star": 150.52541953818331
+    }
+  },
+  "problems": {
+    "BNH": {
+      "n_seeds": 10,
+      "hv_true": 13245.105065510776,
+      "methods": {
+        "CHVEI_C": {
+          "hv_mean": 13214.330942787961,
+          "hv_sd": 0.7814872598652168,
+          "gap_pct_mean": 0.23234336436446973,
+          "auc_mean": 13158.406348837607,
+          "feasible_post_initial_mean": 77.0,
+          "paired_focus_minus_method": {
+            "mean": -5.990910185282701,
+            "ci95": [
+              -8.794764450496842,
+              -3.856984486923862
+            ],
+            "wins": 0,
+            "ties": 0,
+            "losses": 10
+          }
+        },
+        "mix_A_gp": {
+          "hv_mean": 13157.20036411027,
+          "hv_sd": 13.443454043171453,
+          "gap_pct_mean": 0.6636768901849164,
+          "auc_mean": 13046.301149736993,
+          "feasible_post_initial_mean": 77.0,
+          "paired_focus_minus_method": {
+            "mean": 51.13966849240751,
+            "ci95": [
+              44.815905924678674,
+              58.004080489878376
+            ],
+            "wins": 10,
+            "ties": 0,
+            "losses": 0
+          }
+        },
+        "anchor_CHVEI": {
+          "hv_mean": 13181.400692145175,
+          "hv_sd": 8.117540592160392,
+          "gap_pct_mean": 0.4809654060916686,
+          "auc_mean": 13085.649106908942,
+          "feasible_post_initial_mean": 77.0,
+          "paired_focus_minus_method": {
+            "mean": 26.93934045750284,
+            "ci95": [
+              23.630536188366523,
+              29.961167856635814
+            ],
+            "wins": 10,
+            "ties": 0,
+            "losses": 0
+          }
+        },
+        "anchor_CHVEI_f10": {
+          "hv_mean": 13195.117947794282,
+          "hv_sd": 7.246038301450715,
+          "gap_pct_mean": 0.3774006885506541,
+          "auc_mean": 13100.205394629464,
+          "feasible_post_initial_mean": 77.0,
+          "paired_focus_minus_method": {
+            "mean": 13.222084808395994,
+            "ci95": [
+              10.807204044737846,
+              15.496336903743854
+            ],
+            "wins": 10,
+            "ties": 0,
+            "losses": 0
+          }
+        },
+        "anchor_CHVEI_f20": {
+          "hv_mean": 13208.340032602679,
+          "hv_sd": 4.405572369289942,
+          "gap_pct_mean": 0.2775744905477008,
+          "auc_mean": 13121.287236201902,
+          "feasible_post_initial_mean": 77.0
+        }
+      }
+    },
+    "SRN": {
+      "n_seeds": 10,
+      "hv_true": 308396.36416277854,
+      "methods": {
+        "CHVEI_C": {
+          "hv_mean": 307871.5254793182,
+          "hv_sd": 91.09144262726042,
+          "gap_pct_mean": 0.17018316181682058,
+          "auc_mean": 306180.4430494142,
+          "feasible_post_initial_mean": 77.0,
+          "paired_focus_minus_method": {
+            "mean": -421.72191918657626,
+            "ci95": [
+              -640.9917589820864,
+              -220.21266332769105
+            ],
+            "wins": 0,
+            "ties": 0,
+            "losses": 10
+          }
+        },
+        "mix_A_gp": {
+          "hv_mean": 304548.6797675522,
+          "hv_sd": 1294.450721171407,
+          "gap_pct_mean": 1.2476425932166384,
+          "auc_mean": 296723.1598710275,
+          "feasible_post_initial_mean": 77.0,
+          "paired_focus_minus_method": {
+            "mean": 2901.1237925794094,
+            "ci95": [
+              2045.142432714525,
+              3778.1522107846627
+            ],
+            "wins": 10,
+            "ties": 0,
+            "losses": 0
+          }
+        },
+        "anchor_CHVEI": {
+          "hv_mean": 307449.11689615843,
+          "hv_sd": 325.2346550076629,
+          "gap_pct_mean": 0.3071525402679936,
+          "auc_mean": 305170.0440611304,
+          "feasible_post_initial_mean": 77.0,
+          "paired_focus_minus_method": {
+            "mean": 0.6866639731975738,
+            "ci95": [
+              -110.12674778018307,
+              77.03153154533035
+            ],
+            "wins": 7,
+            "ties": 0,
+            "losses": 3
+          }
+        },
+        "anchor_CHVEI_f10": {
+          "hv_mean": 307496.44566916185,
+          "hv_sd": 328.86715490227954,
+          "gap_pct_mean": 0.29180580518830423,
+          "auc_mean": 305300.19603467186,
+          "feasible_post_initial_mean": 77.0,
+          "paired_focus_minus_method": {
+            "mean": -46.64210903025814,
+            "ci95": [
+              -152.0783062379167,
+              17.347248182740145
+            ],
+            "wins": 6,
+            "ties": 0,
+            "losses": 4
+          }
+        },
+        "anchor_CHVEI_f20": {
+          "hv_mean": 307449.80356013164,
+          "hv_sd": 399.176664567939,
+          "gap_pct_mean": 0.30692988395521187,
+          "auc_mean": 305285.4268077173,
+          "feasible_post_initial_mean": 77.0
+        }
+      }
+    }
+  }
+}

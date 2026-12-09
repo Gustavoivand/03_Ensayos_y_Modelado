@@ -1,0 +1,210 @@
+{
+  "config": {
+    "name": "confirm_fixed25_2d_20261125",
+    "description": "Confirmación prerregistrada en el banco 2D con oráculo exhaustivo. Hipótesis surgida post hoc en la ablación window_ablation_2d_20261125 (win_fixed25 tuvo la mayor cobertura de rodilla a B = 50: +3,75 pp frente a CHVEI_ard, IC95 por bloques [-0,12; +7,79], no prerregistrado). Se prueba ahora con 60 semillas nuevas, nunca usadas. Por requisito del evaluador, NSGA-II se incluye siempre como competidor prerregistrado. Mismos pórticos, GP ARD, CHVEI, ventana y NSGA-II que la ablación; sin pushovers nuevos.",
+    "source_config": "config/geometria_20261103/gradient_v2.json",
+    "oracle_dir": "data/results/geometria_gradient_v2_run/oracle",
+    "reference_dir": "data/results/geometria_gradient_v2_run/analysis",
+    "frames": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "seeds": [
+      4203530434,
+      1234669890,
+      1218570457,
+      2345477038,
+      844609224,
+      2829928656,
+      3129014159,
+      547853597,
+      4180730114,
+      2379353061,
+      2864774836,
+      997812176,
+      1365482914,
+      3593856664,
+      1895068290,
+      1557838355,
+      2208367646,
+      3055669863,
+      1049434121,
+      174825473,
+      500025259,
+      3213399834,
+      743579644,
+      1249225129,
+      1834191262,
+      2399080749,
+      1529405810,
+      75403833,
+      1782719290,
+      3990048095,
+      364330153,
+      2440529319,
+      3597398767,
+      3167097902,
+      4108748064,
+      2731274709,
+      2393545765,
+      1779352988,
+      3102726843,
+      2650327721,
+      2933253428,
+      540963071,
+      417164896,
+      2969715626,
+      1673947738,
+      3861519794,
+      2400345993,
+      2307825365,
+      4095888677,
+      1566605601,
+      910394063,
+      2487888662,
+      1954714733,
+      1014530892,
+      867550280,
+      425173928,
+      1041086128,
+      164775393,
+      3210265764,
+      1030777725
+    ],
+    "seed_note": "60 semillas nuevas (secrets.randbits(32)) generadas después de la ablación y antes de esta campaña; no coinciden con ninguna lista anterior. Inicios y flujos aleatorios por SeedSequence([semilla, ord(pórtico), paso, rol]). 240 pares (pórtico, semilla).",
+    "n_initial": 20,
+    "arms": {
+      "CHVEI_ard": {
+        "kind": "chvei",
+        "budget": 50
+      },
+      "win_fixed25": {
+        "kind": "window",
+        "budget": 50,
+        "window": {
+          "initial_fraction": 0.25,
+          "expand": 1.0,
+          "contract": 1.0,
+          "min_radius_front_fraction": 0.0
+        }
+      },
+      "NSGA2": {
+        "kind": "nsga2",
+        "budget": 125,
+        "pop_size": 10,
+        "crossover_prob": 0.9,
+        "mutation_prob": 0.25
+      }
+    },
+    "arms_note": "win_fixed25: ancla rodilla (5/8) o GAP (3/8) sobre el frente de la media del GP en diseños no consultados; ventana de radio fijo 0,25 del rango de masa del catálogo (piso de 3 diseños elegibles del frente); máximo de CHVEI dentro de la ventana. Idéntico al brazo de la ablación.",
+    "window_base": {
+      "weights": [
+        0.625,
+        0.375
+      ],
+      "initial_fraction": 0.25,
+      "max_fraction": 0.5,
+      "expand": 2.0,
+      "contract": 0.5,
+      "contract_below": 0.25,
+      "min_eligible": 3,
+      "min_radius_front_fraction": 0.0
+    },
+    "gp_ard": {
+      "sweeps": 3
+    },
+    "chvei_reference": [
+      1.1,
+      0.0
+    ],
+    "hv_reference": [
+      1.1,
+      1.1
+    ],
+    "knee_metric": {
+      "primary_rho": 0.1,
+      "secondary_rho": [
+        0.2
+      ]
+    },
+    "metrics": {
+      "rho": [
+        0.1,
+        0.2
+      ]
+    },
+    "analysis_seed": 20261128,
+    "preregistered": {
+      "focus": "win_fixed25",
+      "metric": "knee_chord_0.1",
+      "metric_definition": "Cobertura de la región de rodilla a B = 50: porcentaje de los puntos del frente verdadero a distancia <= 0,1 de la rodilla por cuerda (objetivos normalizados por el frente) observados entre los diseños consultados.",
+      "contrasts": [
+        {
+          "name": "C1",
+          "a": "win_fixed25",
+          "b": "CHVEI_ard",
+          "b_budget": 50
+        },
+        {
+          "name": "C2",
+          "a": "win_fixed25",
+          "b": "NSGA2",
+          "b_budget": 50
+        }
+      ],
+      "inference": "Unidad: semilla (bloque de 4 pórticos, n = 60). IC95 por remuestreo de bloques de semilla; p por permutación de signos por bloque, ajustado por Holm sobre C1-C2. Wilcoxon de rangos con signo y prueba de signos sobre los 240 pares como apoyo. Por pórtico: descriptivo.",
+      "decision": {
+        "contrasts": [
+          "C1",
+          "C2"
+        ],
+        "labels": [
+          "ventana_fija_confirmada",
+          "ventana_fija_no_confirmada"
+        ]
+      },
+      "decision_rule": "La ventana fija se considera confirmada como mejora en la región de rodilla sólo si C1 y C2 tienen media positiva, IC95 por bloques por encima de cero y p de Holm < 0,05. Si C1 no lo cumple, se reporta que la ventana fija no supera a CHVEI con sustituto bien especificado; C2 se reporta en todo caso como comparación obligatoria con NSGA-II.",
+      "secondary": "knee_chord_0.2, knee_utopia_0.1 y 0.2, cobertura de HV y puntos interiores para todos los contrastes; NSGA-II a 125 evaluaciones; CHVEI_ard frente a NSGA-II; evaluaciones de NSGA-II para igualar a win_fixed25@50 (mediana de supervivencia y cruce de curvas medias)."
+    },
+    "secondary_pairs": [
+      [
+        "win_fixed25",
+        "CHVEI_ard",
+        50
+      ],
+      [
+        "win_fixed25",
+        "NSGA2",
+        50
+      ],
+      [
+        "win_fixed25",
+        "NSGA2",
+        125
+      ],
+      [
+        "CHVEI_ard",
+        "NSGA2",
+        50
+      ],
+      [
+        "CHVEI_ard",
+        "NSGA2",
+        125
+      ]
+    ]
+  },
+  "git_head": "9242005c65379a6f239e5b8e3fb062334a1007cf",
+  "uncommitted_inputs": [],
+  "sha256": {
+    "config\\confirm_fixed25_2d.json": "cda8d784abec973672f42a94d23cca72cbea6eb89c520384bb149c47edf47c2f",
+    "tests\\run_window_ablation_2d.py": "0841bd0a992ea64b2f68eaae12bfa3c27a6c276524be48665ef2f741163a369d",
+    "src\\ml\\gp_ard.py": "dbf8e1dc93a1a1d02fd344443612b99f6a3804c4123c63f01d77ff898185442e",
+    "src\\experiments\\geometry_ablation.py": "edca112ff711c1ed6ff0386b6d13784a460508ab254680fd4f32fab37e152ae9",
+    "tests\\orejon_chvei.py": "21ecd9df75d9b20ad2f60aafffb2ae79a98090d88b7bb2acdc9284692cdefcad",
+    "tests\\run_planar_oracle_suite.py": "ad50fee753f62282cf54aa91f6bf0d755b37c6880a570289192d2c0540da4857",
+    "src\\optimization\\nsga2.py": "552d281834f8fc53bf702e32434be0387de0775f36c2e6442877930e4026ea19"
+  }
+}

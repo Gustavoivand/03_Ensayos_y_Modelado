@@ -1,0 +1,171 @@
+{
+  "checks": {
+    "seeds": 10,
+    "records": 1500,
+    "actual_candidate_invocations": 1300,
+    "directional_attempts": 2600,
+    "initial_samples_paired": true,
+    "no_within_method_duplicates": true,
+    "fingerprints_match": true,
+    "validity_verified": true,
+    "out_of_fixed_box": []
+  },
+  "methods": {
+    "Active_Pareto_Geometry": {
+      "mean_hv": 0.4397115554450333,
+      "median_hv": 0.4410523749515119,
+      "sample_sd_hv": 0.007911632500969,
+      "mean_hv_box_fraction": 0.3633979797066391,
+      "mean_auc": 0.3935531469739709,
+      "mean_valid": 26.7,
+      "mean_seconds": 34.46798110001837,
+      "statuses": {
+        "ok_at_story_drift_limit": 267,
+        "insufficient_base_shear": 232,
+        "incomplete_X_premature_numerical_failure": 1
+      }
+    },
+    "Pure_Random_Search": {
+      "mean_hv": 0.3765450502188749,
+      "median_hv": 0.37420002678230685,
+      "sample_sd_hv": 0.020634546467401985,
+      "mean_hv_box_fraction": 0.3111942563792355,
+      "mean_auc": 0.3417840466380865,
+      "mean_valid": 38.2,
+      "mean_seconds": 12.178969639982096,
+      "statuses": {
+        "ok_at_story_drift_limit": 382,
+        "insufficient_base_shear": 118
+      }
+    },
+    "Direct_NSGA2": {
+      "mean_hv": 0.3879937622756968,
+      "median_hv": 0.39414797193705065,
+      "sample_sd_hv": 0.02075791727455194,
+      "mean_hv_box_fraction": 0.32065600188074117,
+      "mean_auc": 0.3419941503486086,
+      "mean_valid": 45.1,
+      "mean_seconds": 12.60187805002206,
+      "statuses": {
+        "ok_at_story_drift_limit": 451,
+        "insufficient_base_shear": 49
+      }
+    }
+  },
+  "paired": {
+    "Pure_Random_Search": {
+      "values": [
+        0.06885900792309407,
+        0.08613044980507872,
+        0.10196435715930596,
+        0.024086653170775463,
+        0.05014711580970854,
+        0.05326594360511022,
+        0.04317019006592282,
+        0.06464943837585357,
+        0.05388261579687881,
+        0.08550928054985568
+      ],
+      "mean": 0.06316650522615838,
+      "median": 0.05926602708636619,
+      "sample_std": 0.023207333689731643,
+      "mean_bootstrap95": [
+        0.04972614200374241,
+        0.07710242584203397
+      ],
+      "median_bootstrap95": [
+        0.048526402931400814,
+        0.08550928054985568
+      ],
+      "wins": 10,
+      "ties": 0,
+      "losses": 0,
+      "exact_two_sided_signflip_p": 0.001953125,
+      "exact_two_sided_sign_test_p": 0.001953125,
+      "relative_difference_of_means_pct": 16.775284973057403
+    },
+    "Direct_NSGA2": {
+      "values": [
+        0.042841358989211875,
+        0.051999029357441495,
+        0.09426596596304676,
+        0.05715813108291423,
+        0.03714781360425912,
+        0.027724631814690703,
+        0.058792778061956985,
+        0.019689590971778137,
+        0.08099152336886828,
+        0.04656710847919682
+      ],
+      "mean": 0.051717793169336446,
+      "median": 0.049283068918319156,
+      "sample_std": 0.02276964972739046,
+      "mean_bootstrap95": [
+        0.03893346651479182,
+        0.0655543673128379
+      ],
+      "median_bootstrap95": [
+        0.03528299540195129,
+        0.06907482722589126
+      ],
+      "wins": 10,
+      "ties": 0,
+      "losses": 0,
+      "exact_two_sided_signflip_p": 0.001953125,
+      "exact_two_sided_sign_test_p": 0.001953125,
+      "relative_difference_of_means_pct": 13.329542430269115
+    }
+  },
+  "reference_sensitivity": {
+    "1.05": {
+      "Pure_Random_Search": {
+        "mean_difference": 0.05641737476556763,
+        "wins": 10
+      },
+      "Direct_NSGA2": {
+        "mean_difference": 0.04591830213326005,
+        "wins": 10
+      }
+    },
+    "1.1": {
+      "Pure_Random_Search": {
+        "mean_difference": 0.06316650522615838,
+        "wins": 10
+      },
+      "Direct_NSGA2": {
+        "mean_difference": 0.051717793169336446,
+        "wins": 10
+      }
+    },
+    "1.2": {
+      "Pure_Random_Search": {
+        "mean_difference": 0.07666476614733991,
+        "wins": 10
+      },
+      "Direct_NSGA2": {
+        "mean_difference": 0.06331677524148914,
+        "wins": 10
+      }
+    },
+    "1.5": {
+      "Pure_Random_Search": {
+        "mean_difference": 0.11715954891088465,
+        "wins": 10
+      },
+      "Direct_NSGA2": {
+        "mean_difference": 0.09811372145794743,
+        "wins": 10
+      }
+    },
+    "2.0": {
+      "Pure_Random_Search": {
+        "mean_difference": 0.18465085351679217,
+        "wins": 10
+      },
+      "Direct_NSGA2": {
+        "mean_difference": 0.15610863181871118,
+        "wins": 10
+      }
+    }
+  }
+}

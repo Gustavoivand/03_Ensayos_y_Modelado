@@ -1,0 +1,12 @@
+{
+  "x": [
+    0,
+    2,
+    1,
+    2
+  ],
+  "files": {
+    "result.json": "9c69ec6802e11ed7b155c0dccab2c14c93d525644a509342e607d10a2c24f3f4",
+    "curves.npz": "3e93766594c253887d5d0f653c6cad3c60c7deda3ff2baf5e22f6532aaf8cd2f"
+  }
+}

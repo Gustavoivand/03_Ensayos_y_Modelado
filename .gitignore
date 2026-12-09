@@ -14,9 +14,40 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
-# Resultados de pruebas y corridas experimentales (excluidos para replicar en VM)
+# Resultados experimentales: por defecto se excluyen; se publican solo las
+# campañas citadas en el plan de tesis (ver data/results/README.md).
 data/results/*
 !data/results/.gitkeep
+!data/results/README.md
+# Banco 2D con oráculo (pushover precalculado) y su verificación
+!data/results/geometria_gradient_v2_run/
+data/results/geometria_gradient_v2_run/*
+!data/results/geometria_gradient_v2_run/oracle/
+!data/results/geometria_gradient_v2_run/analysis/
+!data/results/geometria_gradient_v2_run/analysis_first_group/
+!data/results/geometria_gradient_v2_run/identity.json
+!data/results/geometria_gradient_v2_run/verification.json
+!data/results/geometria_gradient_v2_run/verification_provenance.json
+# Campañas preliminares sobre el banco 2D y la suite sintética (Anexo B)
+!data/results/planar_oracle_suite_20261125/
+!data/results/window_ablation_2d_20261125/
+!data/results/confirm_fixed25_2d_20261125/
+!data/results/loka_suite_20261123/
+!data/results/loka_suite_20261124_piso/
+# Ensayos exploratorios previos (tabla de trayectoria, Anexo B)
+!data/results/orejon_hipotesis_n5_B10_s20261031/
+!data/results/ensayo_02_portico_3pisos_deriva03_s20261101/
+!data/results/ensayo_03_portico_3pisos_deriva007_B50_s20261101/
+!data/results/campana_007_B50_10semillas_multiseed/
+!data/results/planar_20261102_B50_vm/
+!data/results/orejon_censoring_pilot_20261107/
+
+# Paquetes de distribución para VM y archivos de control de ejecución
+dist/*.zip
+dist/*.zip.sha256
+*.lock
+*.pid
+.test-tmp/
 
 # Modelos .e2k de referencia externa / proyectos privados locales
 data/e2k/Vivienda_Nazca.e2k

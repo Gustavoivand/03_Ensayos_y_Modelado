@@ -1,0 +1,71 @@
+{
+  "is_valid": true,
+  "status": "ok_story_drift_limit",
+  "mass_ton": 16.884,
+  "ductility_mu": 2.3674361608068453,
+  "f1_mass_ton": 16.884,
+  "f2_neg_ductility": -2.3674361608068453,
+  "lateral_load_pattern_n": {
+    "3": 27320.015671070636,
+    "4": 27320.015671070636,
+    "5": 53261.22737892935,
+    "6": 53261.22737892935
+  },
+  "bilinear": {
+    "is_valid": true,
+    "status": "ok_at_displacement_cap",
+    "ductility_mu": 2.3674361608068453,
+    "delta_y_m": 0.04490263275806759,
+    "delta_u_m": 0.10630411650687924,
+    "v_max_kn": 72.62239525296123,
+    "v_y_kn": 72.46369054371769,
+    "k_initial_kn_m": 1613.7960313852252,
+    "energy_kn_m": 5.993197232831859,
+    "limit_state_reached": false,
+    "post_peak_end_ratio": 0.9605489767015111,
+    "area_residual_rel": 1.4819776242879463e-16,
+    "idealization": "bilinear_endpoint",
+    "v_u_kn": 69.75736744584458,
+    "post_yield_stiffness_kn_m": -44.07585831222666
+  },
+  "converged_steps": 36,
+  "total_steps_m": 240,
+  "elapsed_sec": 0.02879049995681271,
+  "termination_cause": "story_drift_limit",
+  "limit_state_reached": false,
+  "gravity_load_factor": 0.9999999999999999,
+  "converged_numerically": true,
+  "meets_normative_shear": null,
+  "shear_capacity_ratio_min": 1.0,
+  "constraint_violation": 0.0,
+  "governing_direction": "X",
+  "ductility_mu_x": 2.3674361608068453,
+  "ductility_mu_y": 0.0,
+  "v_y_x_kn": 0.0,
+  "v_max_x_kn": 0.0,
+  "v_y_y_kn": 0.0,
+  "v_max_y_kn": 0.0,
+  "demand_shear_x_kn": 0.0,
+  "demand_shear_y_kn": 0.0,
+  "story_drift_limit_x": 0.03,
+  "story_drift_limit_y": null,
+  "story_drift_limit_reached": true,
+  "max_story_drift_ratio": 0.03,
+  "max_story_drift_story": "",
+  "story_drift_localization": 0.0,
+  "story_drift_profile": [
+    0.03,
+    0.00543470550229308
+  ],
+  "max_story_drift_x": 0.03,
+  "max_story_drift_y": 0.0,
+  "direction_diagnostics": {
+    "X": {
+      "termination_cause": "story_drift_limit",
+      "endpoint_censored": false,
+      "gravity_equilibrium_rel_error": 1.805868794967274e-16
+    }
+  },
+  "ductility_aggregation": "minimum",
+  "has_censored_axis": false
+}

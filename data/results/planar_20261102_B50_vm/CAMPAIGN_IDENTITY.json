@@ -1,0 +1,14 @@
+{
+  "config_sha256": "67c863168e777a6fa09b6c2f2179db41dc0e7cf16535ad721740fef79ceeb31e",
+  "code_sha256": "6ac3a4f888e40614efe82838e1fcc101500b5e2ae3659645f18e7bbac7b0ff05",
+  "launcher_sha256": "8878acf95f29305c08d9bec0f4a824c04c75a3585434174ada9a024a568505e9",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "packages": {
+      "openseespy": "3.8.0.0",
+      "numpy": "2.5.4",
+      "matplotlib": "3.11.2"
+    }
+  }
+}

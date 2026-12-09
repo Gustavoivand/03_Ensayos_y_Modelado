@@ -1,0 +1,96 @@
+{
+  "config": {
+    "name": "loka_suite_20261124_piso",
+    "description": "Validaci\u00f3n con semillas nuevas del piso de radio ligado a la regi\u00f3n de inter\u00e9s en la h\u00edbrida anchor_CHVEI. anchor_CHVEI_fXX: piso = XX/100 del rango barato del frente estimado. Hip\u00f3tesis fijada antes de correr: f20 recupera la cobertura de la regi\u00f3n amplia (rho=0,2) frente a CHVEI_C sin perder la ventaja en rho=0,1; f10 se eval\u00faa en rho=0,1. Mismo protocolo BNH/SRN que loka_suite_20261123.",
+    "problems": [
+      "BNH",
+      "SRN"
+    ],
+    "swap_objectives": false,
+    "methods": [
+      "CHVEI_C",
+      "mix_A_gp",
+      "anchor_CHVEI",
+      "anchor_CHVEI_f10",
+      "anchor_CHVEI_f20"
+    ],
+    "seeds": [
+      3296104139,
+      973665357,
+      1151057519,
+      3929387032,
+      1513936171,
+      3988539691,
+      2175774170,
+      1013284867,
+      2344958909,
+      3196684546
+    ],
+    "n_initial": null,
+    "budget": 100,
+    "candidate_count": 2048,
+    "rf": {
+      "n_estimators": 60,
+      "max_depth": 10
+    },
+    "gp_lengths": [
+      0.05,
+      0.1,
+      0.2,
+      0.35,
+      0.55,
+      0.8,
+      1.2,
+      2.0,
+      4.0
+    ],
+    "mix_c_local_weights": [
+      0.625,
+      0.375
+    ],
+    "mix_c_anchor": {
+      "weights": [
+        0.625,
+        0.375
+      ],
+      "initial_fraction": 0.25,
+      "max_fraction": 0.5,
+      "expand": 2.0,
+      "contract": 0.5,
+      "contract_below": 0.25,
+      "min_eligible": 3
+    },
+    "reference_grid_per_axis": 2000,
+    "knee_metric": {
+      "eps": 0.01,
+      "rho": 0.1,
+      "sensitivity_eps": [
+        0.005,
+        0.01,
+        0.02
+      ],
+      "sensitivity_rho": [
+        0.05,
+        0.1,
+        0.2
+      ],
+      "definition": "Punto factible observado tras el dise\u00f1o inicial con distancia IGD+ <= eps al frente verdadero normalizado y cuyo punto m\u00e1s cercano del frente est\u00e1 a <= rho de la rodilla verdadera (m\u00e1xima distancia a la cuerda)."
+    }
+  },
+  "references": {
+    "BNH": {
+      "hv": 13245.105065510776,
+      "cheap_min": 0.0,
+      "cheap_max": 136.0,
+      "n_grid": 4000000,
+      "mass_star": 68.0
+    },
+    "SRN": {
+      "hv": 308396.36416277854,
+      "cheap_min": 2.0001714213785236,
+      "cheap_max": 299.0506676549881,
+      "n_grid": 4000000,
+      "mass_star": 150.52541953818331
+    }
+  }
+}

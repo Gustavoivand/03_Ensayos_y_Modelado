@@ -1,0 +1,96 @@
+
+BNH [puntos]: rodilla verdadera f=(36.144, 16.525); eps=0.01, rho=0.1; post-inicial, 10 semillas
+método             media  mediana    mín    máx   anchor_CHVEI - método [IC95] (G/E/P)
+random              4.30      4.0    2.0   11.0   +41.30 [+39.40; +43.10] (10/0/0)
+mix_A              12.10     12.0    6.0   17.0   +33.50 [+31.00; +36.10] (10/0/0)
+mix_C              29.30     29.5   21.0   38.0   +16.30 [+13.00; +19.90] (10/0/0)
+mix_C_local         8.60     10.0    1.0   15.0   +37.00 [+33.60; +40.60] (10/0/0)
+mix_C_anchor       35.50     32.0   22.0   49.0   +10.10 [+4.10; +15.70] (8/0/2)
+CHVEI_C            12.90     13.0   11.0   14.0   +32.70 [+31.20; +34.10] (10/0/0)
+mix_A_gp           14.90     16.0    8.0   20.0   +30.70 [+28.60; +33.10] (10/0/0)
+mix_C_gp           45.70     45.0   43.0   50.0   -0.10 [-2.00; +1.80] (4/1/5)
+mix_C_local_gp     14.90     13.0   10.0   24.0   +30.70 [+27.70; +33.70] (10/0/0)
+mix_C_anchor_gp    51.20     51.0   48.0   55.0   -5.60 [-6.90; -4.50] (0/0/10)
+anchor_CHVEI       45.60     46.5   41.0   50.0   
+Sensibilidad (media por método):
+  eps=0.005,rho=0.05 random=1.9  mix_A=5.8  mix_C=14.7  mix_C_local=3.3  mix_C_anchor=17.9  CHVEI_C=6.4  mix_A_gp=7.4  mix_C_gp=40.9  mix_C_local_gp=7.8  mix_C_anchor_gp=44.0  anchor_CHVEI=33.3
+  eps=0.005,rho=0.1  random=3.6  mix_A=10.5  mix_C=25.2  mix_C_local=6.8  mix_C_anchor=31.8  CHVEI_C=12.9  mix_A_gp=14.9  mix_C_gp=43.9  mix_C_local_gp=14.8  mix_C_anchor_gp=50.9  anchor_CHVEI=45.3
+  eps=0.005,rho=0.2  random=7.5  mix_A=19.3  mix_C=40.8  mix_C_local=15.1  mix_C_anchor=46.1  CHVEI_C=25.3  mix_A_gp=29.3  mix_C_gp=47.3  mix_C_local_gp=30.9  mix_C_anchor_gp=55.6  anchor_CHVEI=51.6
+  eps=0.01,rho=0.05  random=2.2  mix_A=6.6  mix_C=16.9  mix_C_local=3.9  mix_C_anchor=19.9  CHVEI_C=6.4  mix_A_gp=7.4  mix_C_gp=41.6  mix_C_local_gp=7.8  mix_C_anchor_gp=44.3  anchor_CHVEI=33.3
+  eps=0.01,rho=0.1   random=4.3  mix_A=12.1  mix_C=29.3  mix_C_local=8.6  mix_C_anchor=35.5  CHVEI_C=12.9  mix_A_gp=14.9  mix_C_gp=45.7  mix_C_local_gp=14.9  mix_C_anchor_gp=51.2  anchor_CHVEI=45.6
+  eps=0.01,rho=0.2   random=9.5  mix_A=23.4  mix_C=47.2  mix_C_local=19.5  mix_C_anchor=52.3  CHVEI_C=25.3  mix_A_gp=29.4  mix_C_gp=50.5  mix_C_local_gp=31.1  mix_C_anchor_gp=55.9  anchor_CHVEI=51.9
+  eps=0.02,rho=0.05  random=3.2  mix_A=6.9  mix_C=18.0  mix_C_local=4.4  mix_C_anchor=21.3  CHVEI_C=6.4  mix_A_gp=7.4  mix_C_gp=41.6  mix_C_local_gp=7.8  mix_C_anchor_gp=44.3  anchor_CHVEI=33.3
+  eps=0.02,rho=0.1   random=5.7  mix_A=12.9  mix_C=31.2  mix_C_local=9.3  mix_C_anchor=38.1  CHVEI_C=12.9  mix_A_gp=14.9  mix_C_gp=45.7  mix_C_local_gp=14.9  mix_C_anchor_gp=51.2  anchor_CHVEI=45.6
+  eps=0.02,rho=0.2   random=12.1  mix_A=25.9  mix_C=51.2  mix_C_local=21.7  mix_C_anchor=57.1  CHVEI_C=25.3  mix_A_gp=29.4  mix_C_gp=50.5  mix_C_local_gp=31.1  mix_C_anchor_gp=55.9  anchor_CHVEI=51.9
+
+BNH [cobertura_pct]: rodilla verdadera f=(36.144, 16.525); eps=0.01, rho=0.1; post-inicial, 10 semillas
+método             media  mediana    mín    máx   anchor_CHVEI - método [IC95] (G/E/P)
+random             33.44     32.3   16.3   68.7   +62.53 [+51.43; +70.95] (10/0/0)
+mix_A              68.16     68.5   34.3   89.9   +27.81 [+19.38; +37.46] (10/0/0)
+mix_C              89.48     92.4   61.3  100.0   +6.49 [+0.06; +13.75] (6/0/4)
+mix_C_local        44.54     47.7    5.0   73.4   +51.43 [+39.01; +64.92] (10/0/0)
+mix_C_anchor       93.26     95.2   73.9  100.0   +2.71 [-1.75; +7.52] (6/0/4)
+CHVEI_C            95.97     96.7   90.9  100.0   -0.00 [-2.55; +2.73] (4/0/6)
+mix_A_gp           77.64     76.5   64.7   92.4   +18.33 [+13.42; +23.40] (10/0/0)
+mix_C_gp           69.53     67.5   57.9   81.9   +26.43 [+21.20; +31.88] (10/0/0)
+mix_C_local_gp     72.35     69.4   52.7   94.6   +23.62 [+16.39; +30.74] (10/0/0)
+mix_C_anchor_gp    79.81     78.0   70.0   92.1   +16.16 [+10.14; +21.81] (10/0/0)
+anchor_CHVEI       95.97     96.9   89.7  100.0   
+Sensibilidad (media por método):
+  eps=0.005,rho=0.05 random=14.1  mix_A=38.9  mix_C=71.7  mix_C_local=21.4  mix_C_anchor=73.4  CHVEI_C=65.2  mix_A_gp=53.3  mix_C_gp=82.8  mix_C_local_gp=50.6  mix_C_anchor_gp=89.6  anchor_CHVEI=100.0
+  eps=0.005,rho=0.1  random=13.6  mix_A=37.0  mix_C=67.4  mix_C_local=21.4  mix_C_anchor=72.0  CHVEI_C=64.0  mix_A_gp=51.1  mix_C_gp=52.4  mix_C_local_gp=48.0  mix_C_anchor_gp=64.3  anchor_CHVEI=86.0
+  eps=0.005,rho=0.2  random=14.7  mix_A=34.3  mix_C=57.5  mix_C_local=23.5  mix_C_anchor=56.6  CHVEI_C=62.5  mix_A_gp=50.6  mix_C_gp=34.0  mix_C_local_gp=49.4  mix_C_anchor_gp=42.2  anchor_CHVEI=59.1
+  eps=0.01,rho=0.05  random=30.1  mix_A=70.9  mix_C=91.9  mix_C_local=42.1  mix_C_anchor=92.2  CHVEI_C=97.3  mix_A_gp=80.8  mix_C_gp=91.9  mix_C_local_gp=74.5  mix_C_anchor_gp=96.8  anchor_CHVEI=100.0
+  eps=0.01,rho=0.1   random=33.4  mix_A=68.2  mix_C=89.5  mix_C_local=44.5  mix_C_anchor=93.3  CHVEI_C=96.0  mix_A_gp=77.6  mix_C_gp=69.5  mix_C_local_gp=72.3  mix_C_anchor_gp=79.8  anchor_CHVEI=96.0
+  eps=0.01,rho=0.2   random=36.7  mix_A=64.8  mix_C=82.8  mix_C_local=46.9  mix_C_anchor=82.7  CHVEI_C=95.6  mix_A_gp=77.2  mix_C_gp=53.6  mix_C_local_gp=74.9  mix_C_anchor_gp=58.7  anchor_CHVEI=79.3
+  eps=0.02,rho=0.05  random=62.5  mix_A=90.2  mix_C=100.0  mix_C_local=73.4  mix_C_anchor=100.0  CHVEI_C=100.0  mix_A_gp=98.8  mix_C_gp=99.1  mix_C_local_gp=96.6  mix_C_anchor_gp=100.0  anchor_CHVEI=100.0
+  eps=0.02,rho=0.1   random=66.0  mix_A=92.7  mix_C=98.9  mix_C_local=72.9  mix_C_anchor=100.0  CHVEI_C=100.0  mix_A_gp=96.2  mix_C_gp=87.2  mix_C_local_gp=94.2  mix_C_anchor_gp=94.7  anchor_CHVEI=100.0
+  eps=0.02,rho=0.2   random=70.2  mix_A=90.9  mix_C=96.4  mix_C_local=70.0  mix_C_anchor=95.8  CHVEI_C=99.9  mix_A_gp=94.8  mix_C_gp=76.9  mix_C_local_gp=94.6  mix_C_anchor_gp=77.5  anchor_CHVEI=95.3
+
+SRN [puntos]: rodilla verdadera f=(23.514, -23.747); eps=0.01, rho=0.1; post-inicial, 10 semillas
+método             media  mediana    mín    máx   anchor_CHVEI - método [IC95] (G/E/P)
+random              1.20      1.0    0.0    3.0   +17.60 [+14.60; +21.00] (10/0/0)
+mix_A               9.30      8.5    5.0   14.0   +9.50 [+5.60; +13.00] (8/1/1)
+mix_C               6.50      7.0    3.0   11.0   +12.30 [+8.30; +16.20] (9/1/0)
+mix_C_local         1.60      1.0    0.0    6.0   +17.20 [+13.90; +20.80] (10/0/0)
+mix_C_anchor        5.40      4.5    3.0   11.0   +13.40 [+10.30; +17.00] (10/0/0)
+CHVEI_C            10.40     10.5    9.0   12.0   +8.40 [+5.20; +11.90] (10/0/0)
+mix_A_gp           12.50     13.5    8.0   18.0   +6.30 [+2.10; +10.30] (8/0/2)
+mix_C_gp           31.80     34.0   22.0   40.0   -13.00 [-15.70; -10.10] (0/0/10)
+mix_C_local_gp      1.90      2.0    0.0    5.0   +16.90 [+13.10; +20.70] (10/0/0)
+mix_C_anchor_gp    22.40     22.0   14.0   31.0   -3.60 [-5.50; -1.80] (1/1/8)
+anchor_CHVEI       18.80     18.5   11.0   30.0   
+Sensibilidad (media por método):
+  eps=0.005,rho=0.05 random=0.6  mix_A=3.8  mix_C=3.6  mix_C_local=0.9  mix_C_anchor=1.7  CHVEI_C=5.4  mix_A_gp=5.8  mix_C_gp=27.3  mix_C_local_gp=0.8  mix_C_anchor_gp=11.8  anchor_CHVEI=11.0
+  eps=0.005,rho=0.1  random=1.0  mix_A=7.3  mix_C=5.3  mix_C_local=1.3  mix_C_anchor=3.8  CHVEI_C=10.2  mix_A_gp=10.7  mix_C_gp=31.4  mix_C_local_gp=1.5  mix_C_anchor_gp=19.4  anchor_CHVEI=18.4
+  eps=0.005,rho=0.2  random=1.5  mix_A=10.9  mix_C=7.5  mix_C_local=1.9  mix_C_anchor=6.1  CHVEI_C=17.4  mix_A_gp=16.4  mix_C_gp=33.2  mix_C_local_gp=2.4  mix_C_anchor_gp=23.5  anchor_CHVEI=26.7
+  eps=0.01,rho=0.05  random=0.8  mix_A=5.0  mix_C=4.3  mix_C_local=1.1  mix_C_anchor=2.3  CHVEI_C=5.4  mix_A_gp=6.7  mix_C_gp=27.4  mix_C_local_gp=1.1  mix_C_anchor_gp=14.2  anchor_CHVEI=11.1
+  eps=0.01,rho=0.1   random=1.2  mix_A=9.3  mix_C=6.5  mix_C_local=1.6  mix_C_anchor=5.4  CHVEI_C=10.4  mix_A_gp=12.5  mix_C_gp=31.8  mix_C_local_gp=1.9  mix_C_anchor_gp=22.4  anchor_CHVEI=18.8
+  eps=0.01,rho=0.2   random=1.8  mix_A=15.4  mix_C=10.3  mix_C_local=2.4  mix_C_anchor=9.1  CHVEI_C=18.3  mix_A_gp=19.5  mix_C_gp=34.0  mix_C_local_gp=2.8  mix_C_anchor_gp=27.9  anchor_CHVEI=27.7
+  eps=0.02,rho=0.05  random=0.8  mix_A=6.1  mix_C=5.2  mix_C_local=1.3  mix_C_anchor=2.8  CHVEI_C=5.4  mix_A_gp=7.0  mix_C_gp=27.4  mix_C_local_gp=1.3  mix_C_anchor_gp=15.5  anchor_CHVEI=11.2
+  eps=0.02,rho=0.1   random=1.4  mix_A=11.6  mix_C=8.2  mix_C_local=2.1  mix_C_anchor=6.6  CHVEI_C=10.4  mix_A_gp=13.2  mix_C_gp=31.8  mix_C_local_gp=2.1  mix_C_anchor_gp=24.6  anchor_CHVEI=18.9
+  eps=0.02,rho=0.2   random=2.5  mix_A=20.2  mix_C=14.3  mix_C_local=3.2  mix_C_anchor=11.6  CHVEI_C=18.6  mix_A_gp=21.9  mix_C_gp=34.9  mix_C_local_gp=3.3  mix_C_anchor_gp=30.9  anchor_CHVEI=27.9
+
+SRN [cobertura_pct]: rodilla verdadera f=(23.514, -23.747); eps=0.01, rho=0.1; post-inicial, 10 semillas
+método             media  mediana    mín    máx   anchor_CHVEI - método [IC95] (G/E/P)
+random             15.26     10.5    0.0   45.6   +82.19 [+72.17; +90.83] (10/0/0)
+mix_A              62.70     62.1   37.8   89.1   +34.74 [+24.05; +45.44] (10/0/0)
+mix_C              53.13     57.5   29.3   75.0   +44.32 [+34.11; +55.05] (10/0/0)
+mix_C_local        16.78      9.6    0.0   50.9   +80.66 [+69.03; +91.14] (10/0/0)
+mix_C_anchor       39.56     39.7   17.2   77.1   +57.88 [+47.83; +66.70] (10/0/0)
+CHVEI_C            90.71     91.1   82.3   97.6   +6.73 [+4.56; +9.11] (10/0/0)
+mix_A_gp           79.19     77.3   67.9   94.5   +18.25 [+11.88; +24.53] (10/0/0)
+mix_C_gp           86.02     87.4   69.4   95.6   +11.42 [+8.28; +14.69] (10/0/0)
+mix_C_local_gp     26.43     23.2    0.0   67.5   +71.01 [+57.58; +82.43] (10/0/0)
+mix_C_anchor_gp    87.72     92.1   70.1   98.0   +9.73 [+4.81; +15.52] (9/0/1)
+anchor_CHVEI       97.44     99.1   90.4  100.0   
+Sensibilidad (media por método):
+  eps=0.005,rho=0.05 random=7.1  mix_A=34.6  mix_C=31.8  mix_C_local=9.3  mix_C_anchor=15.5  CHVEI_C=56.1  mix_A_gp=47.0  mix_C_gp=93.4  mix_C_local_gp=10.6  mix_C_anchor_gp=68.2  anchor_CHVEI=82.6
+  eps=0.005,rho=0.1  random=6.6  mix_A=34.0  mix_C=25.5  mix_C_local=7.7  mix_C_anchor=19.8  CHVEI_C=52.4  mix_A_gp=45.5  mix_C_gp=74.0  mix_C_local_gp=11.5  mix_C_anchor_gp=64.2  anchor_CHVEI=78.1
+  eps=0.005,rho=0.2  random=5.5  mix_A=29.9  mix_C=22.1  mix_C_local=7.0  mix_C_anchor=17.3  CHVEI_C=50.7  mix_A_gp=42.3  mix_C_gp=50.0  mix_C_local_gp=9.6  mix_C_anchor_gp=50.0  anchor_CHVEI=68.5
+  eps=0.01,rho=0.05  random=15.1  mix_A=64.0  mix_C=60.7  mix_C_local=21.0  mix_C_anchor=31.2  CHVEI_C=93.0  mix_A_gp=79.8  mix_C_gp=97.3  mix_C_local_gp=25.1  mix_C_anchor_gp=92.3  anchor_CHVEI=98.9
+  eps=0.01,rho=0.1   random=15.3  mix_A=62.7  mix_C=53.1  mix_C_local=16.8  mix_C_anchor=39.6  CHVEI_C=90.7  mix_A_gp=79.2  mix_C_gp=86.0  mix_C_local_gp=26.4  mix_C_anchor_gp=87.7  anchor_CHVEI=97.4
+  eps=0.01,rho=0.2   random=13.8  mix_A=61.2  mix_C=49.9  mix_C_local=16.4  mix_C_anchor=38.9  CHVEI_C=89.9  mix_A_gp=73.7  mix_C_gp=65.2  mix_C_local_gp=21.5  mix_C_anchor_gp=76.5  anchor_CHVEI=95.6
+  eps=0.02,rho=0.05  random=26.5  mix_A=90.4  mix_C=86.9  mix_C_local=42.0  mix_C_anchor=59.7  CHVEI_C=100.0  mix_A_gp=95.5  mix_C_gp=99.3  mix_C_local_gp=46.9  mix_C_anchor_gp=99.8  anchor_CHVEI=100.0
+  eps=0.02,rho=0.1   random=29.5  mix_A=89.2  mix_C=84.5  mix_C_local=34.8  mix_C_anchor=66.0  CHVEI_C=100.0  mix_A_gp=95.7  mix_C_gp=94.5  mix_C_local_gp=45.5  mix_C_anchor_gp=98.6  anchor_CHVEI=100.0
+  eps=0.02,rho=0.2   random=28.7  mix_A=91.4  mix_C=82.6  mix_C_local=34.1  mix_C_anchor=68.7  CHVEI_C=99.6  mix_A_gp=93.0  mix_C_gp=81.6  mix_C_local_gp=39.6  mix_C_anchor_gp=93.9  anchor_CHVEI=99.7

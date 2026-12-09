@@ -1,0 +1,9 @@
+{
+  "runs": 24,
+  "logical_queries": 1200,
+  "unique_real_designs": 625,
+  "valid_reference_designs": 625,
+  "max_hv_audit_error": 0.0,
+  "initial_pools_match": true,
+  "training_uses_all_known_valid": true
+}

@@ -1,0 +1,17 @@
+{
+  "completed": true,
+  "experiment_name": "planar_20261102_B50_A_s2748203414",
+  "problem_fingerprint_sha256": "fb6070111fd329726690e186a5a7706e5617405ecf503e1c4a96429e846203b4",
+  "e2k_sha256": "d0119a08c3e057f30177887e6c1f779a841ee517a56a64732c07c8f89023a6f6",
+  "code_sha256": "6ac3a4f888e40614efe82838e1fcc101500b5e2ae3659645f18e7bbac7b0ff05",
+  "seed": 2748203414,
+  "artifacts": [
+    "experiment_summary.json",
+    "evaluations_log.csv",
+    "capacity_curves.npz",
+    "pareto_and_hv_comparison.png",
+    "timing_and_surrogate_diagnostics.png",
+    "milestones.json",
+    "EXECUTION.json"
+  ]
+}

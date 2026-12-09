@@ -1,0 +1,16 @@
+
+BNH  (HV verdadero ~ 13245.1, 10 semillas)
+método              HV medio  brecha %           AUC fact.post   anchor_CHVEI_f20 - método [IC95] (G/E/P)
+CHVEI_C              13214.3     0.232       13158.4      77.0   -5.991 [-8.795; -3.857] (0/0/10)
+mix_A_gp             13157.2     0.664       13046.3      77.0   +51.14 [+44.82; +58] (10/0/0)
+anchor_CHVEI         13181.4     0.481       13085.6      77.0   +26.94 [+23.63; +29.96] (10/0/0)
+anchor_CHVEI_f10       13195.1     0.377       13100.2      77.0   +13.22 [+10.81; +15.5] (10/0/0)
+anchor_CHVEI_f20       13208.3     0.278       13121.3      77.0   
+
+SRN  (HV verdadero ~ 308396, 10 semillas)
+método              HV medio  brecha %           AUC fact.post   anchor_CHVEI_f20 - método [IC95] (G/E/P)
+CHVEI_C               307872     0.170        306180      77.0   -421.7 [-641; -220.2] (0/0/10)
+mix_A_gp              304549     1.248        296723      77.0   +2901 [+2045; +3778] (10/0/0)
+anchor_CHVEI          307449     0.307        305170      77.0   +0.6867 [-110.1; +77.03] (7/0/3)
+anchor_CHVEI_f10        307496     0.292        305300      77.0   -46.64 [-152.1; +17.35] (6/0/4)
+anchor_CHVEI_f20        307450     0.307        305285      77.0   

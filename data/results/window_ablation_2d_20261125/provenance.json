@@ -1,0 +1,169 @@
+{
+  "config": {
+    "name": "window_ablation_2d_20261125",
+    "description": "Ablación decisiva en el banco 2D con oráculo exhaustivo (4 pórticos x 625 diseños; pushovers ya calculados). Pregunta: ¿la ley de radio adaptativa de la ventana centrada en el ancla aporta algo frente a una ventana de radio fijo? Todos los brazos con sustituto usan el mismo GP Matérn 5/2 con ARD y varianza perfilada por MLE (src/ml/gp_ard.py) y CHVEI de Loka et al. (2024); los brazos de ventana sólo difieren en la regla del radio. Recomendaciones aplicadas de la revisión independiente (docs-local/revision-oraculo-2d): semillas e inicios desacoplados por pórtico, NSGA-II con población 10, IC por bloques de semilla, Wilcoxon y signos, Holm, mediana de supervivencia y cruce de curvas medias, rodilla alternativa no circular, y commit previo de configuración y código.",
+    "source_config": "config/geometria_20261103/gradient_v2.json",
+    "oracle_dir": "data/results/geometria_gradient_v2_run/oracle",
+    "reference_dir": "data/results/geometria_gradient_v2_run/analysis",
+    "frames": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "seeds": [
+      2303419895,
+      3491200512,
+      1956551811,
+      3831462893,
+      736801806,
+      75138166,
+      814615509,
+      3502058399,
+      1544361989,
+      1137017599,
+      1338232804,
+      523344729,
+      367559286,
+      1805750128,
+      1374820773,
+      3311767253,
+      1450838556,
+      1085552202,
+      358525945,
+      187211301,
+      1920310393,
+      2681189353,
+      4285406693,
+      1843483292,
+      739037136,
+      1135490480,
+      3134729460,
+      693330273,
+      450383899,
+      582796758
+    ],
+    "seed_note": "30 semillas nuevas (secrets.randbits(32)), no usadas en campañas anteriores. Diseños iniciales y flujos aleatorios por SeedSequence([semilla, ord(pórtico), paso, rol]).",
+    "n_initial": 20,
+    "arms": {
+      "random": {
+        "kind": "random",
+        "budget": 50
+      },
+      "CHVEI_ard": {
+        "kind": "chvei",
+        "budget": 50
+      },
+      "win_adapt": {
+        "kind": "window",
+        "budget": 50,
+        "window": {
+          "initial_fraction": 0.25,
+          "expand": 2.0,
+          "contract": 0.5,
+          "min_radius_front_fraction": 0.1
+        }
+      },
+      "win_fixed25": {
+        "kind": "window",
+        "budget": 50,
+        "window": {
+          "initial_fraction": 0.25,
+          "expand": 1.0,
+          "contract": 1.0,
+          "min_radius_front_fraction": 0.0
+        }
+      },
+      "win_fixed10": {
+        "kind": "window",
+        "budget": 50,
+        "window": {
+          "initial_fraction": 0.1,
+          "expand": 1.0,
+          "contract": 1.0,
+          "min_radius_front_fraction": 0.0
+        }
+      },
+      "NSGA2": {
+        "kind": "nsga2",
+        "budget": 125,
+        "pop_size": 10,
+        "crossover_prob": 0.9,
+        "mutation_prob": 0.25
+      }
+    },
+    "arms_note": "win_fixed25 conserva el radio inicial de win_adapt (0,25 del rango de masa del catálogo) sin adaptarlo; win_fixed10 usa un radio fijo de 0,10, del orden del piso de win_adapt (0,10 del rango barato del frente estimado). Ambos acotan a win_adapt por arriba y por abajo. Los tres conservan el piso de 3 diseños elegibles del frente, el sorteo de rama 5/8 rodilla y 3/8 GAP y el frente de la media del GP sobre diseños no consultados (comportamiento auditado de la campaña anterior).",
+    "window_base": {
+      "weights": [
+        0.625,
+        0.375
+      ],
+      "initial_fraction": 0.25,
+      "max_fraction": 0.5,
+      "expand": 2.0,
+      "contract": 0.5,
+      "contract_below": 0.25,
+      "min_eligible": 3,
+      "min_radius_front_fraction": 0.0
+    },
+    "gp_ard": {
+      "sweeps": 3
+    },
+    "chvei_reference": [
+      1.1,
+      0.0
+    ],
+    "hv_reference": [
+      1.1,
+      1.1
+    ],
+    "knee_metric": {
+      "primary_rho": 0.1,
+      "secondary_rho": [
+        0.2
+      ]
+    },
+    "metrics": {
+      "rho": [
+        0.1,
+        0.2
+      ]
+    },
+    "analysis_seed": 20261126,
+    "preregistered": {
+      "metric": "knee_chord_0.1",
+      "metric_definition": "Cobertura de la región de rodilla a B = 50: porcentaje de los puntos del frente verdadero a distancia <= 0,1 de la rodilla por cuerda (objetivos normalizados por el frente) observados entre los diseños consultados.",
+      "contrasts": [
+        {
+          "name": "P1",
+          "a": "win_adapt",
+          "b": "win_fixed25"
+        },
+        {
+          "name": "P2",
+          "a": "win_adapt",
+          "b": "win_fixed10"
+        },
+        {
+          "name": "P3",
+          "a": "win_adapt",
+          "b": "CHVEI_ard"
+        }
+      ],
+      "inference": "Unidad: semilla (bloque de 4 pórticos, n = 30). IC95 por remuestreo de bloques de semilla; p por permutación de signos por bloque, ajustado por Holm sobre P1-P3. Wilcoxon de rangos con signo y prueba de signos sobre los 120 pares como apoyo. Por pórtico: descriptivo, sin inferencia confirmatoria.",
+      "decision_rule": "La ley de radio adaptativa se considera respaldada sólo si P1 y P2 tienen media positiva, IC95 por bloques por encima de cero y p de Holm < 0,05. En cualquier otro caso, la contribución se formula como restricción de CHVEI a la vecindad de la rodilla estimada (ventana alrededor del ancla) y la ley de radio se reporta como resultado no respaldado. P3 decide si la ventana (cualquiera) aporta frente a CHVEI global.",
+      "secondary": "knee_chord_0.2, rodilla por mínima distancia a la utopía (knee_utopia_0.1 y 0.2; no usa la regla de cuerda de los selectores), cobertura de HV, puntos interiores; contrastes frente a NSGA-II a 50 y 125, y a random a 50; evaluaciones de NSGA-II para igualar a win_adapt@50 (mediana de supervivencia con no alcanzados como +inf y cruce de curvas medias)."
+    }
+  },
+  "git_head": "0f8cfe001ac233a9478a652e0c73b7140c5ecdf4",
+  "uncommitted_inputs": [],
+  "sha256": {
+    "config\\window_ablation_2d.json": "7865db7e5ae8865c1090fe803eb066048d9d99b0f5c99c112db6ca3aa14e1624",
+    "tests\\run_window_ablation_2d.py": "7f007dedb8910be29ec419ff4b5bab8b34db905c3bca38715fc64f055b745d73",
+    "src\\ml\\gp_ard.py": "dbf8e1dc93a1a1d02fd344443612b99f6a3804c4123c63f01d77ff898185442e",
+    "src\\experiments\\geometry_ablation.py": "edca112ff711c1ed6ff0386b6d13784a460508ab254680fd4f32fab37e152ae9",
+    "tests\\orejon_chvei.py": "21ecd9df75d9b20ad2f60aafffb2ae79a98090d88b7bb2acdc9284692cdefcad",
+    "tests\\run_planar_oracle_suite.py": "ad50fee753f62282cf54aa91f6bf0d755b37c6880a570289192d2c0540da4857",
+    "src\\optimization\\nsga2.py": "552d281834f8fc53bf702e32434be0387de0775f36c2e6442877930e4026ea19"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "config_sha256": "3a4ad8e8195fb55fefa25ec139407d56b0a8daaafe6f23a8424e49a056c57be7",
+  "code_sha256": "2fb127e2a74a8756fc058a36053683d25f9466f8e9e8507606d0b82cedac257c",
+  "started_epoch": 1793509295.1198823,
+  "buildings": {
+    "A": {
+      "state": "running",
+      "started_epoch": 1793509295.1198823
+    }
+  }
+}

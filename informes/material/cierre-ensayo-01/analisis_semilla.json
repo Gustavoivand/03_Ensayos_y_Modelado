@@ -1,0 +1,151 @@
+{
+  "methods": {
+    "Active_Pareto_Geometry": {
+      "hv_final_norm": 0.7876653248960457,
+      "auc_hv_norm": 0.6941508937168187,
+      "igd_plus_norm": 0.06123161915354394,
+      "n_valid_evals": 30,
+      "total_wall_sec": 25.029421500395983,
+      "total_opensees_sec": 18.29296610027086,
+      "pareto_size": 8,
+      "mass_min": 160.0474,
+      "mu_max": 2.004727867590265,
+      "min_shear_ratio": 1.5445429952177663,
+      "termination": {
+        "story_drift_limit": 30
+      },
+      "sources": {
+        "initial_random": 10,
+        "nonconvex_knee_convex_gap_chord": 20
+      }
+    },
+    "Pure_Random_Search": {
+      "hv_final_norm": 0.8763921043885593,
+      "auc_hv_norm": 0.6934178059046603,
+      "igd_plus_norm": 0.06385704571936804,
+      "n_valid_evals": 30,
+      "total_wall_sec": 19.54020030045649,
+      "total_opensees_sec": 19.539311800326686,
+      "pareto_size": 5,
+      "mass_min": 165.94660000000002,
+      "mu_max": 2.1956130044221394,
+      "min_shear_ratio": 1.5445429952177663,
+      "termination": {
+        "story_drift_limit": 30
+      },
+      "sources": {
+        "initial_random": 10,
+        "uniform_random": 20
+      }
+    },
+    "Direct_NSGA2": {
+      "hv_final_norm": 0.7088904187404516,
+      "auc_hv_norm": 0.6455187167623155,
+      "igd_plus_norm": 0.0847223864590331,
+      "n_valid_evals": 30,
+      "total_wall_sec": 18.221807499823626,
+      "total_opensees_sec": 18.22033079987159,
+      "pareto_size": 7,
+      "mass_min": 165.829,
+      "mu_max": 2.004727867590265,
+      "min_shear_ratio": 1.503838132756124,
+      "termination": {
+        "story_drift_limit": 30
+      },
+      "sources": {
+        "initial_pop": 10,
+        "nsga2_gen_1": 10,
+        "nsga2_gen_2": 10
+      }
+    }
+  },
+  "reference_sensitivity": {
+    "1.05": {
+      "Active_Pareto_Geometry": 0.694776170719599,
+      "Pure_Random_Search": 0.7785000471630579,
+      "Direct_NSGA2": 0.6254176738983285
+    },
+    "1.1": {
+      "Active_Pareto_Geometry": 0.7876653248960457,
+      "Pure_Random_Search": 0.8763921043885593,
+      "Direct_NSGA2": 0.7088904187404516
+    },
+    "1.2": {
+      "Active_Pareto_Geometry": 0.9884436332489388,
+      "Pure_Random_Search": 1.0871762188395615,
+      "Direct_NSGA2": 0.8908359084246976
+    },
+    "1.5": {
+      "Active_Pareto_Geometry": 1.7107785583076194,
+      "Pure_Random_Search": 1.8395285621925692,
+      "Direct_NSGA2": 1.5566723774774367
+    },
+    "2.0": {
+      "Active_Pareto_Geometry": 3.3146701000720866,
+      "Pure_Random_Search": 3.4934491344475824,
+      "Direct_NSGA2": 3.0663998258986673
+    }
+  },
+  "step_refinement": [
+    {
+      "method": "Active_Pareto_Geometry",
+      "x": [
+        4,
+        2,
+        3,
+        5,
+        4,
+        7
+      ],
+      "mu_160": 2.004727867590265,
+      "mu_320": 2.0048540358847964,
+      "relative_change": 6.293537221235823e-05,
+      "valid_320": true
+    },
+    {
+      "method": "Pure_Random_Search",
+      "x": [
+        5,
+        1,
+        7,
+        1,
+        6,
+        3
+      ],
+      "mu_160": 2.1956130044221394,
+      "mu_320": 2.1956727063071644,
+      "relative_change": 2.7191442619756145e-05,
+      "valid_320": true
+    },
+    {
+      "method": "Direct_NSGA2",
+      "x": [
+        4,
+        2,
+        3,
+        5,
+        4,
+        7
+      ],
+      "mu_160": 2.004727867590265,
+      "mu_320": 2.0048540358847964,
+      "relative_change": 6.293537221235823e-05,
+      "valid_320": true
+    }
+  ],
+  "integrity": {
+    "unique_designs": 70,
+    "directional_curves": 140,
+    "common_initial_sample": true,
+    "fingerprint_matches": true,
+    "all_valid_shear_and_local_drift": true
+  },
+  "surrogate": {
+    "active_queries": 20,
+    "branches": {
+      "nonconvex_knee_convex_gap_chord": 20
+    },
+    "prospective_mae_mu": 0.03852257317283081
+  },
+  "historical_unchanged": true
+}
